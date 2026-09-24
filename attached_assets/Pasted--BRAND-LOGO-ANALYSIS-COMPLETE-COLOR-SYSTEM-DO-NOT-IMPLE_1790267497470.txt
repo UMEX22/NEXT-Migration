@@ -1,0 +1,792 @@
+# BRAND LOGO ANALYSIS & COMPLETE COLOR SYSTEM
+# DO NOT IMPLEMENT ANY UI CHANGES YET
+
+I have uploaded the NEW BRAND LOGO.
+
+Your task in this phase is ONLY to analyze the logo and create a complete professional visual identity/color system for the new laptop store.
+
+DO NOT redesign or modify the website yet.
+
+DO NOT modify existing pages.
+
+DO NOT modify the database.
+
+DO NOT modify authentication.
+
+DO NOT modify product data.
+
+DO NOT modify Admin functionality.
+
+This phase is ONLY:
+
+LOGO ANALYSIS
++
+COLOR EXTRACTION
++
+COLOR SYSTEM
++
+DESIGN USAGE GUIDE
+
+After completing the analysis, provide the final design system and wait for my approval before applying it to the website.
+
+==================================================
+1. ANALYZE THE LOGO
+==================================================
+
+Carefully inspect the uploaded logo.
+
+Analyze:
+
+- dominant colors
+- secondary colors
+- accent colors
+- background color
+- text color
+- saturation
+- brightness
+- warm/cool characteristics
+- contrast
+- gradients if present
+- visual balance
+- geometric characteristics
+- logo typography
+- overall visual personality
+- premium vs energetic vs technical appearance
+
+Do not simply extract every pixel color.
+
+Identify the colors that are actually important to the brand identity.
+
+==================================================
+2. EXTRACT EXACT HEX COLORS
+==================================================
+
+Create a table containing the main colors extracted from the logo.
+
+For every important color provide:
+
+Color Name
+HEX
+RGB
+HSL
+Role
+Importance
+
+Example format:
+
+| Color | HEX | RGB | HSL | Brand Role | Importance |
+|------|------|-----|-----|------------|------------|
+| Primary | #XXXXXX | ... | ... | Main brand color | High |
+| Secondary | #XXXXXX | ... | ... | Supporting color | High |
+| Accent | #XXXXXX | ... | ... | CTA/highlight | Medium |
+| Dark | #XXXXXX | ... | ... | Dark surfaces | Medium |
+| Light | #XXXXXX | ... | ... | Backgrounds | Medium |
+
+Use the ACTUAL colors from the uploaded logo.
+
+Do not use placeholder HEX values.
+
+==================================================
+3. BUILD THE FINAL BRAND PALETTE
+==================================================
+
+From the extracted colors, create a controlled website palette.
+
+Define:
+
+PRIMARY
+PRIMARY DARK
+PRIMARY LIGHT
+
+SECONDARY
+SECONDARY DARK
+SECONDARY LIGHT
+
+ACCENT
+ACCENT DARK
+ACCENT LIGHT
+
+BACKGROUND
+BACKGROUND SECONDARY
+
+SURFACE
+SURFACE ELEVATED
+
+TEXT PRIMARY
+TEXT SECONDARY
+TEXT MUTED
+
+BORDER
+BORDER LIGHT
+
+SUCCESS
+WARNING
+ERROR
+INFO
+
+IMPORTANT:
+
+Not every color must come directly from the logo.
+
+If the logo does not contain suitable colors for:
+
+- success
+- warning
+- error
+- info
+- readable text
+- borders
+
+create supporting colors that harmonize with the logo.
+
+These supporting colors must NOT overpower the brand colors.
+
+==================================================
+4. DETERMINE THE PRIMARY BRAND COLOR
+==================================================
+
+Identify which logo color should become the PRIMARY brand color.
+
+Explain why based on:
+
+- visual dominance
+- recognizability
+- contrast
+- usability
+- brand consistency
+
+The primary color will be used throughout the website.
+
+==================================================
+5. DETERMINE THE ACCENT COLOR
+==================================================
+
+Identify the color that should be used for:
+
+- Call To Action buttons
+- important highlights
+- selected states
+- price emphasis
+- promotional elements
+- active controls
+
+Do not use the accent color excessively.
+
+The accent should remain visually meaningful.
+
+==================================================
+6. NAVBAR COLOR SYSTEM
+==================================================
+
+Define exactly how the logo colors should be used in the Navbar.
+
+Specify:
+
+Navbar background:
+Navbar text:
+Navbar active text:
+Navbar hover:
+Navbar border:
+Navbar icons:
+Navbar CTA:
+Mobile Navbar:
+Mobile menu:
+
+Provide exact HEX values.
+
+Example:
+
+Navbar background → #XXXXXX
+Navbar text → #XXXXXX
+Active → #XXXXXX
+Hover → #XXXXXX
+CTA → #XXXXXX
+
+Also explain whether the Navbar should be:
+
+- light
+- dark
+- brand-colored
+- partially transparent
+
+Choose based on the logo and overall brand identity.
+
+==================================================
+7. HERO SECTION
+==================================================
+
+Define the Hero color system.
+
+Specify:
+
+Hero background
+Hero heading
+Hero description
+Primary CTA
+Secondary CTA
+Hero decorative elements
+Hero overlay
+Hero accent
+
+Determine whether the Hero should use:
+
+- solid background
+- subtle gradient
+- dark background
+- light background
+- brand-colored background
+
+Avoid excessive gradients.
+
+If a gradient is recommended, provide the exact colors and direction.
+
+Example:
+
+linear-gradient(
+  135deg,
+  #XXXXXX 0%,
+  #XXXXXX 100%
+)
+
+==================================================
+8. BUTTON SYSTEM
+==================================================
+
+Create a complete button color system.
+
+PRIMARY BUTTON
+
+Background:
+Text:
+Hover:
+Active:
+Disabled:
+
+SECONDARY BUTTON
+
+Background:
+Text:
+Border:
+Hover:
+
+OUTLINE BUTTON
+
+Background:
+Text:
+Border:
+Hover:
+
+DANGER BUTTON
+
+Background:
+Text:
+Hover:
+
+Do not make every button the same color.
+
+Buttons should have a clear hierarchy.
+
+==================================================
+9. PRODUCT CARDS
+==================================================
+
+Define the product-card visual system.
+
+Specify:
+
+Card background
+Card border
+Card shadow
+Product title
+Product description
+Price
+Old price
+Discount badge
+Availability
+Add-to-cart button
+Hover state
+Selected state
+
+The cards should feel like a professional laptop store.
+
+Avoid overly colorful cards.
+
+The product image should remain the visual focus.
+
+==================================================
+10. PRODUCT DETAILS PAGE
+==================================================
+
+Define colors for:
+
+Product title
+Price
+Old price
+Specifications
+Specification labels
+Specification values
+Option groups
+Selected options
+Unavailable options
+Stock status
+Add-to-cart button
+Product gallery
+Thumbnail borders
+Active thumbnail
+Product information cards
+
+Make sure selected options are clearly distinguishable.
+
+==================================================
+11. PRODUCT OPTIONS
+==================================================
+
+Define the visual hierarchy for:
+
+RAM options
+Storage options
+Other configuration options
+
+For example:
+
+Normal option:
+Selected option:
+Hover:
+Unavailable:
+Price adjustment:
+Disabled:
+
+Use exact HEX values.
+
+The selected state must be obvious on mobile as well.
+
+==================================================
+12. CART
+==================================================
+
+Define:
+
+Cart background
+Cart item card
+Product name
+Price
+Quantity controls
+Remove button
+Subtotal
+Delivery fee
+Total
+Checkout button
+Empty-cart state
+
+The total price should have strong visual hierarchy without looking aggressive.
+
+==================================================
+13. CHECKOUT
+==================================================
+
+Define colors for:
+
+Input background
+Input border
+Input focus
+Input label
+Placeholder
+Selected delivery option
+Selected pickup option
+Error
+Success
+Order summary
+Total
+Submit button
+
+Ensure the form remains highly readable.
+
+==================================================
+14. ADMIN DASHBOARD
+==================================================
+
+Create a separate Admin color system using the SAME brand identity.
+
+The Admin should feel like part of the same company but remain visually functional.
+
+Define:
+
+Admin background
+Sidebar background
+Sidebar text
+Sidebar active item
+Sidebar hover
+Header
+Cards
+Statistics
+Tables
+Table header
+Table rows
+Borders
+Inputs
+Buttons
+Badges
+Alerts
+Modal
+Dropdown
+Pagination
+
+Provide exact HEX values.
+
+==================================================
+15. ADMIN STATISTICS
+==================================================
+
+Define colors for dashboard statistics.
+
+For example:
+
+Sales
+Orders
+Customers
+Products
+Stock
+
+Do not assign random colors.
+
+Use a controlled visual hierarchy based on the brand palette.
+
+==================================================
+16. ORDER STATUS COLORS
+==================================================
+
+Create a consistent status system.
+
+Define colors for statuses such as:
+
+Pending / Under Review
+Confirmed
+Processing
+Shipped
+Delivered
+Cancelled
+
+For every status provide:
+
+Background
+Text
+Border/icon
+
+The status colors should remain readable in RTL and mobile layouts.
+
+==================================================
+17. FOOTER
+==================================================
+
+Define:
+
+Footer background
+Footer heading
+Footer text
+Footer links
+Footer link hover
+Social icons
+Footer border
+Copyright text
+WhatsApp button if applicable
+
+The Footer should visually close the website without becoming visually heavier than the Hero.
+
+==================================================
+18. FORMS
+==================================================
+
+Define the global form system.
+
+INPUT:
+
+Background:
+Border:
+Text:
+Placeholder:
+Focus border:
+Focus ring:
+Disabled:
+
+SELECT:
+
+Normal:
+Hover:
+Focus:
+Selected:
+
+TEXTAREA:
+
+Normal:
+Focus:
+
+CHECKBOX:
+
+Unchecked:
+Checked:
+Hover:
+
+RADIO:
+
+Unchecked:
+Checked:
+
+==================================================
+19. BADGES
+==================================================
+
+Define badge colors for:
+
+New
+Sale
+Featured
+Available
+Low Stock
+Out of Stock
+Discount
+
+Keep the system visually consistent.
+
+==================================================
+20. TYPOGRAPHY COLOR SYSTEM
+==================================================
+
+Define exact colors for:
+
+H1
+H2
+H3
+Body
+Secondary text
+Muted text
+Links
+Link hover
+Labels
+Prices
+Specifications
+
+Make sure Arabic text remains readable.
+
+==================================================
+21. LIGHT / DARK SURFACE BALANCE
+==================================================
+
+Determine whether the brand should primarily use:
+
+Light UI
+Dark UI
+Mixed UI
+
+Explain the recommended balance.
+
+For example:
+
+70% neutral/light surfaces
+20% brand surfaces
+10% accent
+
+Do not force these percentages if the logo suggests a different balance.
+
+Recommend the most appropriate visual distribution.
+
+==================================================
+22. COLOR USAGE RATIO
+==================================================
+
+Provide a recommended approximate percentage of visual usage.
+
+Example:
+
+Neutral/background colors: XX%
+Primary brand color: XX%
+Secondary color: XX%
+Accent color: XX%
+
+The purpose is to prevent the website from becoming visually overloaded.
+
+==================================================
+23. CONTRAST TEST
+==================================================
+
+Check the proposed colors for readability.
+
+Especially test:
+
+- Primary button
+- Secondary button
+- Navbar
+- Hero text
+- Product price
+- Admin sidebar
+- Admin buttons
+- Input text
+- Footer text
+- Status badges
+
+If a logo color is too bright/dark for a specific UI role:
+
+DO NOT force it.
+
+Create a suitable darker/lighter variant.
+
+==================================================
+24. MOBILE COLOR USAGE
+==================================================
+
+Check how the colors behave on:
+
+320px
+360px
+375px
+390px
+414px
+430px
+
+Make sure:
+
+- buttons remain readable
+- selected states remain visible
+- text remains readable
+- cards don't become visually overwhelming
+- Navbar remains clear
+- Admin remains usable
+
+==================================================
+25. CREATE CSS DESIGN TOKENS
+==================================================
+
+After finalizing the palette, provide the proposed CSS variables.
+
+Example structure:
+
+:root {
+  --color-primary: #XXXXXX;
+  --color-primary-dark: #XXXXXX;
+  --color-primary-light: #XXXXXX;
+
+  --color-secondary: #XXXXXX;
+  --color-secondary-dark: #XXXXXX;
+  --color-secondary-light: #XXXXXX;
+
+  --color-accent: #XXXXXX;
+  --color-accent-dark: #XXXXXX;
+  --color-accent-light: #XXXXXX;
+
+  --color-background: #XXXXXX;
+  --color-background-secondary: #XXXXXX;
+
+  --color-surface: #XXXXXX;
+  --color-surface-elevated: #XXXXXX;
+
+  --color-text-primary: #XXXXXX;
+  --color-text-secondary: #XXXXXX;
+  --color-text-muted: #XXXXXX;
+
+  --color-border: #XXXXXX;
+  --color-border-light: #XXXXXX;
+
+  --color-success: #XXXXXX;
+  --color-warning: #XXXXXX;
+  --color-error: #XXXXXX;
+  --color-info: #XXXXXX;
+}
+
+IMPORTANT:
+
+Do not add these variables to the project yet.
+
+Only provide the proposed system first.
+
+==================================================
+26. DESIGN USAGE MAP
+==================================================
+
+Create a final table showing EXACTLY where every important color will be used.
+
+Example:
+
+| UI Element | Color |
+|------------|-------|
+| Navbar | #XXXXXX |
+| Navbar Text | #XXXXXX |
+| Hero | #XXXXXX |
+| Hero Heading | #XXXXXX |
+| Primary Button | #XXXXXX |
+| Secondary Button | #XXXXXX |
+| Product Card | #XXXXXX |
+| Product Price | #XXXXXX |
+| Add to Cart | #XXXXXX |
+| Selected Option | #XXXXXX |
+| Footer | #XXXXXX |
+| Admin Sidebar | #XXXXXX |
+| Admin Active Item | #XXXXXX |
+| Admin Button | #XXXXXX |
+
+==================================================
+27. BRAND PERSONALITY
+==================================================
+
+Based on the logo and colors, describe the visual personality in 5–8 words.
+
+For example:
+
+Modern
+Technical
+Premium
+Confident
+Clean
+Reliable
+Energetic
+
+Do not use generic words without analyzing the actual logo.
+
+==================================================
+28. DO NOT IMPLEMENT YET
+==================================================
+
+IMPORTANT:
+
+Do NOT modify the website yet.
+
+Do NOT modify:
+
+- React components
+- CSS
+- database
+- API
+- Admin
+- authentication
+- routes
+- products
+- settings
+
+This is an ANALYSIS PHASE ONLY.
+
+Return the complete:
+
+1. Logo analysis
+2. Extracted HEX colors
+3. Final brand palette
+4. Color roles
+5. Navbar colors
+6. Hero colors
+7. Button colors
+8. Product card colors
+9. Product page colors
+10. Cart colors
+11. Checkout colors
+12. Admin colors
+13. Footer colors
+14. Status colors
+15. Typography colors
+16. Contrast recommendations
+17. Color usage ratio
+18. CSS design tokens
+19. Complete UI usage map
+20. Brand personality
+
+Then STOP and wait for my approval.
+
+Do not implement anything until I explicitly say:
+
+"APPLY THE BRAND SYSTEM"
