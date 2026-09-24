@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "NEXT | متجر اللابتوبات"
+description = "An independent Arabic-first laptop storefront and protected administration experience for NEXT, with configurable products, cart, orders, and business settings."
+version = "1.0.0"
+id = "artifacts/next-laptops"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21878
+
+[services.development]
+run = "pnpm --filter @workspace/next-laptops run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/next-laptops", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/next-laptops/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21878"
+BASE_PATH = "/"

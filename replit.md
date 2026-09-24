@@ -1,45 +1,35 @@
-# [Project name]
+# NEXT laptop store
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Independent Arabic-first laptop storefront and administration for the new NEXT brand.
 
-## Run & Operate
+## Reference boundary
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+The requested read-only reference `/@umexgg/Elhamd-Laptop-Store` was **not accessible** in this environment (path not mounted). No routes, database, source files, credentials, assets, or business records were imported from it. The uploaded NEXT brief is the sole feature-structure source; coupons and staff management were omitted because their presence in the reference could not be verified. See `docs/reference-and-brand.md`.
 
-## Stack
+## Run & operate
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- `pnpm run typecheck` — type-check the workspace
+- `pnpm --filter @workspace/api-server run build` — build NEXT API
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks after OpenAPI edits
+- `pnpm --filter @workspace/db run push` — apply schema to this project's development database
+- Use the existing managed API and web workflows for previews.
 
-## Where things live
+## Architecture
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
-
-## Architecture decisions
-
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- `artifacts/next-laptops/` — RTL storefront/admin UI and supplied NEXT brand assets
+- `artifacts/api-server/src/routes/next-store.ts` — NEXT API, server pricing/stock checks and admin authorization
+- `artifacts/api-server/src/lib/nextImages.ts` — NEXT product-image storage
+- `lib/api-spec/openapi.yaml` — API contract
+- `lib/db/src/schema/next-store.ts` — NEXT tables; no old-business data
+- Authentication is a freshly provisioned Clerk app in this Repl. Only Clerk identities in `next_admins` can use admin APIs. An owner is explicitly enrolled by setting this Repl's `NEXT_ADMIN_CLERK_USER_ID` to their newly registered Clerk user ID; there is no public first-user-claims-admin path.
+- Checkout places an order without processing an online payment; business details remain unset until supplied. Demo products are fictional and clearly labeled.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
+Store: catalog search/filter, product options, cart, checkout, confirmation, FAQ/about/contact. Admin: product CRUD, options/combinations, order status, customer history, settings, dashboard, protected image upload.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Product prices are integer demo amounts. The merchant must confirm currency, payment/delivery policy and real inventory before launch.
+- Admin login does not confer admin authorization. Register an account with the new Clerk app, then explicitly bind its Clerk user ID via `NEXT_ADMIN_CLERK_USER_ID` in this Repl's environment.
+- Images use NEXT's own App Storage bucket; no previous project's storage is referenced.

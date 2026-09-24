@@ -1,36 +1,415 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: NEXT independent store API
 servers:
   - url: /api
-    description: Base API path
-tags:
-  - name: health
-    description: Health operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
-      tags: [health]
-      summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/HealthStatus"
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+  /next/products:
+    get:
+      operationId: listNextProducts
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: minPrice, in: query, schema: { type: integer } }
+        - { name: maxPrice, in: query, schema: { type: integer } }
+        - { name: inStock, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: Public catalog
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Product" } }
+  /next/products/{slug}:
+    get:
+      operationId: getNextProduct
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+  /next/settings:
+    get:
+      operationId: getNextSettings
+      responses:
+        "200":
+          description: Public business settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StoreSettings" }
+  /next/quote:
+    post:
+      operationId: quoteNextCart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CartInput" }
+      responses:
+        "200":
+          description: Server calculated cart
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CartQuote" }
+  /next/orders:
+    post:
+      operationId: placeNextOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrderInput" }
+      responses:
+        "201":
+          description: Placed order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrderReceipt" }
+  /next/admin/me:
+    get:
+      operationId: getNextAdminMe
+      responses:
+        "200":
+          description: Administrator identity
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminMe" }
+  /next/admin/images/sign:
+    post:
+      operationId: signNextImageUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ImageUploadInput" }
+      responses:
+        "200":
+          description: Signed upload
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImageUpload" }
+  /next/admin/summary:
+    get:
+      operationId: getNextAdminSummary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSummary" }
+  /next/admin/products:
+    get:
+      operationId: listNextAdminProducts
+      responses:
+        "200":
+          description: All products
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Product" } }
+    post:
+      operationId: createNextProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+  /next/admin/products/{id}:
+    put:
+      operationId: updateNextProduct
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+    delete:
+      operationId: deleteNextProduct
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeleteResult" }
+  /next/admin/orders:
+    get:
+      operationId: listNextAdminOrders
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AdminOrder" } }
+  /next/admin/orders/{id}:
+    get:
+      operationId: getNextAdminOrder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Order detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminOrder" }
+    patch:
+      operationId: updateNextOrderStatus
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrderStatusInput" }
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminOrder" }
+  /next/admin/customers:
+    get:
+      operationId: listNextCustomers
+      responses:
+        "200":
+          description: Customer history
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Customer" } }
+  /next/admin/settings:
+    get:
+      operationId: getNextAdminSettings
+      responses:
+        "200":
+          description: Full settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StoreSettings" }
+    put:
+      operationId: updateNextSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StoreSettings" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StoreSettings" }
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
-        status:
-          type: string
-      required:
-        - status
-
+        status: { type: string }
+    Choice:
+      type: object
+      required: [id, label, priceDelta, stock, enabled, sortOrder]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        priceDelta: { type: integer, minimum: 0 }
+        stock: { type: integer, minimum: 0 }
+        enabled: { type: boolean }
+        sortOrder: { type: integer }
+    OptionGroup:
+      type: object
+      required: [id, label, enabled, sortOrder, choices]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        enabled: { type: boolean }
+        sortOrder: { type: integer }
+        choices: { type: array, items: { $ref: "#/components/schemas/Choice" } }
+    Variant:
+      type: object
+      required: [ram, storage, stock, enabled]
+      properties:
+        ram: { type: string }
+        storage: { type: string }
+        stock: { type: integer, minimum: 0 }
+        enabled: { type: boolean }
+    ProductInput:
+      type: object
+      required: [name, slug, sku, description, category, cpu, ram, storage, gpu, display, price, stock, available, images, specs, optionGroups, variants]
+      properties:
+        name: { type: string, minLength: 2 }
+        slug: { type: string, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+        sku: { type: string, minLength: 1 }
+        description: { type: string }
+        category: { type: string }
+        cpu: { type: string }
+        ram: { type: string }
+        storage: { type: string }
+        gpu: { type: string }
+        display: { type: string }
+        price: { type: integer, minimum: 1 }
+        stock: { type: integer, minimum: 0 }
+        available: { type: boolean }
+        images: { type: array, items: { type: string } }
+        specs: { type: object, additionalProperties: { type: string } }
+        optionGroups: { type: array, items: { $ref: "#/components/schemas/OptionGroup" } }
+        variants: { type: array, items: { $ref: "#/components/schemas/Variant" } }
+    Product:
+      allOf:
+        - { $ref: "#/components/schemas/ProductInput" }
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer }
+    CartLineInput:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId: { type: integer }
+        quantity: { type: integer, minimum: 1, maximum: 20 }
+        ram: { type: string }
+        storage: { type: string }
+    CartInput:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, minItems: 1, items: { $ref: "#/components/schemas/CartLineInput" } }
+    QuotedLine:
+      type: object
+      required: [productId, slug, name, image, quantity, ram, storage, unitPrice, total]
+      properties:
+        productId: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        image: { type: string }
+        quantity: { type: integer }
+        ram: { type: string }
+        storage: { type: string }
+        unitPrice: { type: integer }
+        total: { type: integer }
+    CartQuote:
+      type: object
+      required: [items, subtotal, deliveryFee, total]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/QuotedLine" } }
+        subtotal: { type: integer }
+        deliveryFee: { type: integer }
+        total: { type: integer }
+    OrderInput:
+      type: object
+      required: [items, name, phone, address]
+      properties:
+        items: { type: array, minItems: 1, items: { $ref: "#/components/schemas/CartLineInput" } }
+        name: { type: string, minLength: 2 }
+        phone: { type: string, minLength: 6 }
+        address: { type: string, minLength: 5 }
+        note: { type: string }
+    OrderReceipt:
+      type: object
+      required: [id, status, total]
+      properties:
+        id: { type: integer }
+        status: { type: string }
+        total: { type: integer }
+    AdminOrder:
+      type: object
+      required: [id, name, phone, address, note, status, subtotal, deliveryFee, total, createdAt, items]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        phone: { type: string }
+        address: { type: string }
+        note: { type: string }
+        status: { type: string }
+        subtotal: { type: integer }
+        deliveryFee: { type: integer }
+        total: { type: integer }
+        createdAt: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/QuotedLine" } }
+    OrderStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [new, confirmed, preparing, shipped, completed, cancelled] }
+    Customer:
+      type: object
+      required: [id, name, phone, orderCount, totalSpent]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        phone: { type: string }
+        orderCount: { type: integer }
+        totalSpent: { type: integer }
+    StoreSettings:
+      type: object
+      required: [businessName, phone, email, address, hours, whatsapp, facebook, instagram, deliveryNote, deliveryFee]
+      properties:
+        businessName: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        address: { type: string }
+        hours: { type: string }
+        whatsapp: { type: string }
+        facebook: { type: string }
+        instagram: { type: string }
+        deliveryNote: { type: string }
+        deliveryFee: { type: integer, minimum: 0 }
+    AdminMe:
+      type: object
+      required: [id, role]
+      properties:
+        id: { type: string }
+        role: { type: string }
+    ImageUploadInput:
+      type: object
+      required: [contentType, size]
+      properties:
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        size: { type: integer, minimum: 1, maximum: 5000000 }
+    ImageUpload:
+      type: object
+      required: [uploadUrl, imageUrl]
+      properties:
+        uploadUrl: { type: string }
+        imageUrl: { type: string }
+    AdminSummary:
+      type: object
+      required: [products, activeProducts, lowStock, orders, newOrders, revenue, recentOrders]
+      properties:
+        products: { type: integer }
+        activeProducts: { type: integer }
+        lowStock: { type: integer }
+        orders: { type: integer }
+        newOrders: { type: integer }
+        revenue: { type: integer }
+        recentOrders: { type: array, items: { $ref: "#/components/schemas/AdminOrder" } }
+    DeleteResult:
+      type: object
+      required: [deleted]
+      properties:
+        deleted: { type: boolean }
