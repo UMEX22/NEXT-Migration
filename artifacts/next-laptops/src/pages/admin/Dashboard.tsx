@@ -82,7 +82,7 @@ export default function AdminDashboard() {
           <div className="flex justify-between items-start mb-4">
             <div>
               <p className="text-muted-foreground text-sm font-medium mb-1">إجمالي الإيرادات</p>
-              <h3 className="text-2xl font-black font-mono" dir="ltr">{summary?.revenue.toLocaleString('en-EG')}</h3>
+              <h3 className="text-2xl font-black font-mono" dir="ltr">{summary?.revenue.toLocaleString('en-EG')} ج.م</h3>
             </div>
             <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center">
               <TrendingUp className="w-5 h-5" />
@@ -167,7 +167,7 @@ export default function AdminDashboard() {
                       <td className="px-6 py-4 text-muted-foreground">
                         {format(new Date(order.createdAt), 'dd MMMM yyyy', { locale: arSA })}
                       </td>
-                      <td className="px-6 py-4 font-mono font-medium" dir="ltr">{order.total.toLocaleString('en-EG')}</td>
+                      <td className="px-6 py-4 font-mono font-medium" dir="ltr">{order.total.toLocaleString('en-EG')} ج.م</td>
                       <td className="px-6 py-4">
                         <Badge variant={getStatusVariant(order.status) as any} className="gap-1.5 font-normal">
                           {getStatusIcon(order.status)} {getStatusLabel(order.status)}

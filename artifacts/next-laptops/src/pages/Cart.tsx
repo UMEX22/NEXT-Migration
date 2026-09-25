@@ -50,7 +50,7 @@ export default function Cart() {
                     <h3 className="font-bold text-lg line-clamp-2">{item.name}</h3>
                   </Link>
                   <span className="font-black font-mono whitespace-nowrap text-lg">
-                    {item.price.toLocaleString('en-EG')}
+                    {item.price.toLocaleString('en-EG')} ج.م
                   </span>
                 </div>
                 
@@ -102,7 +102,7 @@ export default function Cart() {
             <div className="space-y-4 mb-6 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">المجموع الفرعي</span>
-                <span className="font-mono font-medium" dir="ltr">{subtotal.toLocaleString('en-EG')}</span>
+                <span className="font-mono font-medium" dir="ltr">{subtotal.toLocaleString('en-EG')} ج.م</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">رسوم الشحن</span>
@@ -115,7 +115,7 @@ export default function Cart() {
             <div className="flex justify-between items-end mb-8">
               <span className="font-bold text-lg">المجموع التقريبي</span>
               <div className="text-left">
-                <div className="text-2xl font-black font-mono text-primary" dir="ltr">{subtotal.toLocaleString('en-EG')}</div>
+                <div className="text-2xl font-black font-mono text-primary" dir="ltr">{subtotal.toLocaleString('en-EG')} ج.م</div>
                 <div className="mt-1 text-xs text-muted-foreground">رسوم التوصيل تظهر عند إتمام الطلب.</div>
               </div>
             </div>

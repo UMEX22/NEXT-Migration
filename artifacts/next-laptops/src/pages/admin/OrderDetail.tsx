@@ -133,7 +133,7 @@ export default function AdminOrderDetail() {
                           <span className="text-muted-foreground">الكمية: </span>
                           <span className="font-bold">{item.quantity}</span>
                         </div>
-                        <div className="font-mono font-bold" dir="ltr">{item.total.toLocaleString('en-EG')}</div>
+                        <div className="font-mono font-bold" dir="ltr">{item.total.toLocaleString('en-EG')} ج.م</div>
                       </div>
                     </div>
                   </div>
@@ -143,16 +143,16 @@ export default function AdminOrderDetail() {
             <div className="bg-muted/30 p-4 border-t space-y-2 text-sm">
               <div className="flex justify-between text-muted-foreground">
                 <span>المجموع الفرعي</span>
-                <span className="font-mono" dir="ltr">{order.subtotal.toLocaleString('en-EG')}</span>
+                <span className="font-mono" dir="ltr">{order.subtotal.toLocaleString('en-EG')} ج.م</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>رسوم التوصيل</span>
-                <span className="font-mono" dir="ltr">{order.deliveryFee === 0 ? 'مجاناً' : order.deliveryFee.toLocaleString('en-EG')}</span>
+                <span className="font-mono" dir="ltr">{order.deliveryFee === 0 ? 'مجاناً' : `${order.deliveryFee.toLocaleString('en-EG')} ج.م`}</span>
               </div>
               <Separator className="my-2" />
               <div className="flex justify-between font-bold text-lg">
                 <span>الإجمالي</span>
-                <span className="font-mono text-primary" dir="ltr">{order.total.toLocaleString('en-EG')}</span>
+                <span className="font-mono text-primary" dir="ltr">{order.total.toLocaleString('en-EG')} ج.م</span>
               </div>
             </div>
           </div>

@@ -86,7 +86,7 @@ export default function AdminCustomers() {
                       </div>
                     </td>
                     <td className="px-6 py-4 font-mono font-medium text-primary">
-                      {customer.totalSpent.toLocaleString('en-EG')}
+                      {customer.totalSpent.toLocaleString('en-EG')} ج.م
                     </td>
                   </tr>
                 ))

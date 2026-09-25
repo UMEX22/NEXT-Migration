@@ -227,7 +227,7 @@ export default function Checkout() {
                         {item.storage && <span className="font-mono">{item.storage}</span>}
                         <span className="mx-2">x{item.quantity}</span>
                       </div>
-                      <div className="font-mono font-bold" dir="ltr">{item.total.toLocaleString('en-EG')}</div>
+                      <div className="font-mono font-bold" dir="ltr">{item.total.toLocaleString('en-EG')} ج.م</div>
                     </div>
                   </div>
                 ))
@@ -240,13 +240,13 @@ export default function Checkout() {
               <div className="flex justify-between">
                 <span>المجموع الفرعي</span>
                 <span className="font-mono font-medium">
-                  {quoting ? <Skeleton className="w-20 h-5 bg-white/10" /> : quote ? quote.subtotal.toLocaleString('en-EG') : '—'}
+                  {quoting ? <Skeleton className="w-20 h-5 bg-white/10" /> : quote ? `${quote.subtotal.toLocaleString('en-EG')} ج.م` : '—'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>رسوم التوصيل</span>
                 <span className="font-mono font-medium">
-                  {quoting ? <Skeleton className="w-16 h-5 bg-white/10" /> : quote ? (quote.deliveryFee === 0 ? 'مجاناً' : quote.deliveryFee.toLocaleString('en-EG')) : '—'}
+                  {quoting ? <Skeleton className="w-16 h-5 bg-white/10" /> : quote ? (quote.deliveryFee === 0 ? 'مجاناً' : `${quote.deliveryFee.toLocaleString('en-EG')} ج.م`) : '—'}
                 </span>
               </div>
             </div>
@@ -257,7 +257,7 @@ export default function Checkout() {
               <span className="font-bold text-lg">الإجمالي</span>
               <div className="text-left">
                 <div className="text-3xl font-black font-mono text-primary">
-                  {quoting ? <Skeleton className="w-32 h-10 bg-white/10" /> : `${quote?.total.toLocaleString()} ر.س`}
+                  {quoting ? <Skeleton className="w-32 h-10 bg-white/10" /> : quote ? `${quote.total.toLocaleString('en-EG')} ج.م` : '—'}
                 </div>
               </div>
             </div>

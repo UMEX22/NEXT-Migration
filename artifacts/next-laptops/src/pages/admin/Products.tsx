@@ -101,7 +101,7 @@ export default function AdminProducts() {
                         </div>
                       </td>
                       <td className="px-6 py-4 font-mono text-muted-foreground">{product.sku}</td>
-                      <td className="px-6 py-4 font-mono font-medium" dir="ltr">{product.price.toLocaleString('en-EG')}</td>
+                      <td className="px-6 py-4 font-mono font-medium" dir="ltr">{product.price.toLocaleString('en-EG')} ج.م</td>
                       <td className="px-6 py-4">
                         <span className={totalStock === 0 ? "text-destructive font-bold" : totalStock < 5 ? "text-orange-500 font-bold" : ""}>
                           {totalStock}

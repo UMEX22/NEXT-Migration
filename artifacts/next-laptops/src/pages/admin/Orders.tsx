@@ -146,7 +146,7 @@ export default function AdminOrders() {
                     <td className="px-6 py-4 text-muted-foreground">
                       {format(new Date(order.createdAt), 'dd MMM yyyy', { locale: arSA })}
                     </td>
-                    <td className="px-6 py-4 font-mono font-medium" dir="ltr">{order.total.toLocaleString('en-EG')}</td>
+                    <td className="px-6 py-4 font-mono font-medium" dir="ltr">{order.total.toLocaleString('en-EG')} ج.م</td>
                     <td className="px-6 py-4">
                       <Badge variant={getStatusVariant(order.status) as any} className="gap-1.5 font-normal">
                         {getStatusIcon(order.status)} {getStatusLabel(order.status)}

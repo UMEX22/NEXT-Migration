@@ -240,7 +240,7 @@ export default function AdminSettings() {
                 name="deliveryFee"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>رسوم التوصيل</FormLabel>
+                    <FormLabel>رسوم التوصيل (ج.م)</FormLabel>
                     <FormControl>
                       <div className="relative">
                         <Input type="number" className="bg-muted/50 font-mono text-lg" {...field} />
