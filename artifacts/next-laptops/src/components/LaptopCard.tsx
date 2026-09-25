@@ -15,7 +15,7 @@ export function LaptopCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/product/${product.slug}`}
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-card-border bg-card transition-shadow hover:shadow-lg focus-visible:outline-none"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-card-border bg-card transition-shadow hover:shadow-lg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-background-secondary p-5">
         {product.images?.[0] ? (

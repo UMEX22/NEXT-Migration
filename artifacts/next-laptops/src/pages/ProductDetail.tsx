@@ -27,10 +27,10 @@ export default function ProductDetail() {
     if (product && !selectedRam && !selectedStorage) {
       if (product.variants?.length > 0) {
         // Find first enabled variant
-        const firstEnabled = product.variants.find(v => v.enabled);
-        if (firstEnabled) {
-          setSelectedRam(firstEnabled.ram);
-          setSelectedStorage(firstEnabled.storage);
+        const firstAvailable = product.variants.find(v => v.enabled && v.stock > 0);
+        if (firstAvailable) {
+          setSelectedRam(firstAvailable.ram);
+          setSelectedStorage(firstAvailable.storage);
         } else {
           setSelectedRam(product.variants[0].ram);
           setSelectedStorage(product.variants[0].storage);
@@ -84,7 +84,11 @@ export default function ProductDetail() {
     v => v.ram === selectedRam && v.storage === selectedStorage
   );
 
-  const isAvailable = product.available && (activeVariant ? (activeVariant.enabled && activeVariant.stock > 0) : product.stock > 0);
+  const isAvailable = product.available && (
+    product.variants?.length
+      ? Boolean(activeVariant?.enabled && activeVariant.stock > 0)
+      : product.stock > 0
+  );
   
   // Base price (future enhancement: activeVariant could have priceDelta)
   const finalPrice = product.price;
@@ -147,7 +151,7 @@ export default function ProductDetail() {
                   aria-pressed={activeImage === idx}
                   onClick={() => setActiveImage(idx)}
                   className={cn(
-                    "w-24 h-24 shrink-0 rounded-xl overflow-hidden border-2 bg-white flex items-center justify-center p-2",
+                    "flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-surface p-2",
                     activeImage === idx ? "border-primary" : "border-transparent hover:border-border"
                   )}
                 >
@@ -186,26 +190,32 @@ export default function ProductDetail() {
                 <div className="grid grid-cols-2 gap-3">
                   {ramOptions.map(ram => {
                     const isSelected = selectedRam === ram;
+                    const variantsForRam = product.variants?.filter((variant) => variant.ram === ram) ?? [];
+                    const ramUnavailable = variantsForRam.length > 0 &&
+                      !variantsForRam.some((variant) => variant.enabled && variant.stock > 0);
                     return (
                       <button
                         key={ram}
-                          type="button"
-                          aria-pressed={isSelected}
-                          onClick={() => {
-                            setSelectedRam(ram);
-                            const matchingVariants = product.variants?.filter((variant) => variant.ram === ram) ?? [];
-                            const availableVariant = matchingVariants.find((variant) => variant.enabled && variant.stock > 0);
-                            setSelectedStorage(availableVariant?.storage ?? matchingVariants[0]?.storage ?? null);
-                          }}
+                        type="button"
+                        aria-pressed={isSelected}
+                        disabled={ramUnavailable}
+                        onClick={() => {
+                          if (ramUnavailable) return;
+                          setSelectedRam(ram);
+                          const availableVariant = variantsForRam.find((variant) => variant.enabled && variant.stock > 0);
+                          setSelectedStorage(availableVariant?.storage ?? variantsForRam[0]?.storage ?? null);
+                        }}
                         className={cn(
                           "relative p-4 rounded-xl border text-right transition-all text-sm sm:text-base",
                           isSelected 
-                            ? "border-primary bg-primary/5 ring-1 ring-primary" 
-                            : "bg-card hover:border-primary/50 hover:bg-muted/50"
+                            ? "border-primary bg-primary text-primary-foreground ring-1 ring-primary" 
+                            : ramUnavailable
+                              ? "cursor-not-allowed bg-muted text-muted-foreground opacity-60"
+                              : "bg-card hover:border-primary/50 hover:bg-muted/50"
                         )}
                       >
                         <div className="font-medium font-mono">{ram}</div>
-                        {isSelected && <CheckCircle2 className="w-5 h-5 text-primary absolute left-4 top-1/2 -translate-y-1/2" />}
+                        {isSelected && <CheckCircle2 aria-hidden="true" className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-foreground" />}
                       </button>
                     );
                   })}

@@ -199,7 +199,7 @@ export default function Checkout() {
         
         {/* Order Summary */}
         <div className="lg:col-span-5">
-          <div className="bg-[#09090E] text-white rounded-3xl p-6 md:p-8 sticky top-24 border border-white/10 shadow-2xl">
+          <div className="sticky top-24 rounded-2xl border border-secondary-light bg-secondary-dark p-6 text-text-on-dark shadow-xl md:p-8">
             <h2 className="text-xl font-bold mb-6">ملخص الطلب</h2>
             
             <div className="space-y-4 mb-6">
@@ -216,7 +216,7 @@ export default function Checkout() {
               ) : quote ? (
                 quote.items.map((item, i) => (
                   <div key={i} className="flex gap-4 text-sm pb-4 border-b border-white/10 last:border-0 last:pb-0">
-                    <div className="w-16 h-16 bg-white rounded-lg p-1 shrink-0 flex items-center justify-center">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-surface p-1">
                       <img src={item.image} alt={item.name} className="w-full h-full object-contain" />
                     </div>
                     <div className="flex-1 flex flex-col justify-center">
@@ -257,7 +257,7 @@ export default function Checkout() {
               <span className="font-bold text-lg">الإجمالي</span>
               <div className="text-left">
                 <div className="text-3xl font-black font-mono text-primary">
-                  {quoting ? <Skeleton className="w-32 h-10 bg-white/10" /> : quote ? `${quote.total.toLocaleString('en-EG')} ج.م` : '—'}
+                  {quoting ? <Skeleton className="h-10 w-32 bg-text-on-dark/10" /> : quote ? `${quote.total.toLocaleString('en-EG')} ج.م` : '—'}
                 </div>
               </div>
             </div>

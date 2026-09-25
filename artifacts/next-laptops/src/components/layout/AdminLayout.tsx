@@ -23,7 +23,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     <div className="min-h-[100dvh] bg-muted/30 md:flex" dir="rtl">
       <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-sidebar-border bg-sidebar px-4 text-sidebar-foreground md:hidden">
         <Link href="/" aria-label="NEXT — المتجر">
-          <img src="/brand/next-wordmark.png" alt="NEXT" className="h-8 w-auto max-w-28 object-contain" />
+          <img src="/brand/next-wordmark-cropped.png" alt="NEXT" className="h-8 w-auto max-w-28 object-contain" />
         </Link>
         <span className="mr-auto ml-3 text-sm font-medium">لوحة الإدارة</span>
         <button
@@ -77,7 +77,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <div className="flex h-16 items-center border-b border-sidebar-border px-6">
           <Link href="/">
             <img 
-              src="/brand/next-wordmark.png" 
+              src="/brand/next-wordmark-cropped.png" 
               alt="NEXT Admin" 
               className="h-8 w-auto max-w-28 cursor-pointer object-contain"
             />

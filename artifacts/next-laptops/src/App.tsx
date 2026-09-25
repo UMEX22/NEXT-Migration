@@ -68,28 +68,28 @@ const clerkAppearance = {
   },
   elements: {
     rootBox: "w-full flex justify-center",
-    cardBox: "bg-[#09090E] rounded-2xl w-[440px] max-w-full overflow-hidden border border-white/10 shadow-xl",
+    cardBox: "bg-secondary-dark rounded-2xl w-[440px] max-w-full overflow-hidden border border-text-on-dark/10 shadow-xl",
     card: "!shadow-none !border-0 !bg-transparent !rounded-none",
     footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
-    headerTitle: "text-white font-bold",
-    headerSubtitle: "text-white/60",
-    socialButtonsBlockButtonText: "text-white font-medium",
-    formFieldLabel: "text-white/80",
+    headerTitle: "text-text-on-dark font-bold",
+    headerSubtitle: "text-text-on-dark/60",
+    socialButtonsBlockButtonText: "text-text-on-dark font-medium",
+    formFieldLabel: "text-text-on-dark/80",
     footerActionLink: "text-primary hover:text-primary/80",
-    footerActionText: "text-white/60",
-    dividerText: "text-white/40",
+    footerActionText: "text-text-on-dark/60",
+    dividerText: "text-text-on-dark/40",
     identityPreviewEditButton: "text-primary",
     formFieldSuccessText: "text-green-500",
-    alertText: "text-white",
+    alertText: "text-text-on-dark",
     logoBox: "mb-6 flex justify-center",
     logoImage: "h-8",
-    socialButtonsBlockButton: "border-white/10 hover:bg-white/5",
-    formButtonPrimary: "bg-primary hover:bg-primary/90 text-white shadow-md",
-    formFieldInput: "bg-[#1A1A24] border-white/10 text-white focus:border-primary",
+    socialButtonsBlockButton: "border-text-on-dark/10 hover:bg-text-on-dark/5",
+    formButtonPrimary: "bg-primary hover:bg-primary/90 text-primary-foreground shadow-md",
+    formFieldInput: "bg-secondary border-text-on-dark/10 text-text-on-dark focus:border-primary",
     footerAction: "bg-transparent",
-    dividerLine: "bg-white/10",
+    dividerLine: "bg-text-on-dark/10",
     alert: "bg-red-500/10 border-red-500/20",
-    otpCodeFieldInput: "bg-[#1A1A24] border-white/10 text-white",
+    otpCodeFieldInput: "bg-secondary border-text-on-dark/10 text-text-on-dark",
     formFieldRow: "mb-4",
     main: "flex flex-col gap-4",
   },
@@ -97,7 +97,7 @@ const clerkAppearance = {
 
 function SignInPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-[#09090E] px-4" dir="ltr">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-secondary-dark px-4" dir="ltr">
       <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
     </div>
   );
@@ -105,7 +105,7 @@ function SignInPage() {
 
 function SignUpPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-[#09090E] px-4" dir="ltr">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-secondary-dark px-4" dir="ltr">
       <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
     </div>
   );
@@ -142,12 +142,12 @@ function AdminAuthShell({ children }: { children: React.ReactNode }) {
   const { signOut } = useClerk();
 
   if (isLoading) {
-    return <div className="min-h-screen flex items-center justify-center bg-[#09090E]"><div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-secondary-dark"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div></div>;
   }
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#09090E] text-white p-4">
+      <div className="flex min-h-screen items-center justify-center bg-secondary-dark p-4 text-text-on-dark">
         <div className="bg-card text-card-foreground p-8 rounded-2xl max-w-md w-full text-center border shadow-xl">
           <AlertTriangle className="w-12 h-12 text-destructive mx-auto mb-4" />
           <h2 className="text-2xl font-bold mb-2">وصول مرفوض</h2>
