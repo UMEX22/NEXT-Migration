@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { LayoutDashboard, Package, ShoppingBag, Users, Settings, LogOut } from 'lucide-react';
+import { useState } from 'react';
+import { LayoutDashboard, Package, ShoppingBag, Users, Settings, LogOut, Menu, X } from 'lucide-react';
 import { useClerk } from '@clerk/react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button';
 export function AdminLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const { signOut } = useClerk();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const links = [
     { href: '/admin', label: 'لوحة التحكم', icon: LayoutDashboard },
@@ -18,52 +20,105 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   ];
 
   return (
-    <div className="min-h-[100dvh] flex flex-col md:flex-row bg-muted/30" dir="rtl">
+    <div className="min-h-[100dvh] bg-muted/30 md:flex" dir="rtl">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-sidebar-border bg-sidebar px-4 text-sidebar-foreground md:hidden">
+        <Link href="/" aria-label="NEXT — المتجر">
+          <img src="/brand/next-wordmark.png" alt="NEXT" className="h-8 w-auto max-w-28 object-contain" />
+        </Link>
+        <span className="mr-auto ml-3 text-sm font-medium">لوحة الإدارة</span>
+        <button
+          type="button"
+          aria-label={mobileMenuOpen ? 'إغلاق قائمة الإدارة' : 'فتح قائمة الإدارة'}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="admin-mobile-navigation"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        >
+          {mobileMenuOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
+        </button>
+      </header>
+
+      {mobileMenuOpen && (
+        <div id="admin-mobile-navigation" className="border-b border-sidebar-border bg-sidebar px-3 py-3 text-sidebar-foreground md:hidden">
+          <nav aria-label="قائمة الإدارة" className="space-y-1">
+            {links.map((link) => {
+              const isActive = location === link.href || (link.href !== '/admin' && location.startsWith(link.href));
+              return (
+                <Link key={link.href} href={link.href} onClick={() => setMobileMenuOpen(false)}>
+                  <span
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
+                      isActive
+                        ? "bg-primary text-primary-foreground"
+                        : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                    )}
+                  >
+                    <link.icon aria-hidden="true" className="h-5 w-5" />
+                    {link.label}
+                  </span>
+                </Link>
+              );
+            })}
+            <Button
+              variant="ghost"
+              className="mt-2 w-full justify-start gap-3 rounded-lg px-4 py-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              onClick={() => signOut({ redirectUrl: '/' })}
+            >
+              <LogOut aria-hidden="true" className="h-5 w-5" />
+              تسجيل الخروج
+            </Button>
+          </nav>
+        </div>
+      )}
+
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-foreground text-background flex flex-col shrink-0">
-        <div className="h-16 flex items-center px-6 border-b border-background/10">
+      <aside className="hidden min-h-[100dvh] w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
+        <div className="flex h-16 items-center border-b border-sidebar-border px-6">
           <Link href="/">
             <img 
               src="/brand/next-wordmark.png" 
               alt="NEXT Admin" 
-              className="h-6 object-contain cursor-pointer"
+              className="h-8 w-auto max-w-28 cursor-pointer object-contain"
             />
           </Link>
         </div>
         
-        <nav className="flex-1 py-6 px-4 space-y-1 overflow-y-auto">
+        <nav aria-label="قائمة الإدارة" className="flex-1 space-y-1 overflow-y-auto px-4 py-6">
           {links.map((link) => {
             const isActive = location === link.href || (link.href !== '/admin' && location.startsWith(link.href));
             return (
               <Link key={link.href} href={link.href}>
-                <div className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-md text-sm font-medium transition-colors cursor-pointer",
+                <span
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                  "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
                   isActive 
                     ? "bg-primary text-primary-foreground" 
-                    : "text-background/70 hover:bg-background/10 hover:text-background"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 )}>
-                  <link.icon className="h-5 w-5" />
+                  <link.icon aria-hidden="true" className="h-5 w-5" />
                   {link.label}
-                </div>
+                </span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-background/10">
+        <div className="border-t border-sidebar-border p-4">
           <Button 
             variant="ghost" 
-            className="w-full flex items-center justify-start gap-3 text-background/70 hover:bg-background/10 hover:text-background"
+            className="w-full justify-start gap-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
             onClick={() => signOut({ redirectUrl: '/' })}
           >
-            <LogOut className="h-5 w-5" />
+            <LogOut aria-hidden="true" className="h-5 w-5" />
             تسجيل الخروج
           </Button>
         </div>
       </aside>
 
       {/* Main Area */}
-      <main className="flex-1 flex flex-col overflow-hidden max-w-full">
+      <main className="min-w-0 max-w-full flex-1 flex flex-col overflow-hidden">
         {children}
       </main>
     </div>

@@ -1,18 +1,20 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'wouter';
 import { ShoppingCart, Check, AlertCircle, Image as ImageIcon, CheckCircle2 } from 'lucide-react';
-import { useGetNextProduct } from '@/hooks/use-api';
+import { useGetNextProduct, useGetNextSettings } from '@/hooks/use-api';
 import { useCart } from '@/store/cartStore';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
+import { formatPrice } from '@/lib/currency';
 import NotFound from './not-found';
 
 export default function ProductDetail() {
   const { slug } = useParams();
   const { data: product, isLoading, isError } = useGetNextProduct(slug!);
+  const { data: settings } = useGetNextSettings();
   const { addItem } = useCart();
   
   const [activeImage, setActiveImage] = useState(0);
@@ -21,7 +23,7 @@ export default function ProductDetail() {
   const [added, setAdded] = useState(false);
 
   // Set initial selections when product loads
-  useMemo(() => {
+  useEffect(() => {
     if (product && !selectedRam && !selectedStorage) {
       if (product.variants?.length > 0) {
         // Find first enabled variant
@@ -117,7 +119,7 @@ export default function ProductDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         {/* Images */}
         <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="bg-white rounded-3xl overflow-hidden border aspect-[4/3] flex items-center justify-center p-8 relative">
+          <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border bg-surface p-5 sm:p-8">
             {product.images?.[activeImage] ? (
               <img 
                 src={product.images[activeImage]} 
@@ -140,6 +142,9 @@ export default function ProductDetail() {
               {product.images.map((img, idx) => (
                 <button 
                   key={idx}
+                  type="button"
+                  aria-label={`عرض الصورة ${idx + 1} من ${product.images.length}`}
+                  aria-pressed={activeImage === idx}
                   onClick={() => setActiveImage(idx)}
                   className={cn(
                     "w-24 h-24 shrink-0 rounded-xl overflow-hidden border-2 bg-white flex items-center justify-center p-2",
@@ -166,8 +171,8 @@ export default function ProductDetail() {
             </p>
           </div>
 
-          <div className="text-4xl font-black font-mono mb-10">
-            {finalPrice.toLocaleString()} <span className="text-xl font-sans font-normal text-muted-foreground">ر.س</span>
+          <div className="mb-8 text-3xl font-black font-mono sm:text-4xl" dir="ltr">
+            {formatPrice(finalPrice)}
           </div>
 
           {/* Configuration Options */}
@@ -184,7 +189,14 @@ export default function ProductDetail() {
                     return (
                       <button
                         key={ram}
-                        onClick={() => setSelectedRam(ram)}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => {
+                            setSelectedRam(ram);
+                            const matchingVariants = product.variants?.filter((variant) => variant.ram === ram) ?? [];
+                            const availableVariant = matchingVariants.find((variant) => variant.enabled && variant.stock > 0);
+                            setSelectedStorage(availableVariant?.storage ?? matchingVariants[0]?.storage ?? null);
+                          }}
                         className={cn(
                           "relative p-4 rounded-xl border text-right transition-all text-sm sm:text-base",
                           isSelected 
@@ -214,19 +226,21 @@ export default function ProductDetail() {
                     return (
                       <button
                         key={storage}
+                        type="button"
+                        aria-pressed={isSelected}
                         onClick={() => !disabled && setSelectedStorage(storage)}
                         disabled={disabled}
                         className={cn(
                           "relative p-4 rounded-xl border text-right transition-all text-sm sm:text-base",
-                          isSelected 
-                            ? "border-primary bg-primary/5 ring-1 ring-primary" 
+                            isSelected 
+                              ? "border-primary bg-primary text-primary-foreground ring-1 ring-primary" 
                             : disabled
                               ? "opacity-50 bg-muted cursor-not-allowed"
                               : "bg-card hover:border-primary/50 hover:bg-muted/50"
                         )}
                       >
                         <div className="font-medium font-mono">{storage}</div>
-                        {isSelected && <CheckCircle2 className="w-5 h-5 text-primary absolute left-4 top-1/2 -translate-y-1/2" />}
+                        {isSelected && <CheckCircle2 aria-hidden="true" className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-foreground" />}
                         {disabled && <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs text-destructive font-medium">نفذ</span>}
                       </button>
                     );
@@ -261,16 +275,11 @@ export default function ProductDetail() {
               </Button>
             )}
             
-            <div className="flex gap-4">
-              <div className="flex-1 bg-muted/50 p-4 rounded-xl text-center">
-                <p className="text-xs text-muted-foreground mb-1">ضمان</p>
-                <p className="font-medium text-sm">سنتين على الأجهزة</p>
-              </div>
-              <div className="flex-1 bg-muted/50 p-4 rounded-xl text-center">
-                <p className="text-xs text-muted-foreground mb-1">شحن</p>
-                <p className="font-medium text-sm">سريع ومؤمن</p>
-              </div>
-            </div>
+            {settings?.deliveryNote && (
+              <p className="rounded-xl border border-info/20 bg-info-tint px-4 py-3 text-sm leading-6 text-text-secondary">
+                {settings.deliveryNote}
+              </p>
+            )}
           </div>
         </div>
       </div>

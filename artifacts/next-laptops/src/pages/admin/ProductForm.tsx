@@ -422,7 +422,7 @@ export default function AdminProductForm() {
                 name="price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>السعر الأساسي (ر.س)</FormLabel>
+                    <FormLabel>السعر الأساسي</FormLabel>
                     <FormControl><Input type="number" className="bg-muted/50 text-xl font-bold font-mono" {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>

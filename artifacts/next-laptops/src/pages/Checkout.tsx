@@ -227,7 +227,7 @@ export default function Checkout() {
                         {item.storage && <span className="font-mono">{item.storage}</span>}
                         <span className="mx-2">x{item.quantity}</span>
                       </div>
-                      <div className="font-mono font-bold">{item.total.toLocaleString()} ر.س</div>
+                      <div className="font-mono font-bold" dir="ltr">{item.total.toLocaleString('en-EG')}</div>
                     </div>
                   </div>
                 ))
@@ -240,13 +240,13 @@ export default function Checkout() {
               <div className="flex justify-between">
                 <span>المجموع الفرعي</span>
                 <span className="font-mono font-medium">
-                  {quoting ? <Skeleton className="w-20 h-5 bg-white/10" /> : `${quote?.subtotal.toLocaleString()} ر.س`}
+                  {quoting ? <Skeleton className="w-20 h-5 bg-white/10" /> : quote ? quote.subtotal.toLocaleString('en-EG') : '—'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>رسوم التوصيل</span>
                 <span className="font-mono font-medium">
-                  {quoting ? <Skeleton className="w-16 h-5 bg-white/10" /> : quote?.deliveryFee === 0 ? 'مجاناً' : `${quote?.deliveryFee.toLocaleString()} ر.س`}
+                  {quoting ? <Skeleton className="w-16 h-5 bg-white/10" /> : quote ? (quote.deliveryFee === 0 ? 'مجاناً' : quote.deliveryFee.toLocaleString('en-EG')) : '—'}
                 </span>
               </div>
             </div>
