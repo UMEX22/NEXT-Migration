@@ -1,0 +1,698 @@
+# MAIN PAGE UPGRADE — NEW LAPTOP BRAND
+# PRESERVE ALL EXISTING FUNCTIONALITY
+
+I want to improve the MAIN / HOME PAGE of the new laptop store.
+
+IMPORTANT:
+
+This is a targeted homepage improvement.
+
+DO NOT rebuild the entire project.
+
+DO NOT redesign the Admin Dashboard.
+
+DO NOT change the database architecture.
+
+DO NOT change authentication.
+
+DO NOT change checkout logic.
+
+DO NOT change product management.
+
+DO NOT remove existing functionality.
+
+Keep the existing approved brand theme, logo, color system, typography, RTL direction, and overall visual identity.
+
+The goal is to make the homepage feel more professional, trustworthy, modern, and conversion-focused for a laptop company.
+
+==================================================
+1. NEW BUSINESS INFORMATION
+==================================================
+
+Use the following NEW BRAND contact information throughout the homepage where appropriate.
+
+PHONE NUMBERS:
+
+01112556677
+01000075465
+
+WHATSAPP:
+
+01112556677
+
+LOCATION:
+
+فرع عين شمس
+
+عين شمس - أول شارع مؤسسة الزكاة — مول الاسناوي
+
+IMPORTANT:
+
+Do not use any old company information.
+
+Do not use old phone numbers.
+
+Do not use old WhatsApp numbers.
+
+Do not use old addresses.
+
+Search the homepage and related storefront components for old contact information and replace only the relevant old business references with the new information.
+
+Do NOT modify unrelated user/customer phone numbers stored in orders.
+
+==================================================
+2. HEADER / NAVBAR
+==================================================
+
+Improve the desktop and mobile header.
+
+The header should clearly communicate that this is a professional laptop store.
+
+Desktop:
+
+Logo
+Navigation
+Search
+Cart
+Contact/phone access where appropriate
+
+Mobile:
+
+Logo
+Phone/contact access
+Cart
+Menu
+
+Make the phone number easily accessible.
+
+The phone numbers should be clickable:
+
+tel:01112556677
+tel:01000075465
+
+Do not display the two numbers in a visually confusing way.
+
+Use a compact contact presentation such as:
+
+اتصل بنا
+01112556677
+01000075465
+
+or an appropriate visual equivalent.
+
+==================================================
+3. HERO SECTION
+==================================================
+
+Improve the Hero section significantly.
+
+The Hero should immediately communicate:
+
+- Laptop business
+- Professional brand
+- Trust
+- Product quality
+- Easy purchasing
+
+Keep the existing brand logo and approved brand colors.
+
+Create a stronger visual hierarchy:
+
+SMALL BRAND LABEL
+↓
+MAIN HEADLINE
+↓
+SHORT VALUE PROPOSITION
+↓
+PRIMARY CTA
+↓
+SECONDARY CTA
+
+Possible CTA structure:
+
+"تصفح اللابتوبات"
+
+and
+
+"تواصل معنا"
+
+The exact text can be refined to fit the existing brand identity.
+
+Do not use generic marketing claims that are not verified.
+
+==================================================
+4. CONTACT INFORMATION IN HERO
+==================================================
+
+Add a compact trust/contact strip near the Hero without making it visually heavy.
+
+Display:
+
+📞
+01112556677
+01000075465
+
+💬
+واتساب
+01112556677
+
+📍
+فرع عين شمس
+عين شمس - أول شارع مؤسسة الزكاة — مول الاسناوي
+
+Make each useful action clickable:
+
+Phone → tel:
+
+WhatsApp → WhatsApp click-to-chat
+
+Location → Google Maps if a valid NEW brand map URL is available.
+
+IMPORTANT:
+
+Do not invent a Google Maps URL.
+
+If no new Maps link has been provided, display the address without creating a fake link.
+
+==================================================
+5. TRUST INFORMATION STRIP
+==================================================
+
+Add a modern trust-information section immediately below the Hero or in the most appropriate existing location.
+
+Use 3–4 compact cards/items.
+
+Example:
+
+📍
+فرع عين شمس
+أول شارع مؤسسة الزكاة — مول الاسناوي
+
+📞
+تواصل معنا
+01112556677
+01000075465
+
+💬
+واتساب
+01112556677
+
+💻
+لابتوبات مختارة
+أجهزة ومواصفات تناسب استخدامك
+
+Only use the final item if it represents an actual business promise.
+
+The section should be compact.
+
+Do not make huge cards.
+
+==================================================
+6. PRODUCT DISCOVERY
+==================================================
+
+Improve the homepage's ability to lead users toward products.
+
+After the Hero/contact area, make product discovery one of the main priorities.
+
+Use the existing product data.
+
+Recommended hierarchy:
+
+Hero
+↓
+Contact / Trust strip
+↓
+Featured products
+↓
+Offers
+↓
+Laptop categories
+↓
+Additional product sections
+↓
+Why choose us
+↓
+FAQ / support
+↓
+Footer
+
+Do not create fake products or categories.
+
+Only display sections when there are actual products/data.
+
+==================================================
+7. FEATURED LAPTOPS
+==================================================
+
+Create or improve a section such as:
+
+"أحدث اللابتوبات"
+
+or
+
+"أحدث الأجهزة"
+
+Use real products from the database.
+
+Each product card should clearly display:
+
+- Product image
+- Product name
+- Main specifications
+- RAM
+- Storage
+- Price
+- Availability
+- Product action
+
+Keep the cards visually clean.
+
+The product image should remain the dominant element.
+
+==================================================
+8. OFFERS SECTION
+==================================================
+
+If the database contains products with actual discounted prices, create a strong promotional section.
+
+Possible title:
+
+"عروض مميزة"
+
+or
+
+"عروض تستاهل المشاهدة"
+
+Use:
+
+Current price
+Old price
+Discount percentage if available
+
+Do NOT invent discounts.
+
+Do NOT show an old price if there is no actual previous price.
+
+==================================================
+9. CATEGORY DISCOVERY
+==================================================
+
+Add a visually attractive category discovery section if supported by the current product catalog.
+
+Possible laptop categories:
+
+- لابتوبات للأعمال
+- لابتوبات للدراسة
+- لابتوبات Gaming
+- أجهزة Performance
+- أجهزة 2-in-1
+
+Only display categories that correspond to actual products.
+
+Use the new brand colors.
+
+Keep category cards elegant and not oversized.
+
+==================================================
+10. LOCATION SECTION
+==================================================
+
+Add a dedicated location/contact section toward the lower part of the homepage.
+
+Title:
+
+"زورنا في فرعنا"
+
+Information:
+
+فرع عين شمس
+
+عين شمس - أول شارع مؤسسة الزكاة — مول الاسناوي
+
+Include:
+
+📍 Location icon
+Address
+"الموقع على الخريطة" button if a valid Google Maps URL is available.
+
+If there is no valid map URL yet:
+
+DO NOT invent one.
+
+Instead make the address clearly visible and ready for a map link later.
+
+==================================================
+11. CONTACT SECTION
+==================================================
+
+Create a clean contact section.
+
+Display:
+
+اتصل بنا
+
+01112556677
+
+01000075465
+
+واتساب
+
+01112556677
+
+Make the phone numbers clickable.
+
+Make WhatsApp clickable.
+
+Use the approved brand accent color for the action buttons.
+
+Do not make the section look like a generic contact form.
+
+==================================================
+12. WHATSAPP BUTTON
+==================================================
+
+Add or improve the WhatsApp CTA.
+
+Use:
+
+01112556677
+
+The WhatsApp action should open the correct WhatsApp destination.
+
+Use the correct international format for the actual link.
+
+Do not expose or modify unrelated WhatsApp numbers stored elsewhere in the system.
+
+Use a meaningful Arabic prefilled message such as:
+
+"مرحبًا، أريد الاستفسار عن أجهزة اللابتوب."
+
+Only use this if the existing WhatsApp implementation supports prefilled messages.
+
+==================================================
+13. PHONE CTA
+==================================================
+
+Phone CTAs should use:
+
+tel:01112556677
+
+and
+
+tel:01000075465
+
+On desktop, display the numbers clearly.
+
+On mobile, make them easy to tap.
+
+Do not rely only on tiny phone icons.
+
+==================================================
+14. FOOTER
+==================================================
+
+Update the homepage footer/contact information with:
+
+فرع عين شمس
+
+عين شمس - أول شارع مؤسسة الزكاة — مول الاسناوي
+
+الهاتف:
+
+01112556677
+01000075465
+
+واتساب:
+
+01112556677
+
+Keep the Footer consistent with the new brand colors.
+
+Do not overload the footer.
+
+==================================================
+15. VISUAL DESIGN
+==================================================
+
+Use the approved logo-derived brand palette.
+
+The homepage should feel:
+
+- Premium
+- Modern
+- Technical
+- Trustworthy
+- Clean
+- Professional
+
+Use visual hierarchy rather than simply adding more colors.
+
+Avoid:
+
+- excessive gradients
+- excessive shadows
+- huge empty areas
+- oversized text on mobile
+- excessive rounded cards
+- unnecessary animations
+- generic template sections
+
+==================================================
+16. USE SUTRA-INSPIRED UX PRINCIPLES
+==================================================
+
+Use the previously discussed SUTRA Stores inspiration only as UX inspiration.
+
+Do NOT copy its design.
+
+Apply useful principles such as:
+
+- strong product discovery
+- clear product sections
+- product-focused homepage
+- promotional product presentation
+- clear calls to action
+- compact trust/service information
+
+Adapt everything specifically for a laptop company.
+
+==================================================
+17. MOBILE HOMEPAGE
+==================================================
+
+The homepage must be carefully optimized for:
+
+320px
+360px
+375px
+390px
+414px
+430px
+
+Check:
+
+- Arabic text
+- logo
+- Hero
+- phone numbers
+- WhatsApp
+- address
+- product cards
+- buttons
+- category cards
+- Footer
+
+No text should be clipped.
+
+No phone number should wrap in an awkward way.
+
+No horizontal scrolling.
+
+No overlapping elements.
+
+==================================================
+18. DESKTOP HOMEPAGE
+==================================================
+
+Test:
+
+1024px
+1280px
+1440px
+1920px
+
+Use a suitable max-width container.
+
+Do not stretch content unnecessarily across the entire screen.
+
+Keep the Hero visually balanced.
+
+==================================================
+19. ARABIC TEXT
+==================================================
+
+Maintain proper RTL.
+
+Check:
+
+- line-height
+- font rendering
+- Arabic glyph clipping
+- text overflow
+- button height
+- card height
+- Hero heading
+- address text
+- phone numbers
+
+Do not solve text clipping by simply hiding overflow.
+
+Fix the actual CSS/layout cause.
+
+==================================================
+20. PRESERVE EXISTING PAGES
+==================================================
+
+This change is ONLY for the Storefront/Homepage and related shared storefront components where necessary.
+
+Do NOT redesign:
+
+- Admin
+- Admin Dashboard
+- Admin login
+- database
+- authentication
+- orders
+- checkout business logic
+- product management
+- customer management
+
+Do not modify unrelated pages.
+
+==================================================
+21. SEARCH FOR OLD BUSINESS INFORMATION
+==================================================
+
+Before finishing, search the storefront source code for old:
+
+- phone numbers
+- WhatsApp numbers
+- company name
+- address
+- location
+- contact information
+
+Replace old business information only where it belongs to the previous brand.
+
+Do NOT modify:
+
+- customer phone numbers
+- order data
+- database records
+- user-submitted contact information
+
+==================================================
+22. FINAL HOMEPAGE STRUCTURE
+==================================================
+
+Aim for a homepage hierarchy similar to:
+
+NAVBAR
+↓
+HERO
+↓
+CONTACT / TRUST STRIP
+↓
+FEATURED LAPTOPS
+↓
+SPECIAL OFFERS
+↓
+CATEGORY DISCOVERY
+↓
+WHY CHOOSE US
+↓
+LOCATION
+↓
+CONTACT / WHATSAPP
+↓
+FAQ
+↓
+FOOTER
+
+Use the existing project structure and only add sections that make sense.
+
+Do not force unnecessary sections.
+
+==================================================
+23. PERFORMANCE
+==================================================
+
+Do not introduce heavy libraries just for visual effects.
+
+Reuse existing components where possible.
+
+Optimize image loading.
+
+Do not slow down the homepage.
+
+==================================================
+24. VALIDATION
+==================================================
+
+After implementation verify:
+
+- Homepage loads correctly
+- Logo works
+- Hero works
+- Product sections work
+- Product links work
+- Phone 01112556677 works
+- Phone 01000075465 works
+- WhatsApp 01112556677 works
+- Address displays correctly
+- No old business contact information remains on the storefront
+- Mobile layout works
+- Desktop layout works
+- No horizontal overflow
+- Arabic text is not clipped
+
+Run:
+
+- TypeScript check
+- API build
+- Storefront build
+- Existing tests
+
+Do not claim something passed unless it was actually tested.
+
+==================================================
+25. FINAL REPORT
+==================================================
+
+Report:
+
+1. Homepage sections changed
+2. New contact information locations
+3. Phone links verified
+4. WhatsApp link verified
+5. Location/address verified
+6. Mobile widths tested
+7. Desktop widths tested
+8. Build results
+9. Tests results
+10. Any remaining issue
+
+IMPORTANT:
+
+Do not modify unrelated functionality.
+
+Do not rebuild the project.
+
+Do not change Admin.
+
+Do not change database.
+
+Do not change authentication.
+
+Only improve the Main/Home Page and the necessary shared storefront contact components.
