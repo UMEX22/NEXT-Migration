@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { ShoppingCart, Menu, X, User, Search, Phone, MessageCircle, MapPin } from 'lucide-react';
+import { ShoppingCart, Menu, X, Search, Phone, MessageCircle, MapPin } from 'lucide-react';
 import { useCart } from '@/store/cartStore';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -57,9 +57,6 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <Link href="/products" data-testid="link-header-search" aria-label="البحث في الأجهزة" title="البحث في الأجهزة" className="flex h-10 w-10 items-center justify-center rounded-full text-background/80 transition-colors hover:bg-background/10 hover:text-background">
               <Search aria-hidden="true" className="h-5 w-5" />
             </Link>
-            <Link href="/admin/login" aria-label="دخول الإدارة" title="دخول الإدارة" className="hidden h-10 w-10 items-center justify-center rounded-full text-background/80 transition-colors hover:bg-background/10 hover:text-background sm:flex">
-              <User aria-hidden="true" className="h-5 w-5" />
-            </Link>
             <Link href="/cart" data-testid="link-header-cart" aria-label={`عربة التسوق${totalItems > 0 ? `، ${totalItems} منتجات` : ''}`} className="relative flex h-10 w-10 items-center justify-center rounded-full text-background/80 transition-colors hover:bg-background/10 hover:text-background">
               <ShoppingCart aria-hidden="true" className="h-5 w-5" />
               {totalItems > 0 && (
@@ -97,11 +94,6 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               </Link>
               <Link href="/contact" data-testid="link-mobile-contact" onClick={closeMenu} className="rounded-lg px-3 py-3 text-background/80 hover:bg-background/5 hover:text-primary-light">
                 تواصل معنا
-              </Link>
-              <div className="my-2 h-px bg-background/10" />
-              <Link href="/admin/login" data-testid="link-mobile-admin" onClick={closeMenu} className="flex items-center gap-2 rounded-lg px-3 py-3 text-background/80 hover:bg-background/5 hover:text-primary-light sm:hidden">
-                <User aria-hidden="true" className="h-4 w-4" />
-                دخول الإدارة
               </Link>
             </nav>
           </div>

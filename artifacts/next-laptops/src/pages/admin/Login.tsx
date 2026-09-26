@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link } from 'wouter';
 import { LockKeyhole } from 'lucide-react';
 import { loginNextAdmin, getGetNextAdminMeQueryKey } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,6 @@ function loginErrorMessage(error: unknown) {
 }
 
 export default function AdminLogin() {
-  const [, setLocation] = useLocation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,15 +28,14 @@ export default function AdminLogin() {
     const submittedPassword = password;
     setPassword('');
     try {
-      await loginNextAdmin(
+      const session = await loginNextAdmin(
         { username, password: submittedPassword },
         { credentials: 'same-origin' },
       );
-      queryClient.removeQueries({ queryKey: getGetNextAdminMeQueryKey() });
-      setLocation('/admin');
+      setIsSubmitting(false);
+      queryClient.setQueryData(getGetNextAdminMeQueryKey(), session);
     } catch (error) {
       setLoginError(loginErrorMessage(error));
-    } finally {
       setPassword('');
       setIsSubmitting(false);
     }

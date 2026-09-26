@@ -34,7 +34,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 import { useGetNextAdminMe } from "@/hooks/use-api";
 
-function AdminAuthShell({ children }: { children: React.ReactNode }) {
+function AdminAuthShell({ children, entry = false }: { children: React.ReactNode; entry?: boolean }) {
   const { data, isLoading, error } = useGetNextAdminMe({
     query: {
       queryKey: getGetNextAdminMeQueryKey(),
@@ -48,13 +48,13 @@ function AdminAuthShell({ children }: { children: React.ReactNode }) {
     return <div className="flex min-h-screen items-center justify-center bg-secondary-dark"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-label="جارٍ التحقق من الجلسة"></div></div>;
   }
 
-  if (error || !data) return <Redirect to="/admin/login" />;
+  if (error || !data) return entry ? <AdminLogin /> : <Redirect to="/admin" />;
 
   return <AdminLayout>{children}</AdminLayout>;
 }
 
-function AdminProtect({ children }: { children: React.ReactNode }) {
-  return <AdminAuthShell>{children}</AdminAuthShell>;
+function AdminProtect({ children, entry = false }: { children: React.ReactNode; entry?: boolean }) {
+  return <AdminAuthShell entry={entry}>{children}</AdminAuthShell>;
 }
 
 function AppRoutes() {
@@ -92,11 +92,9 @@ function AppRoutes() {
             <Route path="/about"><PublicLayout><About /></PublicLayout></Route>
             <Route path="/contact"><PublicLayout><Contact /></PublicLayout></Route>
 
-            <Route path="/admin/login" component={AdminLogin} />
-
             {/* Admin Routes */}
             <Route path="/admin">
-              <AdminProtect><AdminDashboard /></AdminProtect>
+              <AdminProtect entry><AdminDashboard /></AdminProtect>
             </Route>
             <Route path="/admin/products">
               <AdminProtect><AdminProducts /></AdminProtect>

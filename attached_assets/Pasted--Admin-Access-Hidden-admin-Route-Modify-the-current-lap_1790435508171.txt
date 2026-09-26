@@ -1,0 +1,116 @@
+## Admin Access — Hidden `/admin` Route
+
+Modify the current laptop store project without redesigning or changing the existing storefront.
+
+### Main Requirement
+
+Remove all visible Admin access points from the public website.
+
+The Admin Dashboard must only be accessible by manually navigating to:
+
+`/admin`
+
+Example:
+
+`https://YOUR-DOMAIN.com/admin`
+
+### Public Storefront
+
+Remove any Admin-related access from:
+
+* Navbar
+* Header
+* Mobile menu
+* Footer
+* Homepage
+* Contact/About pages
+* User account menus
+* Any visible buttons or links
+* Sitemap/navigation components
+* Any "Admin", "Dashboard", "Login", "Management" links intended for staff
+
+Regular customers must never see an Admin link.
+
+Do NOT add a new Admin button anywhere on the storefront.
+
+### Admin Route
+
+Keep the existing Admin Dashboard and all of its functionality.
+
+The Admin Dashboard must remain available at:
+
+`/admin`
+
+Direct navigation to `/admin` should open the Admin login page if authentication is required.
+
+After successful authentication, the Admin user should enter the existing Admin Dashboard.
+
+Do NOT change the Admin Dashboard design or functionality.
+
+### Authentication
+
+Keep Admin authentication secure.
+
+Important:
+
+* Do NOT make Admin APIs public.
+* Do NOT remove server-side authorization.
+* Do NOT expose Admin credentials in frontend code.
+* Do NOT store Admin passwords in client-side JavaScript.
+* Admin API routes must still verify the authenticated Admin session.
+* Unauthenticated requests to protected Admin APIs must return `401 Unauthorized`.
+* Keep the existing Admin logout functionality.
+
+### Customer Authentication
+
+Customers should continue using the storefront without needing an account.
+
+Keep guest checkout working normally.
+
+Do not introduce customer login just to access the store.
+
+### Routing
+
+Make sure:
+
+* `/` → public storefront
+* `/products` → public
+* `/product/:slug` → public
+* `/cart` → public
+* `/checkout` → public
+* `/admin` → hidden Admin entry route
+* Other existing public routes remain unchanged
+
+Do not create another Admin URL.
+
+### Security
+
+The fact that `/admin` is hidden from navigation must NOT be treated as authentication.
+
+The Admin area and all Admin mutation APIs must remain protected by proper server-side authentication/authorization.
+
+Do not rely only on hiding the link.
+
+### Final Verification
+
+Test all of the following:
+
+1. Open the homepage as a normal visitor.
+2. Confirm there is no visible Admin link anywhere.
+3. Confirm there is no Admin link in the mobile menu.
+4. Manually visit `/admin`.
+5. Confirm the Admin login appears.
+6. Log in with the existing Admin credentials.
+7. Confirm the existing Admin Dashboard works normally.
+8. Confirm Admin product/order/customer/settings operations still work.
+9. Confirm unauthenticated users cannot call protected Admin APIs.
+10. Confirm guest customers can browse and place orders without logging in.
+11. Run build/typecheck/tests and fix any issues caused by this change.
+
+IMPORTANT:
+Do not redesign the storefront.
+Do not change the current brand/theme.
+Do not change product data.
+Do not change database structure unless absolutely required.
+Do not remove any existing Admin functionality.
+Only hide Admin access from the public UI and keep `/admin` as the direct entry route.

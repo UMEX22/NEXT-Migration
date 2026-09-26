@@ -15,7 +15,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     mutation: {
       onSuccess: () => {
         queryClient.clear();
-        setLocation('/admin/login');
+        setLocation('/');
       },
     },
   });
