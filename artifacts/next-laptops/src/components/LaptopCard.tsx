@@ -36,8 +36,13 @@ export function LaptopCard({ product }: { product: Product }) {
           </Badge>
         )}
         {isOutOfStock && (
-          <Badge variant="destructive" className="absolute left-4 top-4">
+          <Badge data-testid={`badge-product-stock-${product.id}`} variant="destructive" className="absolute left-4 top-4">
             نفذت الكمية
+          </Badge>
+        )}
+        {!isOutOfStock && (
+          <Badge data-testid={`badge-product-stock-${product.id}`} className="absolute left-4 top-4 border border-success/15 bg-success-tint text-success">
+            متاح
           </Badge>
         )}
       </div>
@@ -72,10 +77,10 @@ export function LaptopCard({ product }: { product: Product }) {
             {formatPrice(product.price)}
           </span>
           <span
-            aria-hidden="true"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white"
+            className="inline-flex shrink-0 items-center gap-2 font-semibold text-primary"
           >
-            <ArrowLeft className="h-5 w-5" />
+            تفاصيل الجهاز
+            <ArrowLeft aria-hidden="true" className="h-5 w-5 transition-transform group-hover:-translate-x-1" />
           </span>
         </div>
       </div>

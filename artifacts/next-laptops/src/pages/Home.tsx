@@ -177,7 +177,9 @@ export default function Home() {
                     <div>
                       <span className="font-mono text-xs text-primary">0{index + 1}</span>
                       <h3 data-testid={`text-home-category-${index}`} className="mt-3 text-xl font-bold">{category}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">{count} {count === 1 ? 'جهاز' : 'أجهزة'} متاحة</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {count} {count === 1 ? 'جهاز متاح' : 'أجهزة متاحة'}
+                      </p>
                     </div>
                     <ArrowLeft aria-hidden="true" className="h-5 w-5 text-primary transition-transform group-hover:-translate-x-1" />
                   </Link>

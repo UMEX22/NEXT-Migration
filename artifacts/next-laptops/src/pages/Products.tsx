@@ -15,7 +15,9 @@ import {
 
 export default function Products() {
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState<string>('all');
+  const [category, setCategory] = useState<string>(
+    () => new URLSearchParams(window.location.search).get('category') || 'all',
+  );
   
   const { data: products, isLoading } = useListNextProducts({
     q: search || undefined,
