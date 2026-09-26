@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adminLoginInput';
 export * from './adminMe';
 export * from './adminOrder';
 export * from './adminSummary';

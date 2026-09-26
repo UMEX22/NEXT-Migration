@@ -225,6 +225,26 @@ export const GetNextAdminMeResponse = zod.object({
 })
 
 
+export const loginNextAdminBodyUsernameMax = 120;
+
+export const loginNextAdminBodyPasswordMax = 256;
+
+
+
+export const LoginNextAdminBody = zod.object({
+  "username": zod.string().min(1).max(loginNextAdminBodyUsernameMax),
+  "password": zod.string().min(1).max(loginNextAdminBodyPasswordMax)
+})
+
+export const LoginNextAdminResponse = zod.object({
+  "id": zod.string(),
+  "role": zod.string()
+})
+
+
+export const LogoutNextAdminResponse = zod.void()
+
+
 export const signNextImageUploadBodySizeMax = 5000000;
 
 

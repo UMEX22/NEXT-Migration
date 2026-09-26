@@ -87,6 +87,29 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AdminMe" }
+  /next/admin/login:
+    post:
+      operationId: loginNextAdmin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminLoginInput" }
+      responses:
+        "200":
+          description: Authenticated administrator
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminMe" }
+        "400": { description: Invalid login request }
+        "401": { description: Invalid credentials }
+        "429": { description: Too many login attempts }
+        "503": { description: Admin authentication is not configured }
+  /next/admin/logout:
+    post:
+      operationId: logoutNextAdmin
+      responses:
+        "204": { description: Admin session ended }
   /next/admin/images/sign:
     post:
       operationId: signNextImageUpload
@@ -385,6 +408,12 @@ components:
       properties:
         id: { type: string }
         role: { type: string }
+    AdminLoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, minLength: 1, maxLength: 120 }
+        password: { type: string, minLength: 1, maxLength: 256 }
     ImageUploadInput:
       type: object
       required: [contentType, size]

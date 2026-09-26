@@ -21,7 +21,7 @@ The requested read-only reference `/@umexgg/Elhamd-Laptop-Store` was **not acces
 - `artifacts/api-server/src/lib/nextImages.ts` — NEXT product-image storage
 - `lib/api-spec/openapi.yaml` — API contract
 - `lib/db/src/schema/next-store.ts` — NEXT tables; no old-business data
-- Authentication is a freshly provisioned Clerk app in this Repl. Only Clerk identities in `next_admins` can use admin APIs. An owner is explicitly enrolled by setting this Repl's `NEXT_ADMIN_CLERK_USER_ID` to their newly registered Clerk user ID; there is no public first-user-claims-admin path.
+- Storefront browsing, cart, and checkout are public. Admin sign-in uses server-configured `NEXT_ADMIN_USERNAME` and the `NEXT_ADMIN_PASSWORD` secret; protected admin APIs issue a short-lived HTTP-only session cookie.
 - Checkout places an order without processing an online payment; business details remain unset until supplied. Demo products are fictional and clearly labeled.
 
 ## Product
@@ -31,5 +31,5 @@ Store: catalog search/filter, product options, cart, checkout, confirmation, FAQ
 ## Gotchas
 
 - Product prices are integer demo amounts. The merchant must confirm currency, payment/delivery policy and real inventory before launch.
-- Admin login does not confer admin authorization. Register an account with the new Clerk app, then explicitly bind its Clerk user ID via `NEXT_ADMIN_CLERK_USER_ID` in this Repl's environment.
+- Do not restore customer sign-in or public registration. Do not put admin credentials in frontend code, API responses, logs, or browser storage. Admin sessions are held in server memory and are cleared on logout or server restart.
 - Images use NEXT's own App Storage bucket; no previous project's storage is referenced.

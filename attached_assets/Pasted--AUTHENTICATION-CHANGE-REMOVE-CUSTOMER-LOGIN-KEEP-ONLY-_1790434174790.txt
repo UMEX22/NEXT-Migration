@@ -134,7 +134,7 @@ Username:
 طارق طلال
 
 Password:
-tarek next admin 2027
+[REDACTED — set a new password through the secure secrets form]
 
 IMPORTANT SECURITY REQUIREMENT:
 
@@ -165,7 +165,7 @@ Username:
 
 Password:
 
-tarek next admin 2027
+[REDACTED — set a new password through the secure secrets form]
 
 Button:
 
@@ -268,7 +268,7 @@ Username:
 طارق طلال
 
 Password:
-tarek next admin 2027
+[REDACTED — set a new password through the secure secrets form]
 
 ==================================================
 11. REMOVE OLD AUTHENTICATION SYSTEM
@@ -347,7 +347,7 @@ Username:
 طارق طلال
 
 Password:
-tarek next admin 2027
+[REDACTED — set a new password through the secure secrets form]
 
 4. Verify Admin Dashboard opens.
 5. Verify Admin products work.

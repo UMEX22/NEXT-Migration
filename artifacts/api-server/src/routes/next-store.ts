@@ -1,21 +1,80 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
-import { getAuth } from "@clerk/express";
-import { db, nextProducts, nextCustomers, nextOrders, nextOrderItems, nextSettings, nextAdmins, type NextLine } from "@workspace/db";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { db, nextProducts, nextCustomers, nextOrders, nextOrderItems, nextSettings, type NextLine } from "@workspace/db";
 import { and, eq, ilike, or, gte, lte, desc, sql, inArray } from "drizzle-orm";
 import {
   ListNextProductsQueryParams, QuoteNextCartBody, PlaceNextOrderBody,
   CreateNextProductBody, UpdateNextProductBody, UpdateNextOrderStatusBody,
   UpdateNextSettingsBody,
   SignNextImageUploadBody,
+  LoginNextAdminBody,
 } from "@workspace/api-zod";
 import { nextImage, signNextImage } from "../lib/nextImages";
 
 const router: IRouter = Router();
 type Product = typeof nextProducts.$inferSelect;
 type Item = { productId: number; quantity: number; ram?: string; storage?: string };
+const ADMIN_SESSION_COOKIE = "next_admin_session";
+const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 5;
+type AdminSession = { username: string; role: "owner"; expiresAt: number };
+const activeAdminSessions = new Map<string, AdminSession>();
+const failedAdminLogins = new Map<string, { failures: number; expiresAt: number }>();
 
 function problem(res: Response, status: number, error: string) {
   return res.status(status).json({ error });
+}
+function safeTextEquals(candidate: string, expected: string) {
+  const candidateHash = createHash("sha256").update(candidate).digest();
+  const expectedHash = createHash("sha256").update(expected).digest();
+  return candidate.length === expected.length && timingSafeEqual(candidateHash, expectedHash);
+}
+function safePasswordEquals(candidate: string, expected: string, sessionSecret: string) {
+  const salt = createHmac("sha256", sessionSecret).update("NEXT_ADMIN_PASSWORD").digest();
+  const candidateHash = scryptSync(candidate, salt, 64);
+  const expectedHash = scryptSync(expected, salt, 64);
+  return timingSafeEqual(candidateHash, expectedHash);
+}
+function sessionStoreKey(token: string, sessionSecret: string) {
+  return createHmac("sha256", sessionSecret).update(token).digest("hex");
+}
+function adminCookieOptions(req: Request, includeMaxAge = true) {
+  const forwardedProtocol = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const options = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production" || req.secure || forwardedProtocol === "https",
+    sameSite: "strict" as const,
+    path: "/api/next/admin",
+  };
+  return includeMaxAge ? { ...options, maxAge: ADMIN_SESSION_TTL_MS } : options;
+}
+function getLoginThrottle(req: Request) {
+  const key = req.ip || req.socket.remoteAddress || "unknown";
+  const current = failedAdminLogins.get(key);
+  if (!current || current.expiresAt <= Date.now()) {
+    failedAdminLogins.delete(key);
+    return { key, failures: 0, expiresAt: Date.now() + LOGIN_WINDOW_MS };
+  }
+  return { key, ...current };
+}
+function recordFailedLogin(key: string) {
+  const now = Date.now();
+  const current = failedAdminLogins.get(key);
+  if (!current || current.expiresAt <= now) {
+    if (failedAdminLogins.size >= 1000) {
+      for (const [ip, attempts] of failedAdminLogins) {
+        if (attempts.expiresAt <= now) failedAdminLogins.delete(ip);
+      }
+      if (failedAdminLogins.size >= 1000) {
+        const oldestIp = failedAdminLogins.keys().next().value;
+        if (oldestIp) failedAdminLogins.delete(oldestIp);
+      }
+    }
+    failedAdminLogins.set(key, { failures: 1, expiresAt: now + LOGIN_WINDOW_MS });
+    return;
+  }
+  failedAdminLogins.set(key, { ...current, failures: current.failures + 1 });
 }
 function validProduct(body: Omit<Product, "id" | "createdAt">) {
   const keys = new Set<string>();
@@ -100,20 +159,39 @@ function calculate(products: Product[], items: Item[], deliveryFee: number) {
 }
 function ids(items: Item[]) { return [...new Set(items.map((i) => i.productId))]; }
 async function requireNextAdmin(req: Request, res: Response, next: NextFunction) {
-  const id = getAuth(req).userId;
-  if (!id) return void problem(res, 401, "يلزم تسجيل الدخول");
-  try {
-    // A fresh NEXT installation has no administrators. The owner explicitly
-    // approves one Clerk user ID in this app's own environment before access.
-    if (process.env.NEXT_ADMIN_CLERK_USER_ID === id) {
-      await db.insert(nextAdmins).values({ clerkUserId: id, role: "owner" })
-        .onConflictDoNothing();
-    }
-    const match = await db.select().from(nextAdmins).where(eq(nextAdmins.clerkUserId, id));
-    if (!match.length) return void problem(res, 403, "ليس لديك صلاحية إدارة NEXT");
-    res.locals.nextAdmin = match[0];
+  const username = process.env.NEXT_ADMIN_USERNAME?.trim();
+  const sessionSecret = process.env.SESSION_SECRET;
+  const token = req.cookies?.[ADMIN_SESSION_COOKIE];
+  if (!username || !sessionSecret || typeof token !== "string") {
+    problem(res, 401, "يلزم تسجيل الدخول");
+    return;
+  }
+  const key = sessionStoreKey(token, sessionSecret);
+  const session = activeAdminSessions.get(key);
+  if (!session || session.expiresAt <= Date.now() || session.username !== username) {
+    activeAdminSessions.delete(key);
+    problem(res, 401, "يلزم تسجيل الدخول");
+    return;
+  }
+  res.locals.nextAdmin = { id: session.username, role: session.role };
+  next();
+}
+function requireSameOrigin(req: Request, res: Response, next: NextFunction) {
+  const origin = req.get("origin");
+  if (!origin) {
     next();
-  } catch (error) { next(error); }
+    return;
+  }
+  try {
+    const expectedOrigin = `${req.protocol}://${req.get("host")}`;
+    if (new URL(origin).origin === expectedOrigin) {
+      next();
+      return;
+    }
+  } catch {
+    // Treat malformed Origin values as cross-origin.
+  }
+  problem(res, 403, "الطلب غير مسموح");
 }
 router.get("/next/products", async (req, res) => {
   const parsed = ListNextProductsQueryParams.safeParse(req.query);
@@ -197,8 +275,76 @@ router.post("/next/orders", async (req, res) => {
     problem(res, 409, error instanceof Error && /مخزون|خيار|متاح|سعر|سلة|تركيبة|إجمالي/.test(error.message) ? error.message : "تعذر إنشاء الطلب، حاول مجدداً");
   }
 });
+router.post("/next/admin/login", requireSameOrigin, async (req, res): Promise<void> => {
+  const parsed = LoginNextAdminBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "بيانات الدخول غير صالحة" });
+    return;
+  }
+
+  const username = process.env.NEXT_ADMIN_USERNAME?.trim();
+  const configuredPassword = process.env.NEXT_ADMIN_PASSWORD;
+  const sessionSecret = process.env.SESSION_SECRET;
+  if (!username || !configuredPassword || !sessionSecret) {
+    res.status(503).json({ error: "إعدادات دخول الإدارة غير مكتملة" });
+    return;
+  }
+
+  const throttle = getLoginThrottle(req);
+  if (throttle.failures >= LOGIN_MAX_FAILURES) {
+    res.setHeader("Retry-After", Math.max(1, Math.ceil((throttle.expiresAt - Date.now()) / 1000)));
+    res.status(429).json({ error: "محاولات كثيرة. حاول مرة أخرى لاحقاً." });
+    return;
+  }
+
+  const providedUsername = parsed.data.username.trim();
+  const usernameMatches = safeTextEquals(providedUsername, username);
+  const passwordMatches = safePasswordEquals(parsed.data.password, configuredPassword, sessionSecret);
+  if (!usernameMatches || !passwordMatches) {
+    recordFailedLogin(throttle.key);
+    res.status(401).json({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" });
+    return;
+  }
+
+  failedAdminLogins.delete(throttle.key);
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = Date.now() + ADMIN_SESSION_TTL_MS;
+  activeAdminSessions.set(sessionStoreKey(token, sessionSecret), {
+    username,
+    role: "owner",
+    expiresAt,
+  });
+  res.setHeader("Cache-Control", "no-store");
+  res.cookie(ADMIN_SESSION_COOKIE, token, adminCookieOptions(req));
+  res.json({ id: username, role: "owner" });
+});
+
+router.post("/next/admin/logout", requireSameOrigin, (req, res): void => {
+  const token = req.cookies?.[ADMIN_SESSION_COOKIE];
+  const sessionSecret = process.env.SESSION_SECRET;
+  if (typeof token === "string" && sessionSecret) {
+    activeAdminSessions.delete(sessionStoreKey(token, sessionSecret));
+  }
+  res.clearCookie(ADMIN_SESSION_COOKIE, adminCookieOptions(req, false));
+  res.setHeader("Cache-Control", "no-store");
+  res.sendStatus(204);
+});
+
 router.use("/next/admin", requireNextAdmin);
-router.get("/next/admin/me", (_req, res) => res.json({ id: res.locals.nextAdmin.clerkUserId, role: res.locals.nextAdmin.role }));
+router.use("/next/admin", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
+router.use("/next/admin", (req, res, next) => {
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+    requireSameOrigin(req, res, next);
+    return;
+  }
+  next();
+});
+router.get("/next/admin/me", (_req, res) => {
+  res.json(res.locals.nextAdmin);
+});
 router.post("/next/admin/images/sign", async (req, res) => {
   const parsed = SignNextImageUploadBody.safeParse(req.body);
   if (!parsed.success) return void problem(res, 400, "الملف يجب أن يكون PNG أو JPEG أو WebP وبحجم لا يتجاوز 5 ميغابايت");

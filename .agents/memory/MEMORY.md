@@ -1,0 +1,1 @@
+- [Workspace package removal](pnpm-workspace-removal.md) — verify each pnpm workspace manifest; the package-removal helper may only affect the root.

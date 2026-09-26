@@ -177,6 +177,19 @@ export interface AdminMe {
   role: string;
 }
 
+export interface AdminLoginInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  username: string;
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  password: string;
+}
+
 export type ImageUploadInputContentType = typeof ImageUploadInputContentType[keyof typeof ImageUploadInputContentType];
 
 

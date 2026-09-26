@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminLoginInput,
   AdminMe,
   AdminOrder,
   AdminSummary,
@@ -591,6 +592,156 @@ export function useGetNextAdminMe<TData = Awaited<ReturnType<typeof getNextAdmin
 
 
 
+
+export const getLoginNextAdminUrl = () => {
+
+
+
+
+  return `/api/next/admin/login`
+}
+
+export const loginNextAdmin = async (adminLoginInput: AdminLoginInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminMe> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminMe>(getLoginNextAdminUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminLoginInput)
+  }
+);}
+
+
+
+
+
+export const getLoginNextAdminMutationKey = () => ['loginNextAdmin'] as const;
+
+export const getLoginNextAdminMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginNextAdmin>>, TError,LoginNextAdminMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof loginNextAdmin>>, TError,LoginNextAdminMutationVariables, TContext> => {
+
+const mutationKey = getLoginNextAdminMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loginNextAdmin>>, LoginNextAdminMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  loginNextAdmin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LoginNextAdminMutationResult = NonNullable<Awaited<ReturnType<typeof loginNextAdmin>>>
+    export type LoginNextAdminMutationBody = BodyType<AdminLoginInput>
+    export type LoginNextAdminMutationError = ErrorType<void>
+    export type LoginNextAdminMutationVariables = {data: BodyType<AdminLoginInput>}
+
+    export const useLoginNextAdmin = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginNextAdmin>>, TError,LoginNextAdminMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof loginNextAdmin>>,
+        TError,
+        LoginNextAdminMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLoginNextAdminMutationOptions(options));
+    }
+
+export const getLogoutNextAdminUrl = () => {
+
+
+
+
+  return `/api/next/admin/logout`
+}
+
+export const logoutNextAdmin = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getLogoutNextAdminUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getLogoutNextAdminMutationKey = () => ['logoutNextAdmin'] as const;
+
+export const getLogoutNextAdminMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutNextAdmin>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof logoutNextAdmin>>, TError,void, TContext> => {
+
+const mutationKey = getLogoutNextAdminMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof logoutNextAdmin>>, void> = () => {
+
+
+          return  logoutNextAdmin(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LogoutNextAdminMutationResult = NonNullable<Awaited<ReturnType<typeof logoutNextAdmin>>>
+
+    export type LogoutNextAdminMutationError = ErrorType<unknown>
+
+
+    export const useLogoutNextAdmin = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutNextAdmin>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof logoutNextAdmin>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getLogoutNextAdminMutationOptions(options));
+    }
 
 export const getSignNextImageUploadUrl = () => {
 

@@ -2,14 +2,24 @@ import { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useState } from 'react';
 import { LayoutDashboard, Package, ShoppingBag, Users, Settings, LogOut, Menu, X } from 'lucide-react';
-import { useClerk } from '@clerk/react';
+import { useLogoutNextAdmin } from '@workspace/api-client-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { queryClient } from '@/lib/queryClient';
 
 export function AdminLayout({ children }: { children: ReactNode }) {
-  const [location] = useLocation();
-  const { signOut } = useClerk();
+  const [location, setLocation] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const logout = useLogoutNextAdmin({
+    request: { credentials: 'same-origin' },
+    mutation: {
+      onSuccess: () => {
+        queryClient.clear();
+        setLocation('/admin/login');
+      },
+    },
+  });
+  const handleLogout = () => logout.mutate();
 
   const links = [
     { href: '/admin', label: 'لوحة التحكم', icon: LayoutDashboard },
@@ -63,7 +73,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             <Button
               variant="ghost"
               className="mt-2 w-full justify-start gap-3 rounded-lg px-4 py-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-              onClick={() => signOut({ redirectUrl: '/' })}
+              onClick={handleLogout}
+              disabled={logout.isPending}
             >
               <LogOut aria-hidden="true" className="h-5 w-5" />
               تسجيل الخروج
@@ -109,7 +120,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <Button 
             variant="ghost" 
             className="w-full justify-start gap-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            onClick={() => signOut({ redirectUrl: '/' })}
+            onClick={handleLogout}
+            disabled={logout.isPending}
           >
             <LogOut aria-hidden="true" className="h-5 w-5" />
             تسجيل الخروج
