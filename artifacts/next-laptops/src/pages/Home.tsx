@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ChevronLeft,
   Cpu,
+  ExternalLink,
   HardDrive,
   Laptop,
   MapPin,
@@ -115,7 +116,15 @@ export default function Home() {
             <MapPin aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-primary" />
             <div>
               <p className="text-xs font-bold text-muted-foreground">{BRAND_CONTACT.branch}</p>
-              <p data-testid="text-home-trust-address" className="mt-1 text-sm leading-6">{BRAND_CONTACT.address}</p>
+              <a
+                data-testid="link-home-trust-address"
+                href={BRAND_CONTACT.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 block text-sm leading-6 underline decoration-primary/30 underline-offset-4 hover:text-primary"
+              >
+                {BRAND_CONTACT.address}
+              </a>
             </div>
           </div>
         </div>
@@ -221,7 +230,21 @@ export default function Home() {
               <div>
                 <p className="text-sm font-bold text-primary">مكاننا في القاهرة</p>
                 <h2 className="mt-1 text-2xl font-black sm:text-3xl">زورنا في فرعنا</h2>
-                <p data-testid="text-home-location" className="mt-3 max-w-xl leading-7 text-muted-foreground"><strong className="text-foreground">{BRAND_CONTACT.branch}</strong><br />{BRAND_CONTACT.address}</p>
+                <a
+                  data-testid="link-home-location-map"
+                  href={BRAND_CONTACT.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 block max-w-xl leading-7 text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                >
+                  <strong className="text-foreground">{BRAND_CONTACT.branch}</strong>
+                  <br />
+                  {BRAND_CONTACT.address}
+                  <span className="mt-2 inline-flex items-center gap-1 font-bold text-primary">
+                    <ExternalLink aria-hidden="true" className="h-4 w-4" />
+                    عرض الموقع على خرائط Google
+                  </span>
+                </a>
               </div>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">

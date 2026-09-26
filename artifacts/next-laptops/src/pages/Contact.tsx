@@ -1,4 +1,4 @@
-import { MapPin, MessageCircle, Phone } from 'lucide-react';
+import { ExternalLink, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { BRAND_CONTACT, BRAND_WHATSAPP_URL } from '@/lib/brand-contact';
 
 export default function Contact() {
@@ -52,7 +52,19 @@ export default function Contact() {
                 </div>
                 <div>
                   <h3 className="font-bold mb-1">{BRAND_CONTACT.branch}</h3>
-                  <p data-testid="text-contact-address" className="text-muted-foreground leading-relaxed">{BRAND_CONTACT.address}</p>
+                  <a
+                    data-testid="link-contact-address-map"
+                    href={BRAND_CONTACT.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground leading-relaxed underline underline-offset-4 hover:text-primary"
+                  >
+                    {BRAND_CONTACT.address}
+                    <span className="mt-2 flex items-center gap-1 text-sm font-bold text-primary no-underline">
+                      <ExternalLink aria-hidden="true" className="h-4 w-4" />
+                      افتح الموقع على خرائط Google
+                    </span>
+                  </a>
                 </div>
               </div>
             </div>

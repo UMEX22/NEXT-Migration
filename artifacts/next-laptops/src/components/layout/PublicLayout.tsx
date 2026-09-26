@@ -149,7 +149,17 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <ul className="space-y-3 text-sm" dir="auto">
               <li className="flex items-start gap-2">
                 <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary-light" />
-                <span data-testid="text-footer-address"><strong className="text-background">{BRAND_CONTACT.branch}</strong><br />{BRAND_CONTACT.address}</span>
+                <a
+                  data-testid="link-footer-address-map"
+                  href={BRAND_CONTACT.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 decoration-background/30 hover:text-primary-light"
+                >
+                  <strong className="text-background">{BRAND_CONTACT.branch}</strong>
+                  <br />
+                  {BRAND_CONTACT.address}
+                </a>
               </li>
               <li className="flex items-center gap-2">
                 <Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-light" />
