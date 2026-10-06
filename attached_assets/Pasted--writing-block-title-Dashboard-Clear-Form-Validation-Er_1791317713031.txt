@@ -1,0 +1,228 @@
+:::writing-block{title="Dashboard — Clear Form Validation & Error Messages" id="30764"}
+```text
+Improve form validation and error messages throughout the existing Elhamd Dashboard.
+
+IMPORTANT:
+- Do NOT redesign the Dashboard.
+- Do NOT change the existing database structure unless absolutely necessary.
+- Do NOT change permissions, authentication, APIs, or business logic.
+- This is only a UX improvement for validation and error handling.
+- Keep the existing Arabic RTL interface.
+
+## 1. Empty Required Fields
+
+When an Admin/Staff user tries to save or submit a form while a required field is empty:
+
+- Do NOT silently fail.
+- Do NOT simply show a generic "حدث خطأ".
+- Clearly identify the missing field.
+- Highlight the empty field visually.
+- Show a clear Arabic error message near the field or in the existing error/alert area.
+
+Examples:
+
+"يرجى إدخال اسم المنتج."
+
+"يرجى إدخال سعر المنتج."
+
+"يرجى اختيار القسم."
+
+"يرجى إدخال الكمية."
+
+"يرجى إدخال اسم العميل."
+
+Use the actual field name in the message.
+
+## 2. Invalid Input
+
+If the user enters an invalid value, explain exactly what is wrong.
+
+Examples:
+
+Invalid price:
+"يرجى إدخال سعر صحيح."
+
+Invalid quantity:
+"يرجى إدخال كمية صحيحة."
+
+Negative quantity:
+"الكمية يجب أن تكون أكبر من أو تساوي صفر."
+
+Invalid phone number:
+"يرجى إدخال رقم هاتف صحيح."
+
+Invalid email:
+"يرجى إدخال بريد إلكتروني صحيح."
+
+Invalid option:
+"القيمة المحددة غير صحيحة."
+
+Do not show technical errors such as:
+- ValidationError
+- ZodError
+- PrismaError
+- SQL errors
+- API stack traces
+
+Translate technical validation failures into understandable Arabic messages.
+
+## 3. Multiple Errors
+
+If several fields are incorrect at the same time:
+
+Show all important validation errors.
+
+For example:
+
+"يرجى تصحيح الأخطاء التالية:
+• اسم المنتج مطلوب.
+• السعر غير صحيح.
+• الكمية مطلوبة.
+• يرجى اختيار القسم."
+
+Also highlight each problematic field.
+
+Do not make the Admin search for which field caused the problem.
+
+## 4. Field-Level Validation
+
+Where possible, validate fields individually.
+
+When the user leaves a required field empty or enters an invalid value:
+
+- Show the error near that field.
+- Add a subtle error border/state.
+- Keep the user's entered values.
+- Do NOT clear the entire form.
+
+When the user fixes the field:
+
+- Remove the error state automatically.
+- Keep the interface clean.
+
+## 5. Submit Validation
+
+Before submitting any Dashboard form:
+
+1. Validate all required fields.
+2. Validate data types.
+3. Validate allowed ranges.
+4. Validate required selections.
+5. Validate business rules already used by the application.
+6. If validation fails, do NOT send an invalid request to the server.
+7. Focus or scroll to the first invalid field when practical.
+
+## 6. Server-Side Validation
+
+Client-side validation must NOT replace server-side validation.
+
+The server must continue validating all important data.
+
+If the server rejects the request:
+
+- Convert the response into a useful Arabic message.
+- Show the relevant field error when the server identifies a specific field.
+- Otherwise show a clear general message explaining the problem.
+
+Never expose raw server/database errors to the Dashboard user.
+
+## 7. Preserve User Input
+
+If submission fails because of validation:
+
+DO NOT reset the form.
+
+Keep:
+- Text fields
+- Prices
+- Quantities
+- Product options
+- Selections
+- Other entered information
+
+The user should only need to correct the problematic field.
+
+## 8. Success vs Error
+
+Keep successful operations visually different from errors.
+
+Success example:
+
+"تم حفظ المنتج بنجاح."
+
+Error example:
+
+"تعذر حفظ المنتج. يرجى تصحيح الأخطاء الموضحة."
+
+Do not show a success message if the server operation actually failed.
+
+## 9. Responsive Behavior
+
+Make the validation messages work correctly on:
+
+- Desktop
+- Tablet
+- Mobile
+
+Long Arabic error messages must not break the layout or cause horizontal scrolling.
+
+## 10. Apply Consistently
+
+Audit the existing Dashboard forms and apply the same validation UX consistently to relevant areas, including where applicable:
+
+- Add Product
+- Edit Product
+- Product Options
+- Orders
+- Customers
+- Coupons
+- Chat
+- Staff-related forms
+- Settings
+- Any other existing Dashboard form
+
+Do NOT add validation to fields that are intentionally optional.
+
+Respect the existing required/optional rules.
+
+## 11. Important UX Rule
+
+Every error shown to the Admin should answer:
+
+1. What went wrong?
+2. Which field caused it?
+3. What should I do to fix it?
+
+Avoid vague messages such as:
+
+"حدث خطأ."
+
+"فشل الطلب."
+
+"بيانات غير صحيحة."
+
+unless there is genuinely no more specific information available.
+
+## 12. Final Testing
+
+Test:
+
+- Empty required field
+- Invalid number
+- Invalid price
+- Invalid quantity
+- Invalid selection
+- Multiple invalid fields
+- Server-side validation error
+- Successful submission
+- Mobile layout
+- Desktop layout
+
+Confirm that:
+- Errors are understandable in Arabic.
+- Problematic fields are clearly identified.
+- User input is preserved.
+- Existing Dashboard functionality remains unchanged.
+- No raw technical errors are displayed.
+```
+:::
