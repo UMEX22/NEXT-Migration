@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Save, Store, Truck, Share2, Loader2, Phone } from 'lucide-react';
 import { useGetNextAdminSettings, useUpdateSettings } from '@/hooks/use-api';
+import { AdminFormErrorSummary } from '@/components/AdminFormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,28 +20,68 @@ import {
   FormMessage,
   FormDescription,
 } from "@/components/ui/form";
+import {
+  focusFirstAdminValidationError,
+  integerFormValue,
+  isValidAdminPhone,
+} from '@/lib/admin-form-validation';
 
 const settingsSchema = z.object({
-  businessName: z.string().min(2, "الاسم مطلوب"),
-  phone: z.string().min(5, "رقم الجوال مطلوب"),
-  email: z.string().email("بريد إلكتروني غير صحيح"),
-  address: z.string().min(5, "العنوان مطلوب"),
+  businessName: z.string().refine(
+    (value) => value.trim().length >= 2,
+    "يرجى إدخال اسم المتجر مكوّنًا من حرفين على الأقل.",
+  ),
+  phone: z.string()
+    .refine((value) => value.trim().length > 0, "يرجى إدخال رقم الهاتف.")
+    .refine(
+      (value) => !value.trim() || isValidAdminPhone(value),
+      "يرجى إدخال رقم هاتف صحيح يتكون من 7 إلى 15 رقمًا.",
+    ),
+  email: z.string()
+    .min(1, "يرجى إدخال البريد الإلكتروني.")
+    .email("يرجى إدخال بريد إلكتروني صحيح."),
+  address: z.string().refine(
+    (value) => value.trim().length >= 5,
+    "يرجى إدخال عنوان المتجر (خمسة أحرف على الأقل).",
+  ),
   hours: z.string(),
-  whatsapp: z.string(),
+  whatsapp: z.string().refine(
+    (value) => !value.trim() || isValidAdminPhone(value),
+    "يرجى إدخال رقم واتساب صحيح يتكون من 7 إلى 15 رقمًا.",
+  ),
   facebook: z.string(),
   instagram: z.string(),
-  deliveryFee: z.coerce.number().min(0, "لا يمكن أن يكون سالباً"),
+  deliveryFee: integerFormValue({
+    required: "يرجى إدخال رسوم التوصيل.",
+    invalid: "يرجى إدخال رسوم توصيل صحيحة.",
+    integer: "رسوم التوصيل يجب أن تكون عددًا صحيحًا.",
+    minimum: 0,
+    minimumMessage: "رسوم التوصيل يجب أن تكون صفرًا أو أكثر.",
+  }),
   deliveryNote: z.string(),
 });
 
-type SettingsFormValues = z.infer<typeof settingsSchema>;
+type SettingsFormInput = z.input<typeof settingsSchema>;
+type SettingsFormValues = z.output<typeof settingsSchema>;
+
+const settingsValidationLabels = {
+  businessName: 'اسم المتجر',
+  phone: 'رقم الهاتف',
+  email: 'البريد الإلكتروني',
+  address: 'عنوان المتجر',
+  whatsapp: 'رقم واتساب',
+  deliveryFee: 'رسوم التوصيل',
+};
 
 export default function AdminSettings() {
   const { data: settings, isLoading } = useGetNextAdminSettings();
   const updateSettings = useUpdateSettings();
   
-  const form = useForm<SettingsFormValues>({
+  const form = useForm<SettingsFormInput>({
     resolver: zodResolver(settingsSchema),
+    mode: 'onBlur',
+    reValidateMode: 'onChange',
+    shouldFocusError: true,
     defaultValues: {
       businessName: '',
       phone: '',
@@ -75,7 +116,8 @@ export default function AdminSettings() {
     }
   }, [settings, form]);
 
-  const onSubmit = (data: SettingsFormValues) => {
+  const onSubmit = (input: SettingsFormInput) => {
+    const data: SettingsFormValues = settingsSchema.parse(input);
     updateSettings.mutate({ data });
   };
 
@@ -99,7 +141,11 @@ export default function AdminSettings() {
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-4xl space-y-8 pb-20">
+        <form
+          onSubmit={form.handleSubmit(onSubmit, focusFirstAdminValidationError)}
+          className="admin-validation-form max-w-4xl space-y-8 pb-20"
+        >
+          <AdminFormErrorSummary errors={form.formState.errors} labels={settingsValidationLabels} />
           
           {/* General */}
           <div className="bg-card border rounded-2xl p-6 md:p-8 shadow-sm">

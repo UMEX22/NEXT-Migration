@@ -29,6 +29,7 @@ import {
 } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient } from '@/lib/queryClient';
+import { getAdminMutationErrorMessage } from '@/lib/admin-form-validation';
 
 export {
   useListNextProducts,
@@ -90,8 +91,11 @@ export function useCreateProduct() {
       },
       onError: (error) => {
         toast({
-          title: "خطأ",
-          description: error.message || "حدث خطأ غير متوقع",
+          title: "تعذر حفظ المنتج",
+          description: getAdminMutationErrorMessage(
+            error,
+            "تعذر حفظ المنتج. تحقق من الحقول المطلوبة وحاول مرة أخرى.",
+          ),
           variant: "destructive"
         });
       }
@@ -117,8 +121,11 @@ export function useUpdateProduct() {
       },
       onError: (error) => {
         toast({
-          title: "خطأ",
-          description: error.message || "حدث خطأ غير متوقع",
+          title: "تعذر حفظ المنتج",
+          description: getAdminMutationErrorMessage(
+            error,
+            "تعذر حفظ المنتج. تحقق من الحقول المطلوبة وحاول مرة أخرى.",
+          ),
           variant: "destructive"
         });
       }
@@ -142,8 +149,11 @@ export function useUpdateOrderStatus() {
       },
       onError: (error) => {
         toast({
-          title: "خطأ",
-          description: error.message || "حدث خطأ غير متوقع",
+          title: "تعذر تحديث حالة الطلب",
+          description: getAdminMutationErrorMessage(
+            error,
+            "تعذر تحديث حالة الطلب. حدّث الصفحة ثم أعد المحاولة.",
+          ),
           variant: "destructive"
         });
       }
@@ -165,8 +175,11 @@ export function useUpdateSettings() {
       },
       onError: (error) => {
         toast({
-          title: "خطأ",
-          description: error.message || "حدث خطأ غير متوقع",
+          title: "تعذر حفظ الإعدادات",
+          description: getAdminMutationErrorMessage(
+            error,
+            "تعذر حفظ الإعدادات. تحقق من الحقول المدخلة وحاول مرة أخرى.",
+          ),
           variant: "destructive"
         });
       }

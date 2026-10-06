@@ -5,12 +5,18 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Plus, Trash2, ArrowRight, Save, Image as ImageIcon, Loader2, Badge } from 'lucide-react';
 import { useGetNextProduct, useCreateProduct, useUpdateProduct, useSignNextImageUpload } from '@/hooks/use-api';
+import { AdminFormErrorSummary } from '@/components/AdminFormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
+import {
+  focusFirstAdminValidationError,
+  integerFormValue,
+  isDuplicateProductIdentityError,
+} from '@/lib/admin-form-validation';
 import {
   Form,
   FormControl,
@@ -21,10 +27,25 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 
+const productSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const isAllowedProductImageUrl = (url: string) =>
+  /^https:\/\//.test(url) || /^\/(?!\/)[\w/.-]+$/.test(url);
+
 const productSchema = z.object({
-  name: z.string().min(2, "الاسم مطلوب"),
-  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "الرابط يجب أن يحتوي على أحرف وأرقام إنجليزية وشرطات فقط"),
-  sku: z.string().min(1, "SKU مطلوب"),
+  name: z.string().refine(
+    (value) => value.trim().length >= 2,
+    "يرجى إدخال اسم المنتج مكوّنًا من حرفين على الأقل.",
+  ),
+  slug: z.string()
+    .refine((value) => value.trim().length > 0, "يرجى إدخال رابط المنتج.")
+    .refine(
+      (value) => !value.trim() || productSlugPattern.test(value.trim()),
+      "رابط المنتج يجب أن يحتوي على أحرف إنجليزية صغيرة وأرقام وشرطات فقط.",
+    ),
+  sku: z.string().refine(
+    (value) => value.trim().length > 0,
+    "يرجى إدخال رمز المنتج (SKU).",
+  ),
   description: z.string(),
   category: z.string(),
   cpu: z.string(),
@@ -32,20 +53,55 @@ const productSchema = z.object({
   storage: z.string(),
   gpu: z.string(),
   display: z.string(),
-  price: z.coerce.number().min(1, "السعر مطلوب ويجب أن يكون أكبر من 0"),
-  stock: z.coerce.number().min(0, "لا يمكن أن يكون المخزون سالباً"),
+  price: integerFormValue({
+    required: "يرجى إدخال سعر المنتج.",
+    invalid: "يرجى إدخال سعر صحيح.",
+    integer: "يجب أن يكون سعر المنتج عددًا صحيحًا.",
+    minimum: 1,
+    minimumMessage: "سعر المنتج يجب أن يكون أكبر من صفر.",
+  }),
+  stock: integerFormValue({
+    required: "يرجى إدخال كمية المخزون.",
+    invalid: "يرجى إدخال كمية مخزون صحيحة.",
+    integer: "كمية المخزون يجب أن تكون عددًا صحيحًا.",
+    minimum: 0,
+    minimumMessage: "كمية المخزون يجب أن تكون صفرًا أو أكثر.",
+  }),
   available: z.boolean(),
-  images: z.array(z.string().min(1, "رابط الصورة مطلوب")),
+  images: z.array(
+    z.string()
+      .min(1, "يرجى إدخال رابط الصورة.")
+      .refine(
+        isAllowedProductImageUrl,
+        "رابط الصورة غير صالح. استخدم رابطًا يبدأ بـ https:// أو مسار صورة محليًا صحيحًا.",
+      ),
+  ),
   variants: z.array(z.object({
     ram: z.string(),
     storage: z.string(),
-    stock: z.coerce.number().min(0),
+    stock: integerFormValue({
+      required: "يرجى إدخال كمية مخزون صحيحة.",
+      invalid: "يرجى إدخال كمية مخزون صحيحة.",
+      integer: "كمية مخزون التكوين يجب أن تكون عددًا صحيحًا.",
+      minimum: 0,
+      minimumMessage: "كمية مخزون التكوين يجب أن تكون صفرًا أو أكثر.",
+    }),
     enabled: z.boolean(),
   })),
   specsKeys: z.array(z.object({ key: z.string(), value: z.string() }))
 });
 
-type ProductFormValues = z.infer<typeof productSchema>;
+type ProductFormInput = z.input<typeof productSchema>;
+type ProductFormValues = z.output<typeof productSchema>;
+
+const productValidationLabels = {
+  name: 'اسم المنتج',
+  slug: 'رابط المنتج',
+  sku: 'رمز المنتج (SKU)',
+  price: 'السعر الأساسي',
+  stock: 'المخزون الأساسي',
+  images: 'صور المنتج',
+};
 
 export default function AdminProductForm() {
   const { id } = useParams();
@@ -60,11 +116,15 @@ export default function AdminProductForm() {
   const updateProduct = useUpdateProduct();
   const signImageUpload = useSignNextImageUpload();
   const [newImageUrl, setNewImageUrl] = useState('');
+  const [imageUrlError, setImageUrlError] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const form = useForm<ProductFormValues>({
+  const form = useForm<ProductFormInput>({
     resolver: zodResolver(productSchema),
+    mode: 'onBlur',
+    reValidateMode: 'onChange',
+    shouldFocusError: true,
     defaultValues: {
       name: '',
       slug: '',
@@ -143,11 +203,24 @@ export default function AdminProductForm() {
   }, [form, isEdit]);
 
   const addImage = () => {
-    if (newImageUrl) {
-      const currentImages = form.getValues('images');
-      form.setValue('images', [...currentImages, newImageUrl]);
-      setNewImageUrl('');
+    const imageUrl = newImageUrl.trim();
+    if (!imageUrl) {
+      setImageUrlError('يرجى إدخال رابط الصورة.');
+      return;
     }
+    if (!isAllowedProductImageUrl(imageUrl)) {
+      setImageUrlError('رابط الصورة غير صالح. استخدم رابطًا يبدأ بـ https:// أو مسارًا محليًا صحيحًا.');
+      return;
+    }
+
+    const currentImages = form.getValues('images');
+    form.setValue('images', [...currentImages, imageUrl], {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    form.clearErrors('images');
+    setImageUrlError('');
+    setNewImageUrl('');
   };
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -155,12 +228,12 @@ export default function AdminProductForm() {
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      form.setError('images', { message: 'حجم الصورة يجب أن لا يتجاوز 5 ميجابايت' });
+      form.setError('images', { type: 'validate', message: 'حجم الصورة يجب ألا يتجاوز 5 ميجابايت.' });
       return;
     }
 
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      form.setError('images', { message: 'صيغة غير مدعومة. الرجاء استخدام JPG, PNG, WebP' });
+      form.setError('images', { type: 'validate', message: 'صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP.' });
       return;
     }
 
@@ -186,9 +259,17 @@ export default function AdminProductForm() {
       }
 
       const currentImages = form.getValues('images');
-      form.setValue('images', [...currentImages, imageUrl]);
+      form.setValue('images', [...currentImages, imageUrl], {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      form.clearErrors('images');
+      setImageUrlError('');
     } catch (e) {
-      form.setError('images', { message: 'فشل رفع الصورة' });
+      form.setError('images', {
+        type: 'validate',
+        message: 'تعذر رفع الصورة. تحقق من اتصال الإنترنت وحاول مرة أخرى.',
+      });
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -197,10 +278,14 @@ export default function AdminProductForm() {
 
   const removeImage = (index: number) => {
     const currentImages = form.getValues('images');
-    form.setValue('images', currentImages.filter((_, i) => i !== index));
+    form.setValue('images', currentImages.filter((_, i) => i !== index), {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
   };
 
-  const onSubmit = (data: ProductFormValues) => {
+  const onSubmit = (input: ProductFormInput) => {
+    const data: ProductFormValues = productSchema.parse(input);
     // Transform specsKeys array back to object
     const specsObj: Record<string, string> = {};
     data.specsKeys.forEach(({ key, value }) => {
@@ -227,10 +312,23 @@ export default function AdminProductForm() {
       variants: data.variants,
     };
 
+    const handleServerError = (error: unknown) => {
+      if (!isDuplicateProductIdentityError(error)) return;
+      form.setError('slug', {
+        type: 'server',
+        message: 'الرابط مستخدم بالفعل. جرّب رابطًا آخر.',
+      });
+      form.setError('sku', {
+        type: 'server',
+        message: 'رمز المنتج مستخدم بالفعل. جرّب رمزًا آخر.',
+      });
+      focusFirstAdminValidationError();
+    };
+
     if (isEdit) {
-      updateProduct.mutate({ id: Number(id), data: payload });
+      updateProduct.mutate({ id: Number(id), data: payload }, { onError: handleServerError });
     } else {
-      createProduct.mutate({ data: payload });
+      createProduct.mutate({ data: payload }, { onError: handleServerError });
     }
   };
 
@@ -252,7 +350,13 @@ export default function AdminProductForm() {
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-5xl pb-24 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <form
+          onSubmit={form.handleSubmit(onSubmit, focusFirstAdminValidationError)}
+          className="admin-validation-form max-w-5xl pb-24 grid grid-cols-1 lg:grid-cols-3 gap-8"
+        >
+          <div className="lg:col-span-3">
+            <AdminFormErrorSummary errors={form.formState.errors} labels={productValidationLabels} />
+          </div>
           
           <div className="lg:col-span-2 space-y-8">
             {/* Basic Info */}
@@ -397,7 +501,11 @@ export default function AdminProductForm() {
                       <FormItem><FormLabel className="text-xs">التخزين</FormLabel><FormControl><Input className="bg-background font-mono text-sm" dir="ltr" {...field} /></FormControl></FormItem>
                     )} />
                     <FormField control={form.control} name={`variants.${index}.stock`} render={({ field }) => (
-                      <FormItem><FormLabel className="text-xs">المخزون</FormLabel><FormControl><Input type="number" className="bg-background font-mono text-sm" {...field} /></FormControl></FormItem>
+                      <FormItem>
+                        <FormLabel className="text-xs">المخزون</FormLabel>
+                        <FormControl><Input type="number" className="bg-background font-mono text-sm" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
                     )} />
                     <FormField control={form.control} name={`variants.${index}.enabled`} render={({ field }) => (
                       <FormItem className="flex items-center justify-between border rounded-md h-10 px-3 bg-background mb-2">
@@ -475,6 +583,7 @@ export default function AdminProductForm() {
                   className="w-full border-dashed h-24"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}
+                  aria-invalid={!!form.formState.errors.images}
                 >
                   {isUploading ? (
                     <><Loader2 className="w-6 h-6 animate-spin mb-2" /> جاري الرفع...</>
@@ -497,9 +606,14 @@ export default function AdminProductForm() {
                   <Input 
                     placeholder="https://...رابط الصورة (URL)" 
                     value={newImageUrl} 
-                    onChange={e => setNewImageUrl(e.target.value)}
+                    onChange={e => {
+                      setNewImageUrl(e.target.value);
+                      if (imageUrlError) setImageUrlError('');
+                    }}
                     dir="ltr"
                     className="text-right text-sm font-mono bg-muted/50"
+                    aria-label="رابط صورة المنتج"
+                    aria-invalid={!!imageUrlError || !!form.formState.errors.images}
                     onKeyDown={e => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -509,8 +623,11 @@ export default function AdminProductForm() {
                   />
                   <Button type="button" onClick={addImage} className="shrink-0">إضافة رابط</Button>
                 </div>
+                {imageUrlError && <p role="alert" className="text-sm text-destructive">{imageUrlError}</p>}
               </div>
-              {form.formState.errors.images && <p className="text-sm text-destructive">{form.formState.errors.images.message}</p>}
+              {form.formState.errors.images && (
+                <p role="alert" className="text-sm text-destructive">{form.formState.errors.images.message}</p>
+              )}
               
               <div className="grid grid-cols-2 gap-3 mt-4">
                 {form.watch('images').map((url, idx) => (

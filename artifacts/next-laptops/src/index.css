@@ -170,6 +170,11 @@ html.theme-ready body *:not(svg):not(path) {
 .brand-mark { filter: none; }
 .light .brand-mark { filter: invert(1); }
 
+.admin-validation-form [aria-invalid="true"] {
+  border-color: var(--brand-error) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand-error) 20%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;

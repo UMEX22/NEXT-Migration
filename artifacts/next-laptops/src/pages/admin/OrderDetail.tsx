@@ -62,7 +62,9 @@ export default function AdminOrderDetail() {
     }
   };
 
-  const handleStatusChange = (newStatus: any) => {
+  type OrderStatus = 'new' | 'confirmed' | 'preparing' | 'shipped' | 'completed' | 'cancelled';
+
+  const handleStatusChange = (newStatus: OrderStatus) => {
     updateStatus.mutate({ id: Number(id), data: { status: newStatus } });
   };
 
