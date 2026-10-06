@@ -21,10 +21,10 @@ export default function AdminDashboard() {
 
   const getStatusIcon = (status: string) => {
     switch(status) {
-      case 'new': return <Clock className="w-4 h-4 text-blue-500" />;
+      case 'new': return <Clock className="w-4 h-4 text-muted-foreground" />;
       case 'confirmed': return <CheckCircle2 className="w-4 h-4 text-primary" />;
       case 'preparing': return <Package className="w-4 h-4 text-orange-500" />;
-      case 'shipped': return <Truck className="w-4 h-4 text-purple-500" />;
+      case 'shipped': return <Truck className="w-4 h-4 text-muted-foreground" />;
       case 'completed': return <CheckCircle2 className="w-4 h-4 text-green-500" />;
       case 'cancelled': return <XCircle className="w-4 h-4 text-destructive" />;
       default: return null;
@@ -96,7 +96,7 @@ export default function AdminDashboard() {
               <p className="text-muted-foreground text-sm font-medium mb-1">الطلبات الجديدة</p>
               <h3 className="text-2xl font-black font-mono">{summary?.newOrders}</h3>
             </div>
-            <div className="w-10 h-10 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-muted text-muted-foreground flex items-center justify-center">
               <ShoppingBag className="w-5 h-5" />
             </div>
           </div>

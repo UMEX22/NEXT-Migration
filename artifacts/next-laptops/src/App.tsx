@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { getGetNextAdminMeQueryKey } from "@workspace/api-client-react";
 import { queryClient } from "@/lib/queryClient";
 import { CartProvider } from "@/store/cartStore";
+import { ThemeProvider } from 'next-themes';
 
 // Layouts
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -45,7 +46,7 @@ function AdminAuthShell({ children, entry = false }: { children: React.ReactNode
   });
 
   if (isLoading) {
-    return <div className="flex min-h-screen items-center justify-center bg-secondary-dark"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-label="جارٍ التحقق من الجلسة"></div></div>;
+    return <div className="flex min-h-[100dvh] items-center justify-center bg-background"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-label="جارٍ التحقق من الجلسة"></div></div>;
   }
 
   if (error || !data) return entry ? <AdminLogin /> : <Redirect to="/admin" />;
@@ -64,7 +65,8 @@ function AppRoutes() {
   }, []);
 
   return (
-      <QueryClientProvider client={queryClient}>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="next-laptops-theme">
+       <QueryClientProvider client={queryClient}>
         <CartProvider>
           <Switch>
             {/* Public Routes */}
@@ -124,6 +126,7 @@ function AppRoutes() {
           </Switch>
         </CartProvider>
       </QueryClientProvider>
+      </ThemeProvider>
   );
 }
 

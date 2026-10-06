@@ -24,10 +24,10 @@ export default function AdminOrders() {
 
   const getStatusIcon = (status: string) => {
     switch(status) {
-      case 'new': return <Clock className="w-3.5 h-3.5 text-blue-500" />;
+      case 'new': return <Clock className="w-3.5 h-3.5 text-muted-foreground" />;
       case 'confirmed': return <CheckCircle2 className="w-3.5 h-3.5 text-primary" />;
       case 'preparing': return <Package className="w-3.5 h-3.5 text-orange-500" />;
-      case 'shipped': return <Truck className="w-3.5 h-3.5 text-purple-500" />;
+      case 'shipped': return <Truck className="w-3.5 h-3.5 text-muted-foreground" />;
       case 'completed': return <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />;
       case 'cancelled': return <XCircle className="w-3.5 h-3.5 text-destructive" />;
       default: return null;

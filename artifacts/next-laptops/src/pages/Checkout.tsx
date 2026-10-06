@@ -199,7 +199,7 @@ export default function Checkout() {
         
         {/* Order Summary */}
         <div className="lg:col-span-5">
-          <div className="sticky top-24 rounded-2xl border border-secondary-light bg-secondary-dark p-6 text-text-on-dark shadow-xl md:p-8">
+          <div className="sticky top-24 rounded-2xl border border-border bg-card p-6 text-foreground shadow-xl md:p-8 dark:border-secondary-light dark:bg-secondary-dark dark:text-text-on-dark">
             <h2 className="text-xl font-bold mb-6">ملخص الطلب</h2>
             
             <div className="space-y-4 mb-6">

@@ -33,8 +33,8 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-      <section className="relative overflow-hidden bg-secondary-dark text-text-on-dark">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-[radial-gradient(ellipse_at_30%_30%,rgba(15,96,250,0.23),transparent_65%)]" />
+      <section className="relative overflow-hidden bg-background text-foreground dark:bg-secondary-dark dark:text-text-on-dark">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-[radial-gradient(ellipse_at_30%_30%,rgba(190,198,204,0.12),transparent_65%)]" />
         <div className="container relative mx-auto grid items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-20">
           <div className="max-w-2xl">
             <p className="mb-5 inline-flex items-center gap-2 text-sm font-bold tracking-wide text-primary-light">
@@ -46,7 +46,7 @@ export default function Home() {
               <br />
               <span className="text-primary-light">يبدأ من المواصفة.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-8 text-white/70 sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground dark:text-white/70 sm:text-lg">
               استعرض أجهزة اللابتوب المتاحة، وقارن المعالج والذاكرة والتخزين والسعر قبل أن تختار التكوين المناسب لاستخدامك.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -61,15 +61,15 @@ export default function Home() {
               <Link
                 href="/contact"
                 data-testid="link-home-contact"
-                className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/25 bg-white/5 px-6 text-base font-bold text-white transition-colors hover:bg-white/10"
+                className="inline-flex min-h-12 items-center justify-center rounded-md border border-border bg-muted/40 px-6 text-base font-bold text-foreground transition-colors hover:bg-muted dark:border-white/25 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
               >
                 تواصل معنا
               </Link>
             </div>
-            <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/15 pt-5 text-sm text-white/65">
+            <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 text-sm text-muted-foreground dark:border-white/15 dark:text-white/65">
               <span className="flex items-center gap-2"><MapPin aria-hidden="true" className="h-4 w-4 text-primary-light" /> {BRAND_CONTACT.branch}</span>
-              <span className="hidden h-4 w-px bg-white/20 sm:block" aria-hidden="true" />
-              <a data-testid="link-home-hero-whatsapp" href={BRAND_WHATSAPP_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white">
+              <span className="hidden h-4 w-px bg-border sm:block" aria-hidden="true" />
+              <a data-testid="link-home-hero-whatsapp" href={BRAND_WHATSAPP_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-foreground dark:hover:text-white">
                 <MessageCircle aria-hidden="true" className="h-4 w-4 text-primary-light" /> واتساب
               </a>
             </div>
@@ -77,15 +77,15 @@ export default function Home() {
 
           <div className="relative mx-auto w-full max-w-xl">
             <div className="absolute -inset-5 rounded-full bg-primary/15 blur-3xl" aria-hidden="true" />
-            <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-8">
+            <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted/30 p-5 sm:p-8 dark:border-white/10 dark:bg-white/[0.045]">
               {heroProduct?.images?.[0] ? (
                 <img data-testid="img-home-hero-product" src={heroProduct.images[0]} alt={heroProduct.name} fetchPriority="high" className="h-full w-full object-contain" />
               ) : (
-                <Laptop aria-hidden="true" className="h-24 w-24 text-white/35" strokeWidth={1} />
+                <Laptop aria-hidden="true" className="h-24 w-24 text-muted-foreground/50 dark:text-white/35" strokeWidth={1} />
               )}
               {heroProduct && (
-                <div className="absolute bottom-4 right-4 max-w-[calc(100%-2rem)] rounded-lg border border-white/10 bg-secondary-dark/85 px-3 py-2 backdrop-blur">
-                  <p className="text-xs text-white/55">من الكتالوج الحالي</p>
+                <div className="absolute bottom-4 right-4 max-w-[calc(100%-2rem)] rounded-lg border border-border bg-background/90 px-3 py-2 backdrop-blur dark:border-white/10 dark:bg-secondary-dark/85">
+                  <p className="text-xs text-muted-foreground">من الكتالوج الحالي</p>
                   <p data-testid="text-home-hero-product" className="mt-1 truncate text-sm font-bold">{heroProduct.name}</p>
                 </div>
               )}
@@ -199,12 +199,12 @@ export default function Home() {
         </section>
       )}
 
-      <section className="bg-secondary-dark py-14 text-text-on-dark sm:py-16">
+      <section className="bg-background-secondary py-14 text-foreground sm:py-16 dark:bg-secondary-dark dark:text-text-on-dark">
         <div className="container mx-auto grid gap-10 px-4 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
           <div>
             <p className="mb-2 text-sm font-bold text-primary-light">قبل أن تشتري</p>
             <h2 className="text-3xl font-black sm:text-4xl">المقارنة تبدأ من التفاصيل.</h2>
-            <p className="mt-4 max-w-lg leading-8 text-white/65">راجع المواصفات الأساسية لكل جهاز، ثم افتح صفحة المنتج لرؤية التكوينات المتاحة والتفاصيل الكاملة.</p>
+            <p className="mt-4 max-w-lg leading-8 text-muted-foreground dark:text-white/65">راجع المواصفات الأساسية لكل جهاز، ثم افتح صفحة المنتج لرؤية التكوينات المتاحة والتفاصيل الكاملة.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             {[
@@ -215,7 +215,7 @@ export default function Home() {
               <div key={title} className="border-r-2 border-primary/60 pr-4">
                 <Icon aria-hidden="true" className="h-5 w-5 text-primary-light" />
                 <h3 className="mt-4 font-bold">{title}</h3>
-                <p className="mt-1 text-sm leading-6 text-white/55">{text}</p>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground dark:text-white/55">{text}</p>
               </div>
             ))}
           </div>

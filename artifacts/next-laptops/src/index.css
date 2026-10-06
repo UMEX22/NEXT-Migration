@@ -1,54 +1,88 @@
-@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
-/* NEXT design tokens — brand source values are centralized here. */
 :root {
-  --brand-primary: #0f60fa;
-  --brand-primary-dark: #0a3e9e;
-  --brand-primary-light: #79afff;
-  --brand-secondary: #1b2433;
-  --brand-secondary-dark: #101722;
-  --brand-secondary-light: #2b3547;
-  --brand-accent: #1265fd;
-  --brand-accent-dark: #0b4fc7;
-  --brand-accent-light: #91b7ff;
-  --brand-background: #f5f7fa;
-  --brand-background-secondary: #eef2f7;
-  --brand-surface: #ffffff;
-  --brand-surface-elevated: #ffffff;
-  --brand-text-primary: #09090e;
-  --brand-text-secondary: #475569;
-  --brand-text-muted: #64748b;
-  --brand-text-on-dark: #fafafb;
-  --brand-border: #cbd5e1;
-  --brand-border-light: #e7ecf4;
-  --brand-success: #0e733b;
-  --brand-warning: #7a4b00;
-  --brand-error: #b42323;
-  --brand-info: #1f5c9e;
-  --brand-blue-tint: #f3f7ff;
-  --brand-success-tint: #e6f5ec;
-  --brand-warning-tint: #fff4d6;
-  --brand-error-tint: #fff0f0;
-  --brand-info-tint: #eaf1ff;
-
-  --app-font-sans: "Tajawal", "Noto Sans Arabic", Arial, sans-serif;
+  color-scheme: dark;
+  --brand-primary: #d5d9dd;
+  --brand-primary-dark: #a8afb6;
+  --brand-primary-light: #f3f4f5;
+  --brand-secondary: #151719;
+  --brand-secondary-dark: #090a0b;
+  --brand-secondary-light: #292d30;
+  --brand-accent: #c5cbd0;
+  --brand-accent-dark: #9da4aa;
+  --brand-accent-light: #e8ebed;
+  --brand-background: #0e1011;
+  --brand-background-secondary: #16191b;
+  --brand-surface: #171a1c;
+  --brand-surface-elevated: #202427;
+  --brand-text-primary: #f1f2f3;
+  --brand-text-secondary: #c4c8cb;
+  --brand-text-muted: #949a9f;
+  --brand-text-on-dark: #f1f2f3;
+  --brand-border: #34393d;
+  --brand-border-light: #292e32;
+  --brand-success: #b6c2ba;
+  --brand-warning: #d0c4aa;
+  --brand-error: #d4aaaa;
+  --brand-info: #c0c6ca;
+  --brand-blue-tint: #252a2d;
+  --brand-success-tint: #202723;
+  --brand-warning-tint: #2a2721;
+  --brand-error-tint: #2b2222;
+  --brand-info-tint: #222629;
+  --app-font-sans: "Tajawal", "Noto Sans Arabic", sans-serif;
   --app-font-serif: Georgia, serif;
-  --app-font-mono: "SFMono-Regular", Consolas, monospace;
-  --radius: 0.5rem;
-  --button-outline: rgba(9, 9, 14, 0.15);
-  --badge-outline: rgba(9, 9, 14, 0.08);
+  --app-font-mono: "Space Mono", monospace;
+  --radius: 0.65rem;
+  --button-outline: rgba(241, 242, 243, 0.16);
+  --badge-outline: rgba(241, 242, 243, 0.1);
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(9, 9, 14, 0.03);
-  --elevate-2: rgba(9, 9, 14, 0.07);
+  --elevate-1: rgba(241, 242, 243, 0.035);
+  --elevate-2: rgba(241, 242, 243, 0.07);
+}
+
+:root:not(.dark) {
+  color-scheme: light;
+  --brand-primary: #353a3e;
+  --brand-primary-dark: #202427;
+  --brand-primary-light: #555d63;
+  --brand-secondary: #e8eaeb;
+  --brand-secondary-dark: #f4f5f5;
+  --brand-secondary-light: #d5d9dc;
+  --brand-accent: #dfe2e4;
+  --brand-accent-dark: #c7cccf;
+  --brand-accent-light: #f1f2f3;
+  --brand-background: #f2f3f3;
+  --brand-background-secondary: #e8eaeb;
+  --brand-surface: #fafafa;
+  --brand-surface-elevated: #ffffff;
+  --brand-text-primary: #202326;
+  --brand-text-secondary: #4c5257;
+  --brand-text-muted: #70777c;
+  --brand-text-on-dark: #f3f4f4;
+  --brand-border: #cbd0d3;
+  --brand-border-light: #dce0e2;
+  --brand-success: #4a5b50;
+  --brand-warning: #76684b;
+  --brand-error: #8b4b4b;
+  --brand-info: #555d63;
+  --brand-blue-tint: #e7e9ea;
+  --brand-success-tint: #e6ebe7;
+  --brand-warning-tint: #efede7;
+  --brand-error-tint: #f2e8e8;
+  --brand-info-tint: #e8eaeb;
+  --button-outline: rgba(32, 35, 38, 0.15);
+  --badge-outline: rgba(32, 35, 38, 0.08);
+  --elevate-1: rgba(32, 35, 38, 0.03);
+  --elevate-2: rgba(32, 35, 38, 0.07);
 }
 
 @theme inline {
-  /* Public palette tokens */
   --color-primary: var(--brand-primary);
   --color-primary-dark: var(--brand-primary-dark);
   --color-primary-light: var(--brand-primary-light);
@@ -70,8 +104,6 @@
   --color-warning-tint: var(--brand-warning-tint);
   --color-error-tint: var(--brand-error-tint);
   --color-info-tint: var(--brand-info-tint);
-
-  /* Semantic component tokens */
   --color-background: var(--brand-background);
   --color-foreground: var(--brand-text-primary);
   --color-border: var(--brand-border);
@@ -83,32 +115,32 @@
   --color-popover: var(--brand-surface-elevated);
   --color-popover-foreground: var(--brand-text-primary);
   --color-popover-border: var(--brand-border-light);
-  --color-primary-foreground: #ffffff;
+  --color-primary-foreground: var(--brand-background);
   --color-primary-border: var(--brand-primary-dark);
-  --color-secondary-foreground: var(--brand-text-on-dark);
-  --color-secondary-border: var(--brand-secondary-dark);
+  --color-secondary-foreground: var(--brand-text-primary);
+  --color-secondary-border: var(--brand-secondary-light);
   --color-muted: var(--brand-background-secondary);
   --color-muted-foreground: var(--brand-text-muted);
   --color-muted-border: var(--brand-border-light);
   --color-accent: var(--brand-blue-tint);
-  --color-accent-foreground: var(--brand-primary-dark);
-  --color-accent-border: var(--brand-primary-light);
+  --color-accent-foreground: var(--brand-text-primary);
+  --color-accent-border: var(--brand-border);
   --color-destructive: var(--brand-error);
-  --color-destructive-foreground: #ffffff;
-  --color-destructive-border: #8e1b1b;
+  --color-destructive-foreground: #fff;
+  --color-destructive-border: #8e5f5f;
   --color-success: var(--brand-success);
-  --color-success-foreground: #ffffff;
+  --color-success-foreground: #fff;
   --color-warning: var(--brand-warning);
-  --color-warning-foreground: #ffffff;
+  --color-warning-foreground: #fff;
   --color-info: var(--brand-info);
-  --color-info-foreground: #ffffff;
+  --color-info-foreground: #fff;
   --color-sidebar: var(--brand-secondary-dark);
-  --color-sidebar-foreground: #a6b0c2;
-  --color-sidebar-border: var(--brand-secondary-light);
-  --color-sidebar-primary: #153a68;
-  --color-sidebar-primary-foreground: #fafafb;
+  --color-sidebar-foreground: var(--brand-text-secondary);
+  --color-sidebar-border: var(--brand-border-light);
+  --color-sidebar-primary: var(--brand-primary);
+  --color-sidebar-primary-foreground: var(--brand-background);
   --color-sidebar-accent: var(--brand-secondary);
-  --color-sidebar-accent-foreground: #fafafb;
+  --color-sidebar-accent-foreground: var(--brand-text-primary);
   --color-sidebar-ring: var(--brand-primary-light);
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
@@ -119,55 +151,27 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-.dark {
-  --brand-background: #09090e;
-  --brand-background-secondary: #101722;
-  --brand-surface: #101722;
-  --brand-surface-elevated: #1b2433;
-  --brand-text-primary: #fafafb;
-  --brand-text-secondary: #c1cada;
-  --brand-text-muted: #a6b0c2;
-  --brand-border: #2b3547;
-  --brand-border-light: #1b2433;
-  --brand-blue-tint: #153a68;
-  --button-outline: rgba(250, 250, 251, 0.15);
-  --badge-outline: rgba(250, 250, 251, 0.1);
-  --elevate-1: rgba(250, 250, 251, 0.04);
-  --elevate-2: rgba(250, 250, 251, 0.08);
-}
-
 @layer base {
-  * {
-    @apply border-border;
-  }
-
-  html {
-    scroll-behavior: smooth;
-    text-rendering: optimizeLegibility;
-  }
-
+  * { @apply border-border; }
+  html { scroll-behavior: smooth; text-rendering: optimizeLegibility; }
   body {
     @apply font-sans antialiased bg-background text-foreground;
     min-width: 320px;
   }
-
-  :focus-visible {
-    outline: 2px solid var(--brand-primary);
-    outline-offset: 3px;
-  }
-
-  button,
-  input,
-  select,
-  textarea {
-    font: inherit;
-  }
+  :focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 3px; }
+  button, input, select, textarea { font: inherit; }
 }
 
+html, body, #root { min-height: 100%; }
+html.theme-ready body,
+html.theme-ready body *:not(svg):not(path) {
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.brand-mark { filter: none; }
+.light .brand-mark { filter: invert(1); }
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

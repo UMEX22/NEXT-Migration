@@ -6,6 +6,7 @@ import { useLogoutNextAdmin } from '@workspace/api-client-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { queryClient } from '@/lib/queryClient';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -33,9 +34,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     <div className="min-h-[100dvh] bg-muted/30 md:flex" dir="rtl">
       <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-sidebar-border bg-sidebar px-4 text-sidebar-foreground md:hidden">
         <Link href="/" aria-label="NEXT — المتجر">
-          <img src="/brand/next-wordmark-cropped.png" alt="NEXT" className="h-8 w-auto max-w-28 object-contain" />
+          <img src="/brand/next-orbital-cropped.png" alt="NEXT" className="brand-mark h-8 w-auto max-w-28 object-contain" />
         </Link>
         <span className="mr-auto ml-3 text-sm font-medium">لوحة الإدارة</span>
+        <ThemeToggle compact />
         <button
           type="button"
           aria-label={mobileMenuOpen ? 'إغلاق قائمة الإدارة' : 'فتح قائمة الإدارة'}
@@ -88,9 +90,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <div className="flex h-16 items-center border-b border-sidebar-border px-6">
           <Link href="/">
             <img 
-              src="/brand/next-wordmark-cropped.png" 
+              src="/brand/next-orbital-cropped.png" 
               alt="NEXT Admin" 
-              className="h-8 w-auto max-w-28 cursor-pointer object-contain"
+              className="brand-mark h-8 w-auto max-w-28 cursor-pointer object-contain"
             />
           </Link>
         </div>
@@ -115,6 +117,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
+        <div className="px-4 pb-4"><ThemeToggle /></div>
 
         <div className="border-t border-sidebar-border p-4">
           <Button 

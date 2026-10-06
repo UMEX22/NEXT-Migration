@@ -31,10 +31,10 @@ export default function AdminOrderDetail() {
 
   const getStatusIcon = (status: string) => {
     switch(status) {
-      case 'new': return <Clock className="w-4 h-4 text-blue-500" />;
+      case 'new': return <Clock className="w-4 h-4 text-muted-foreground" />;
       case 'confirmed': return <CheckCircle2 className="w-4 h-4 text-primary" />;
       case 'preparing': return <Package className="w-4 h-4 text-orange-500" />;
-      case 'shipped': return <Truck className="w-4 h-4 text-purple-500" />;
+      case 'shipped': return <Truck className="w-4 h-4 text-muted-foreground" />;
       case 'completed': return <CheckCircle2 className="w-4 h-4 text-green-500" />;
       case 'cancelled': return <XCircle className="w-4 h-4 text-destructive" />;
       default: return null;
