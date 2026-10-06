@@ -1,0 +1,368 @@
+:::writing-block{title="NEXT Store — Logo-Based Black & Silver Identity" id="82541"}
+```text
+Update the existing NEXT Store website using the ATTACHED NEXT logo as the exact source of truth for the new brand identity.
+
+IMPORTANT:
+- Do NOT redesign the website from scratch.
+- Do NOT change the existing functionality, pages, products, cart, checkout, database, or business logic.
+- This is primarily a visual identity and theme update.
+- Keep the existing layout and UX structure.
+- Do not introduce random colors that are not compatible with the logo.
+- The attached logo must be the main visual reference.
+
+# 1. NEXT Logo Identity
+
+The attached NEXT logo has a strong monochrome identity:
+
+- Deep black background
+- Bright white / silver NEXT lettering
+- Metallic silver highlights
+- A smooth orbital ring surrounding the wordmark
+- Futuristic and technological appearance
+- Minimal but powerful visual presence
+
+Build the website's visual identity around this exact character.
+
+The main brand palette should be based on:
+
+Primary:
+- Pure / near-pure black
+
+Secondary:
+- Very dark charcoal
+- Dark gray
+
+Brand:
+- White
+- Silver
+- Light metallic gray
+
+Accent:
+- Use the silver/white tones from the logo rather than introducing unrelated colors.
+
+Do NOT turn the website into a colorful neon theme.
+
+The overall appearance should feel:
+
+- Premium
+- Futuristic
+- Technological
+- Minimal
+- Professional
+- High-end
+- Clean
+
+# 2. PRIMARY DARK THEME
+
+The DARK theme must be the DEFAULT theme.
+
+The main website background should be BLACK, closely matching the black background of the attached logo.
+
+Do not use a generic navy, blue, or purple background.
+
+Use a layered black/charcoal system instead of making every element the exact same black.
+
+For example:
+
+- Main page background → deepest black
+- Navbar → black / slightly different black
+- Cards → very dark charcoal
+- Secondary sections → subtle dark gray
+- Borders → low-contrast gray
+- Text → white
+- Secondary text → silver/light gray
+- Buttons → white/silver with black text where appropriate
+- Hover states → subtle silver/white transitions
+
+The contrast should be elegant rather than aggressive.
+
+# 3. LOGO-INSPIRED VISUAL LANGUAGE
+
+Use the visual language of the logo throughout the website.
+
+The orbital shape around NEXT can inspire subtle design elements such as:
+
+- Curved decorative lines
+- Thin orbital-style borders
+- Subtle arcs
+- Circular/elliptical details
+- Motion paths
+- Section decorations
+
+IMPORTANT:
+Do NOT repeatedly place the actual logo everywhere.
+
+Instead, use its DESIGN LANGUAGE subtly.
+
+Do not overuse orbital graphics.
+
+# 4. SILVER / METALLIC EFFECT
+
+The white/silver portion of the logo should inspire subtle metallic effects.
+
+Use silver gradients only where they improve the design, for example:
+
+- Main CTA buttons
+- Important headings
+- Borders
+- Small highlights
+- Premium product badges
+- Selected navigation states
+
+Keep the effect subtle.
+
+Do NOT make the entire website look chrome/metallic.
+
+Avoid excessive:
+- Glow
+- Neon
+- Reflections
+- Heavy gradients
+- Strong shadows
+
+# 5. LIGHT THEME
+
+Add a complete LIGHT theme.
+
+The Light theme should remain part of the same NEXT identity.
+
+Use:
+
+- White / very light gray background
+- Black/dark text
+- Silver/gray secondary elements
+- Black primary buttons where appropriate
+- Subtle gray borders
+- The same NEXT logo identity
+
+The Light theme should feel like the same company in a different environment.
+
+It should NOT look like a completely different website.
+
+# 6. THEME SWITCHER
+
+Add a theme switcher to the existing website.
+
+Available modes:
+
+- Dark
+- Light
+
+Requirements:
+
+- Dark is the default.
+- User can switch between Dark and Light.
+- Save the selected theme.
+- Preserve the selected theme after page refresh.
+- Preserve it while navigating between pages.
+- Work on desktop and mobile.
+- Avoid flashing the wrong theme during page load if possible.
+
+If the existing website already has a theme system, extend it instead of creating another one.
+
+# 7. NAVBAR
+
+Redesign ONLY the visual styling of the existing Navbar to match NEXT.
+
+Dark mode:
+- Black background
+- White/silver logo
+- White navigation text
+- Silver hover/active states
+- Minimal borders
+
+Light mode:
+- White/light background
+- Dark logo where appropriate
+- Dark navigation text
+- Silver/gray secondary states
+
+Keep the existing navigation structure.
+
+Do not remove or add navigation items unless already required by the existing website.
+
+# 8. HERO SECTION
+
+The Hero should establish the NEXT identity immediately.
+
+Dark mode:
+- Deep black background
+- Strong white typography
+- Silver accents
+- Subtle futuristic details
+- Optional very subtle orbital-inspired decorative element
+
+The hero must remain clean.
+
+Do NOT add a huge amount of visual effects.
+
+The logo should remain clearly recognizable.
+
+# 9. PRODUCT CARDS
+
+Apply the NEXT identity to product cards.
+
+Dark mode:
+- Black/charcoal surfaces
+- Subtle gray/silver border
+- White product title
+- Silver secondary information
+- Strong white/black CTA contrast
+- Elegant hover effect
+
+Light mode:
+- White cards
+- Dark text
+- Subtle gray borders
+- Same brand accents
+
+Do not redesign the product-card structure.
+
+# 10. PRODUCT PAGE
+
+Apply the same identity to:
+
+- Product gallery
+- Product title
+- Price
+- Discount price
+- Specifications
+- Options
+- Quantity selector
+- Add-to-cart button
+- Related products
+
+Maintain the current functionality.
+
+# 11. CART & CHECKOUT
+
+Apply the same black/silver/white identity to:
+
+- Cart
+- Checkout
+- Order summary
+- Forms
+- Buttons
+- Delivery sections
+- Validation messages
+- Success states
+
+Make sure inputs remain highly readable in both themes.
+
+# 12. FOOTER
+
+Dark mode:
+- Deep black background
+- White/silver text
+- Subtle gray dividers
+- Silver hover states
+
+Light mode:
+- White/light gray background
+- Dark text
+- Subtle borders
+
+Keep the current footer content and functionality.
+
+# 13. THEME TRANSITIONS
+
+When switching between Dark and Light:
+
+- Use a smooth but very short transition.
+- Avoid flashing.
+- Avoid layout shifts.
+- Do not delay interaction unnecessarily.
+
+Respect:
+
+prefers-reduced-motion
+
+for users who have reduced motion enabled.
+
+# 14. RESPONSIVE DESIGN
+
+Verify the identity on:
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+
+The black theme must look intentional at every screen size.
+
+The logo must:
+- Maintain its proportions
+- Never stretch
+- Never become blurry
+- Have sufficient spacing around it
+
+Do not introduce horizontal scrolling.
+
+# 15. ACCESSIBILITY
+
+Check contrast carefully.
+
+Especially:
+
+- White text on black
+- Silver text on black
+- Black text on white
+- Buttons
+- Inputs
+- Placeholder text
+- Error messages
+- Success messages
+- Hover states
+- Focus states
+
+Do not use silver text if the contrast is too weak.
+
+# 16. DO NOT CHANGE FUNCTIONALITY
+
+Preserve all existing:
+
+- Products
+- Product options
+- Cart
+- Checkout
+- Orders
+- Database
+- Authentication
+- Admin
+- APIs
+- Routes
+- Business logic
+
+Only modify the visual identity/theme system.
+
+# 17. FINAL VERIFICATION
+
+After implementation, verify:
+
+1. NEXT logo is used as the primary brand reference.
+2. Dark mode is the default.
+3. Main dark background is black, not blue/purple.
+4. White/silver logo colors are reflected throughout the UI.
+5. Light mode works correctly.
+6. Theme selection persists after refresh.
+7. Theme selection persists between pages.
+8. Desktop layout works.
+9. Mobile layout works.
+10. Product cards remain functional.
+11. Cart remains functional.
+12. Checkout remains functional.
+13. No existing functionality was removed.
+14. No unrelated redesign was introduced.
+
+At the end, report:
+
+- Final HEX palette selected from the logo.
+- Dark theme colors.
+- Light theme colors.
+- Components updated.
+- Theme persistence method.
+- Any files changed.
+
+The final result should look like a professional NEXT technology brand built around the attached black, white, and silver logo — not like a generic dark-mode website.
+```
+:::
