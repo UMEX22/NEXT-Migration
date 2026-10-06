@@ -24,7 +24,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <img 
                 src="/brand/next-orbital-cropped.png" 
                 alt="NEXT" 
-                className="brand-mark h-8 w-auto max-w-28 object-contain"
+                className="brand-mark h-12 w-auto max-w-28 object-contain"
               />
             </Link>
             
@@ -115,7 +115,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <img 
               src="/brand/next-orbital-cropped.png" 
               alt="NEXT" 
-              className="brand-mark mb-5 h-8 w-auto max-w-28 object-contain"
+              className="brand-mark mb-5 h-12 w-auto max-w-28 object-contain"
             />
             <p className="text-sm leading-relaxed max-w-xs">
               متجر NEXT لأجهزة اللابتوب. استعرض مواصفات كل جهاز وتفاصيله قبل الاختيار.

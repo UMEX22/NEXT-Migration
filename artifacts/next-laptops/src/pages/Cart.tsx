@@ -36,7 +36,7 @@ export default function Cart() {
         <div className="lg:col-span-8 space-y-6">
           {items.map((item, index) => (
             <div key={`${item.productId}-${item.ram}-${item.storage}-${index}`} className="flex flex-col sm:flex-row bg-card border rounded-2xl p-4 gap-6">
-              <div className="w-full sm:w-32 aspect-video sm:aspect-square bg-white rounded-xl border flex items-center justify-center p-2 shrink-0">
+              <div className="w-full sm:w-32 aspect-video sm:aspect-square bg-muted rounded-xl border flex items-center justify-center p-2 shrink-0">
                 {item.image ? (
                   <img src={item.image} alt={item.name} className="w-full h-full object-contain" />
                 ) : (

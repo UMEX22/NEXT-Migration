@@ -206,22 +206,22 @@ export default function Checkout() {
               {quoting ? (
                 Array(items.length).fill(0).map((_, i) => (
                   <div key={i} className="flex gap-4 items-center">
-                    <Skeleton className="w-16 h-16 rounded-lg bg-white/10" />
+                    <Skeleton className="w-16 h-16 rounded-lg bg-muted" />
                     <div className="space-y-2 flex-1">
-                      <Skeleton className="w-full h-4 bg-white/10" />
-                      <Skeleton className="w-1/2 h-4 bg-white/10" />
+                      <Skeleton className="w-full h-4 bg-muted" />
+                      <Skeleton className="w-1/2 h-4 bg-muted" />
                     </div>
                   </div>
                 ))
               ) : quote ? (
                 quote.items.map((item, i) => (
-                  <div key={i} className="flex gap-4 text-sm pb-4 border-b border-white/10 last:border-0 last:pb-0">
+                  <div key={i} className="flex gap-4 text-sm pb-4 border-b border-border-light last:border-0 last:pb-0">
                     <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-surface p-1">
                       <img src={item.image} alt={item.name} className="w-full h-full object-contain" />
                     </div>
                     <div className="flex-1 flex flex-col justify-center">
                       <div className="font-bold line-clamp-1 mb-1">{item.name}</div>
-                      <div className="text-white/60 text-xs mb-2">
+                      <div className="text-muted-foreground text-xs mb-2">
                         {item.ram && <span className="font-mono">{item.ram}</span>}
                         {item.ram && item.storage && <span> | </span>}
                         {item.storage && <span className="font-mono">{item.storage}</span>}
@@ -234,30 +234,30 @@ export default function Checkout() {
               ) : null}
             </div>
             
-            <Separator className="my-6 bg-white/10" />
+            <Separator className="my-6 bg-border" />
             
-            <div className="space-y-3 mb-6 text-sm text-white/80">
+            <div className="space-y-3 mb-6 text-sm text-foreground">
               <div className="flex justify-between">
                 <span>المجموع الفرعي</span>
                 <span className="font-mono font-medium">
-                  {quoting ? <Skeleton className="w-20 h-5 bg-white/10" /> : quote ? `${quote.subtotal.toLocaleString('en-EG')} ج.م` : '—'}
+                  {quoting ? <Skeleton className="w-20 h-5 bg-muted" /> : quote ? `${quote.subtotal.toLocaleString('en-EG')} ج.م` : '—'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>رسوم التوصيل</span>
                 <span className="font-mono font-medium">
-                  {quoting ? <Skeleton className="w-16 h-5 bg-white/10" /> : quote ? (quote.deliveryFee === 0 ? 'مجاناً' : `${quote.deliveryFee.toLocaleString('en-EG')} ج.م`) : '—'}
+                  {quoting ? <Skeleton className="w-16 h-5 bg-muted" /> : quote ? (quote.deliveryFee === 0 ? 'مجاناً' : `${quote.deliveryFee.toLocaleString('en-EG')} ج.م`) : '—'}
                 </span>
               </div>
             </div>
             
-            <Separator className="my-6 bg-white/10" />
+            <Separator className="my-6 bg-border" />
             
             <div className="flex justify-between items-end">
               <span className="font-bold text-lg">الإجمالي</span>
               <div className="text-left">
                 <div className="text-3xl font-black font-mono text-primary">
-                  {quoting ? <Skeleton className="h-10 w-32 bg-text-on-dark/10" /> : quote ? `${quote.total.toLocaleString('en-EG')} ج.م` : '—'}
+                  {quoting ? <Skeleton className="h-10 w-32 bg-muted" /> : quote ? `${quote.total.toLocaleString('en-EG')} ج.م` : '—'}
                 </div>
               </div>
             </div>

@@ -118,7 +118,7 @@ export default function AdminOrderDetail() {
               <div className="space-y-4">
                 {order.items.map((item, i) => (
                   <div key={i} className="flex gap-4 items-start pb-4 border-b last:border-0 last:pb-0">
-                    <div className="w-16 h-16 bg-white border rounded-lg p-1 shrink-0 flex items-center justify-center">
+                    <div className="w-16 h-16 bg-muted border rounded-lg p-1 shrink-0 flex items-center justify-center">
                       <img src={item.image} alt={item.name} className="w-full h-full object-contain" />
                     </div>
                     <div className="flex-1">

@@ -31,7 +31,7 @@ export function LaptopCard({ product }: { product: Product }) {
           </div>
         )}
         {product.category && (
-          <Badge className="absolute right-4 top-4 border border-white/70 bg-white/90 text-foreground shadow-sm backdrop-blur-sm">
+          <Badge className="absolute right-4 top-4 border border-border/70 bg-background/90 text-foreground shadow-sm backdrop-blur-sm">
             {product.category}
           </Badge>
         )}

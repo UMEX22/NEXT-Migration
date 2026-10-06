@@ -87,7 +87,7 @@ export default function AdminProducts() {
                     <tr key={product.id} className="hover:bg-muted/30 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-md bg-white border flex items-center justify-center overflow-hidden shrink-0">
+                          <div className="w-10 h-10 rounded-md bg-muted border flex items-center justify-center overflow-hidden shrink-0">
                             {product.images?.[0] ? (
                               <img src={product.images[0]} alt="" className="w-full h-full object-contain" />
                             ) : (

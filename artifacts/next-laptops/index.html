@@ -11,8 +11,19 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="NEXT | متجر اللابتوبات" />
-    <meta name="twitter:description" content="NEXT | متجر اللابتوبات — built on Replit. Update this description to reflect the app." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="twitter:description" content="متجر NEXT لأجهزة اللابتوب في القاهرة. استعرض المواصفات وقارن الأجهزة قبل الاختيار." />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('next-laptops-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.classList.remove('light', 'dark');
+          document.documentElement.classList.add(savedTheme);
+        }
+      } catch {
+        // Keep the default dark theme when browser storage is unavailable.
+      }
+    </script>
+    <link rel="icon" type="image/png" href="/brand/next-orbital-cropped.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   </head>

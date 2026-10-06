@@ -391,16 +391,16 @@ export default function AdminProductForm() {
                       <Trash2 className="w-3 h-3" />
                     </Button>
                     <FormField control={form.control} name={`variants.${index}.ram`} render={({ field }) => (
-                      <FormItem><FormLabel className="text-xs">الرام</FormLabel><FormControl><Input className="bg-white font-mono text-sm" dir="ltr" {...field} /></FormControl></FormItem>
+                      <FormItem><FormLabel className="text-xs">الرام</FormLabel><FormControl><Input className="bg-background font-mono text-sm" dir="ltr" {...field} /></FormControl></FormItem>
                     )} />
                     <FormField control={form.control} name={`variants.${index}.storage`} render={({ field }) => (
-                      <FormItem><FormLabel className="text-xs">التخزين</FormLabel><FormControl><Input className="bg-white font-mono text-sm" dir="ltr" {...field} /></FormControl></FormItem>
+                      <FormItem><FormLabel className="text-xs">التخزين</FormLabel><FormControl><Input className="bg-background font-mono text-sm" dir="ltr" {...field} /></FormControl></FormItem>
                     )} />
                     <FormField control={form.control} name={`variants.${index}.stock`} render={({ field }) => (
-                      <FormItem><FormLabel className="text-xs">المخزون</FormLabel><FormControl><Input type="number" className="bg-white font-mono text-sm" {...field} /></FormControl></FormItem>
+                      <FormItem><FormLabel className="text-xs">المخزون</FormLabel><FormControl><Input type="number" className="bg-background font-mono text-sm" {...field} /></FormControl></FormItem>
                     )} />
                     <FormField control={form.control} name={`variants.${index}.enabled`} render={({ field }) => (
-                      <FormItem className="flex items-center justify-between border rounded-md h-10 px-3 bg-white mb-2">
+                      <FormItem className="flex items-center justify-between border rounded-md h-10 px-3 bg-background mb-2">
                         <FormLabel className="text-xs !mt-0">مفعل</FormLabel>
                         <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                       </FormItem>
@@ -514,12 +514,12 @@ export default function AdminProductForm() {
               
               <div className="grid grid-cols-2 gap-3 mt-4">
                 {form.watch('images').map((url, idx) => (
-                  <div key={idx} className="relative aspect-square border rounded-xl overflow-hidden group bg-white">
+                  <div key={idx} className="relative aspect-square border rounded-xl overflow-hidden group bg-muted">
                     <img src={url} alt="" className="w-full h-full object-contain p-2" />
                     <button 
                       type="button" 
                       onClick={() => removeImage(idx)}
-                      className="absolute top-1 left-1 w-6 h-6 bg-destructive text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
+                       className="absolute top-1 left-1 w-6 h-6 bg-destructive text-destructive-foreground rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
