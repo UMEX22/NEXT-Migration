@@ -12,6 +12,15 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     document.documentElement.classList.add('theme-ready');
   }, []);
 
+  useEffect(() => {
+    const favicon = document.querySelector<HTMLLinkElement>('#app-favicon');
+    if (favicon && resolvedTheme) {
+      favicon.href = resolvedTheme === 'light'
+        ? '/brand/next-orbital-dark.png'
+        : '/brand/next-orbital-transparent.png';
+    }
+  }, [resolvedTheme]);
+
   const isDark = !mounted || resolvedTheme === 'dark';
   return (
     <Button

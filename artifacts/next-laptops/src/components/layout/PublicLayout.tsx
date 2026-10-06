@@ -22,7 +22,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div className="flex min-w-0 items-center gap-5">
             <Link href="/" data-testid="link-home-logo" aria-label="NEXT — الصفحة الرئيسية" className="flex shrink-0 items-center" onClick={closeMenu}>
               <img 
-                src="/brand/next-orbital-cropped.png" 
+                src="/brand/next-orbital-transparent.png" 
                 alt="NEXT" 
                 className="brand-mark h-12 w-auto max-w-28 object-contain"
               />
@@ -113,7 +113,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-1">
             <img 
-              src="/brand/next-orbital-cropped.png" 
+              src="/brand/next-orbital-transparent.png" 
               alt="NEXT" 
               className="brand-mark mb-5 h-12 w-auto max-w-28 object-contain"
             />

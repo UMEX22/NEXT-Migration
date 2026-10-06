@@ -1,0 +1,91 @@
+:::writing-block{title="NEXT Store — Use the Logo With Transparent Background" id="39264"}
+```text
+IMPORTANT — FIX THE NEXT LOGO USAGE
+
+The current result looks good, but there is one important issue:
+
+The NEXT logo must be used as the ORIGINAL TRANSPARENT PNG logo that I provided.
+
+I provided a version of the logo with the background removed.
+
+Use that exact transparent logo asset throughout the website.
+
+## Requirements
+
+1. Use the uploaded transparent NEXT logo file as the actual logo asset.
+
+2. DO NOT use the version of the logo that has a black background.
+
+3. DO NOT create a new logo.
+
+4. DO NOT recreate the logo using text, CSS, SVG shapes, or another approximation.
+
+5. DO NOT add a black rectangle/background behind the logo.
+
+6. The area outside the actual logo must remain TRANSPARENT.
+
+The logo itself should contain only:
+- NEXT lettering
+- The orbital ring
+- The existing white/silver appearance
+
+The black color surrounding the logo in the original reference image is ONLY the image background and must NOT become part of the logo asset.
+
+## Dark Theme
+
+On the dark theme:
+
+- Place the transparent NEXT logo directly over the website's black/dark background.
+- The website background should provide the black appearance.
+- Do not add another black background behind the logo.
+- Preserve the original proportions and appearance of the logo.
+
+## Light Theme
+
+On the light theme:
+
+- Continue using the same transparent logo asset if it remains readable.
+- If the existing logo is too light for the light background, create/use an appropriate dark version ONLY if an actual transparent version is available or can be safely derived from the same logo.
+- Do not place the logo inside a black box just to make it visible.
+
+## Logo Quality
+
+Make sure:
+
+- No stretching
+- No distortion
+- No cropping
+- No unwanted black edges
+- No black rectangle
+- No white rectangular background
+- Correct aspect ratio
+- Proper transparent padding
+- Sharp appearance on desktop and mobile
+
+## Important
+
+The website background and the logo background are two separate things.
+
+The website can have a black background in Dark Mode, but the LOGO FILE itself must have a transparent background.
+
+Visually it should look like:
+
+[black website background]
+        NEXT logo
+[black website background]
+
+NOT:
+
+[black website background]
+   [black rectangle containing logo]
+[black website background]
+
+## Final Check
+
+Inspect the actual image asset being used by the Navbar, Hero, loading animation, footer, favicon where applicable, and any other logo placement.
+
+Replace any old logo asset with the transparent NEXT logo where appropriate.
+
+Do not change anything else in the website.
+```
+:::

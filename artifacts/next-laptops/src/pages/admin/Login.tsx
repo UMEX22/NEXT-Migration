@@ -47,7 +47,7 @@ export default function AdminLogin() {
       <div className="absolute left-5 top-5"><ThemeToggle /></div>
       <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl sm:p-8">
         <Link href="/" className="mb-8 flex justify-center" aria-label="العودة إلى متجر NEXT">
-          <img src="/brand/next-orbital-cropped.png" alt="NEXT" className="brand-mark h-10 w-auto max-w-40 object-contain" />
+          <img src="/brand/next-orbital-transparent.png" alt="NEXT" className="brand-mark h-10 w-auto max-w-40 object-contain" />
         </Link>
         <div className="mb-7 text-center">
           <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
