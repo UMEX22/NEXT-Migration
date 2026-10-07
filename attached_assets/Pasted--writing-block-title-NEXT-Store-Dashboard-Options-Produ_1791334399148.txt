@@ -1,0 +1,370 @@
+:::writing-block{title="NEXT Store — Dashboard Options, Product Save, Navigation & Logo Animations" id="68417"}
+```text
+Update the existing NEXT Store with ONLY the following requested improvements.
+
+IMPORTANT:
+- Do NOT rebuild the website.
+- Do NOT redesign the existing pages.
+- Preserve the current NEXT branding, layout, products, cart, checkout, database, authentication, and existing functionality.
+- These are additive fixes and UX improvements only.
+- Do not remove or replace any existing functionality unless specifically required below.
+- Keep the existing RTL/LTR behavior.
+
+==================================================
+1. DASHBOARD — RAM & STORAGE PRICE DIFFERENCES
+==================================================
+
+Modify the existing product options system in the Dashboard.
+
+Currently, the product options include RAM and storage options.
+
+I want TWO additional price-difference fields:
+
+A. RAM Price Difference
+B. Storage Price Difference
+
+For each RAM/storage option, the Admin should be able to enter the additional price separately from the base product price.
+
+Example:
+
+RAM:
+- 4GB → +0
+- 8GB → +500
+- 16GB → +1200
+- 32GB → +2500
+
+Storage:
+- 128GB → +0
+- 256GB → +300
+- 512GB → +800
+- 1TB → +1500
+
+The Dashboard UI should clearly show:
+
+Option | Additional Price
+
+Do NOT replace the existing option system.
+
+The Admin must be able to:
+- Add an option
+- Edit an option
+- Remove an option
+- Set its additional price
+- Reorder options if the existing system supports ordering
+
+The additional price must be stored with the specific option.
+
+IMPORTANT:
+The additional price must be applied correctly to the product price on the storefront and during checkout.
+
+The final price must be calculated securely on the server.
+
+Never trust a price sent by the frontend.
+
+The server must calculate:
+
+Final Price =
+Base Product Price
++ Selected RAM Additional Price
++ Selected Storage Additional Price
++ Any other existing valid option adjustments
+
+Make sure the Dashboard and storefront use the same option pricing data.
+
+Do not break existing products that already have RAM/storage options.
+
+==================================================
+2. FIX NEW PRODUCT NOT BEING SAVED
+==================================================
+
+There is currently a bug when creating a NEW product from the Dashboard.
+
+The product form appears to accept the information, but the new product is not successfully saved.
+
+Investigate the complete create-product flow:
+
+- Dashboard form
+- Client validation
+- API request
+- Server validation
+- Database insertion
+- Product options
+- Images
+- Slug
+- Category
+- Stock
+- Price
+- Additional RAM/storage prices
+- Success response
+
+Find the actual root cause.
+
+Do NOT simply hide the error or make the UI appear successful.
+
+A product should only show:
+
+"تم إضافة المنتج بنجاح"
+
+after the database operation has actually succeeded.
+
+If saving fails:
+- Keep the entered form data.
+- Show a clear Arabic error explaining the problem.
+- Identify the problematic field when possible.
+- Do not silently fail.
+
+After successful creation:
+- The product must immediately exist in the database.
+- It must appear in the Dashboard product list.
+- It must be available on the storefront according to the existing product visibility rules.
+
+Test creating a completely new product from start to finish.
+
+==================================================
+3. PAGE NAVIGATION — ALWAYS START AT TOP
+==================================================
+
+Fix the current scroll restoration behavior.
+
+When navigating from one page to another, the new page must always start at the TOP.
+
+Example:
+
+User is halfway down:
+
+Home
+↓
+↓
+↓
+↓
+User clicks Products
+
+The Products page must open at:
+
+TOP of Products
+↓
+Content
+↓
+Products
+
+It must NOT inherit the previous page's scroll position.
+
+Apply this to all normal internal routes, including:
+
+- Home
+- Products
+- Product Details
+- About
+- Branches
+- Cart
+- Checkout
+- Any other existing public page
+
+Set the new route's scroll position to:
+
+x = 0
+y = 0
+
+Do not break normal browser Back/Forward behavior more than necessary.
+
+Test navigation from different scroll positions.
+
+==================================================
+4. PAGE TRANSITION — NEXT LOGO ANIMATION
+==================================================
+
+Add a polished page-transition/loading animation.
+
+When the user navigates from one page to another:
+
+1. Navigation begins.
+2. The NEXT company logo appears centered on the screen.
+3. The logo smoothly grows slightly.
+4. The logo smoothly shrinks slightly.
+5. Continue this subtle grow/shrink animation while the new page is loading.
+6. When the new page is ready, hide the animation and display the new page.
+
+Use the EXISTING NEXT logo asset.
+
+Do NOT create a new logo.
+
+The animation should feel:
+- Premium
+- Smooth
+- Modern
+- Minimal
+- Fast
+
+Do NOT make the transition unnecessarily long.
+
+The animation must not appear for small UI interactions such as:
+- Opening a dropdown
+- Opening a modal
+- Changing quantity
+- Selecting RAM
+- Selecting storage
+- Adding an item to cart
+
+It should be used for actual page/route navigation.
+
+Make the animation reusable as a single component rather than duplicating it across every page.
+
+Respect `prefers-reduced-motion`.
+
+==================================================
+5. BUTTON HOVER LIGHTING / GLOW
+==================================================
+
+Add a subtle lighting/glow effect when the mouse pointer hovers over buttons.
+
+When the user moves the mouse over an interactive button:
+
+- Add a soft light/glow around the button.
+- The effect should follow the NEXT black/white/silver identity.
+- Use a subtle animation.
+- Transition smoothly in and out.
+
+The effect should make buttons feel more interactive and premium.
+
+IMPORTANT:
+- Do NOT make the glow excessive.
+- Do NOT use random colors.
+- Keep it consistent with the current NEXT theme.
+- Do NOT change button dimensions.
+- Do NOT cause layout shifts.
+- Do NOT affect mobile usability.
+
+On touch devices where hover does not exist, buttons should remain normal and fully functional.
+
+Apply this consistently to important existing buttons such as:
+- Add to cart
+- Buy/checkout
+- Product actions
+- Main CTA buttons
+- Dashboard action buttons where appropriate
+
+Do not add excessive glowing effects to every small text link.
+
+==================================================
+6. CORRECT LOGO FOR DARK & LIGHT THEMES
+==================================================
+
+I will provide TWO versions of the NEXT logo:
+
+1. Dark-theme logo
+2. Light-theme logo
+
+The two versions have inverted/appropriate colors for their backgrounds.
+
+Use the correct logo automatically based on the active theme.
+
+DARK MODE:
+- Use the dark-theme-compatible logo version.
+- Ensure it has a transparent background.
+- Do not place it inside a black rectangle.
+
+LIGHT MODE:
+- Use the light-theme-compatible/inverted logo version.
+- Ensure it has a transparent background.
+- Do not place it inside a white rectangle.
+
+IMPORTANT:
+Both logo files must remain transparent.
+
+Do NOT:
+- Recreate the logo using text.
+- Add a background behind the logo.
+- Stretch the logo.
+- Distort the logo.
+- Change its proportions.
+- Apply filters that change its original appearance.
+- Use the wrong logo version for the active theme.
+
+The logo should automatically switch when the user changes:
+
+Dark ↔ Light
+
+The correct logo must also be used in:
+- Navbar
+- Mobile Navbar
+- Footer where applicable
+- Page loading/transition animation
+- Any other existing main logo placement
+
+==================================================
+7. THEME + LOGO TRANSITION
+==================================================
+
+When switching between Dark and Light mode:
+
+- Switch the logo to the appropriate provided version.
+- Keep the transition smooth.
+- Avoid showing the wrong logo for even a noticeable amount of time.
+- Avoid a flash of the wrong theme/logo during page loading.
+
+The selected theme should continue to persist after:
+- Refresh
+- Navigation
+- Opening another page
+
+==================================================
+8. FINAL TESTING
+==================================================
+
+Before finishing, test all requested changes.
+
+Dashboard:
+1. Create a new product.
+2. Verify it is actually saved in the database.
+3. Add RAM options.
+4. Add RAM additional prices.
+5. Add storage options.
+6. Add storage additional prices.
+7. Edit the prices.
+8. Verify the final price on the storefront.
+9. Verify checkout uses the correct calculated price.
+10. Verify existing products continue working.
+
+Navigation:
+11. Scroll halfway down Home → open Products.
+12. Confirm Products starts at the top.
+13. Navigate between several pages.
+14. Confirm every new page starts at the top.
+15. Test browser navigation.
+
+Animation:
+16. Navigate between pages.
+17. Confirm NEXT logo appears.
+18. Confirm it smoothly grows/shrinks while loading.
+19. Confirm it disappears after loading.
+20. Confirm it does not trigger for normal UI interactions.
+
+Buttons:
+21. Test hover glow on desktop.
+22. Test buttons on mobile/touch devices.
+23. Confirm no layout shifts.
+
+Themes:
+24. Test Dark Mode.
+25. Confirm the correct logo is used.
+26. Test Light Mode.
+27. Confirm the other logo is used.
+28. Refresh the page.
+29. Confirm the selected theme and correct logo remain.
+30. Navigate between pages and confirm the correct logo remains.
+
+IMPORTANT FINAL RULE:
+
+Do not make unrelated changes.
+
+Do not redesign the NEXT Store.
+
+Fix and implement ONLY the six requested areas:
+1. RAM/storage additional price fields.
+2. New product saving bug.
+3. Scroll-to-top on navigation.
+4. NEXT logo page-transition animation.
+5. Button hover lighting/glow.
+6. Correct transparent logo for Dark/Light themes.
+``` 
+:::
