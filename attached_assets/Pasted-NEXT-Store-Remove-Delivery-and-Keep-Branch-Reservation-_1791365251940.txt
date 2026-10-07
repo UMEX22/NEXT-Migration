@@ -1,0 +1,152 @@
+NEXT Store — Remove Delivery and Keep Branch Reservation Only
+
+Modify the checkout system so NEXT Store no longer offers delivery.
+
+IMPORTANT:
+Do NOT redesign the checkout page.
+Do NOT change the existing NEXT branding, theme, layout, or product functionality.
+Only remove the delivery/shipping functionality and make branch reservation/pickup the only available fulfillment method.
+
+1. REMOVE DELIVERY COMPLETELY
+
+Remove all delivery/shipping functionality from the customer-facing store, including:
+
+- Delivery option
+- Shipping option
+- Governorate selector
+- Delivery address fields
+- Shipping fees
+- Delivery fee calculations
+- Cairo/Giza/other governorate shipping rules
+- Any delivery-related messages
+- Any delivery-related validation
+- Any delivery-related checkout UI
+
+The customer must not see any delivery choice anywhere in the checkout process.
+
+2. BRANCH RESERVATION / PICKUP ONLY
+
+The only available fulfillment method should be:
+
+"الحجز والاستلام من الفرع"
+
+Make it clear that the customer is reserving the product and will collect it from the NEXT branch.
+
+The checkout should not ask for:
+- Governorate
+- Address
+- Delivery location
+- Shipping method
+
+3. CHECKOUT PRICE
+
+Since there is no delivery:
+
+Final Order Total =
+Products + selected option/add-on prices
+
+There must be:
+Shipping fee = 0
+Delivery fee = 0
+
+Do not add any hidden shipping charges.
+
+4. ORDER DATA
+
+Update the order creation logic so every new order is automatically treated as:
+
+fulfillmentMethod = "branch_pickup"
+
+or use the project's existing equivalent field if one already exists.
+
+Do not require the customer to select a fulfillment method if branch pickup is the only option.
+
+5. ADMIN DASHBOARD
+
+Update the Admin order details so orders clearly show:
+
+"حجز واستلام من الفرع"
+
+Remove delivery-related fields from the order management interface where they are no longer relevant.
+
+Do not delete existing order history.
+
+For old orders that contain delivery information:
+- Keep the existing historical data intact.
+- Do not modify old orders.
+- Only new orders should use branch pickup only.
+
+6. VALIDATION
+
+Remove any server-side validation that requires:
+- delivery address
+- governorate
+- shipping method
+- delivery fee
+
+Replace it with validation appropriate for branch pickup only.
+
+The server must accept a new order without any delivery information.
+
+7. PRODUCT / CART
+
+Do not change:
+- product prices
+- RAM options
+- storage options
+- stock validation
+- cart functionality
+- product configuration
+- discounts
+- coupons
+
+Only remove delivery-related behavior.
+
+8. CUSTOMER EXPERIENCE
+
+The checkout should be simpler:
+
+Cart
+↓
+Customer Information
+↓
+Order Review
+↓
+"الحجز والاستلام من الفرع"
+↓
+Confirm Order
+
+After successful order creation, show the existing success confirmation system.
+
+9. DATABASE COMPATIBILITY
+
+Do not unnecessarily change the database schema.
+
+First inspect the existing order model/schema and reuse the existing fulfillment/shipping fields where possible.
+
+If a field is no longer needed for new orders, stop using it rather than performing a destructive migration.
+
+10. TESTING
+
+Test the complete checkout flow:
+
+- Add product to cart
+- Select RAM/storage if applicable
+- Open checkout
+- Confirm that delivery does not appear
+- Confirm that governorate/address fields do not appear
+- Confirm shipping fee is 0
+- Confirm total price is correct
+- Submit order
+- Verify order is successfully saved
+- Verify Admin displays "حجز واستلام من الفرع"
+- Verify stock is correctly updated
+- Verify existing order notification functionality still works
+
+IMPORTANT:
+Do not make unrelated changes.
+Do not redesign the checkout.
+Do not modify the NEXT theme.
+Do not remove existing products or orders.
+
+The final customer-facing checkout must have ONLY branch reservation/pickup.
