@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'wouter';
-import { ShoppingCart, Check, AlertCircle, Image as ImageIcon, CheckCircle2 } from 'lucide-react';
+import { ShoppingCart, Check, AlertCircle, Image as ImageIcon } from 'lucide-react';
 import { useGetNextProduct, useGetNextSettings } from '@/hooks/use-api';
 import { useCart } from '@/store/cartStore';
 import { Button } from '@/components/ui/button';
+import { ProductOptionTile } from '@/components/ProductOptionTile';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -227,36 +228,23 @@ export default function ProductDetail() {
                     const variantsForRam = variants.filter((variant) => variant.ram === ram);
                     const ramUnavailable = !variantsForRam.some((variant) => variant.enabled && variant.stock > 0)
                       || Boolean(ramGroup?.enabled && (!choice.enabled || choice.stock <= 0));
-                    return (
-                      <button
-                        key={ram}
-                        type="button"
-                        aria-pressed={isSelected}
-                        disabled={ramUnavailable}
-                        onClick={() => {
-                          if (ramUnavailable) return;
-                          setSelectedRam(ram);
-                          const availableVariant = variantsForRam.find((variant) => variant.enabled && variant.stock > 0);
-                          setSelectedStorage(availableVariant?.storage ?? variantsForRam[0]?.storage ?? null);
-                        }}
-                        className={cn(
-                          "relative p-4 rounded-xl border text-right transition-all text-sm sm:text-base",
-                          isSelected 
-                            ? "border-primary bg-primary text-primary-foreground ring-1 ring-primary" 
-                            : ramUnavailable
-                              ? "cursor-not-allowed bg-muted text-muted-foreground opacity-60"
-                              : "bg-card hover:border-primary/50 hover:bg-muted/50"
-                        )}
-                      >
-                         <div className="flex items-center justify-between gap-2">
-                           <span className="font-medium font-mono">{choice.label || ram}</span>
-                           <span className={cn('text-xs font-normal', isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
-                             + {formatPrice(ramGroup?.enabled ? choice.priceDelta : 0)}
-                           </span>
-                         </div>
-                        {isSelected && <CheckCircle2 aria-hidden="true" className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-foreground" />}
-                      </button>
-                    );
+                     return (
+                       <ProductOptionTile
+                         key={ram}
+                         groupId="ram"
+                         optionId={ram}
+                         label={choice.label || ram}
+                         priceDelta={ramGroup?.enabled ? choice.priceDelta : 0}
+                         isSelected={isSelected}
+                         disabled={ramUnavailable}
+                         onSelect={() => {
+                           if (ramUnavailable) return;
+                           setSelectedRam(ram);
+                           const availableVariant = variantsForRam.find((variant) => variant.enabled && variant.stock > 0);
+                           setSelectedStorage(availableVariant?.storage ?? variantsForRam[0]?.storage ?? null);
+                         }}
+                       />
+                     );
                   })}
                 </div>
               </div>
@@ -274,32 +262,21 @@ export default function ProductDetail() {
                     const disabled = !variant || !variant.enabled || variant.stock === 0
                       || Boolean(storageGroup?.enabled && (!choice.enabled || choice.stock <= 0));
                     
-                    return (
-                      <button
-                        key={storage}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => !disabled && setSelectedStorage(storage)}
-                        disabled={disabled}
-                        className={cn(
-                          "relative p-4 rounded-xl border text-right transition-all text-sm sm:text-base",
-                            isSelected 
-                              ? "border-primary bg-primary text-primary-foreground ring-1 ring-primary" 
-                            : disabled
-                              ? "opacity-50 bg-muted cursor-not-allowed"
-                              : "bg-card hover:border-primary/50 hover:bg-muted/50"
-                        )}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium font-mono">{choice.label || storage}</span>
-                          <span className={cn('text-xs font-normal', isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
-                            + {formatPrice(storageGroup?.enabled ? choice.priceDelta : 0)}
-                          </span>
-                        </div>
-                        {isSelected && <CheckCircle2 aria-hidden="true" className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-foreground" />}
-                        {disabled && <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs text-destructive font-medium">نفذ</span>}
-                      </button>
-                    );
+                     return (
+                       <ProductOptionTile
+                         key={storage}
+                         groupId="storage"
+                         optionId={storage}
+                         label={choice.label || storage}
+                         priceDelta={storageGroup?.enabled ? choice.priceDelta : 0}
+                         isSelected={isSelected}
+                         disabled={disabled}
+                         unavailableLabel={disabled ? 'نفذ' : undefined}
+                         onSelect={() => {
+                           if (!disabled) setSelectedStorage(storage);
+                         }}
+                       />
+                     );
                   })}
                 </div>
               </div>

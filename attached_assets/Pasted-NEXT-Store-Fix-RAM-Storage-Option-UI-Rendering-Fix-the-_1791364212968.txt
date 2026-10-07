@@ -1,0 +1,153 @@
+NEXT Store — Fix RAM & Storage Option UI Rendering
+
+Fix the visual/layout bug shown in the attached screenshot in the product options section, specifically the RAM and Storage options.
+
+IMPORTANT:
+Do NOT redesign the page or change the existing NEXT Store theme.
+Do NOT change the database structure or product functionality.
+Only fix the incorrect rendering, spacing, alignment, and RTL layout of the option fields.
+
+CURRENT PROBLEM:
+The RAM and Storage option fields are rendering incorrectly:
+- The option value and the additional-price UI are overlapping.
+- An icon/element appears on top of the additional-price text.
+- The text appears like "0 +" instead of a clean additional-price value.
+- The option value (for example 8 or 128/256/512/etc.) is visually separated incorrectly.
+- RTL alignment is causing elements to collide or appear in the wrong position.
+
+REQUIRED FIX:
+
+1. RAM OPTION ROW
+Each RAM option must have a clean, stable layout.
+
+Example:
+RAM: 8 GB
+Additional price: +0 EGP
+
+The RAM value must be clearly readable and must never overlap with the additional-price element.
+
+2. STORAGE OPTION ROW
+Use the same layout for storage.
+
+Example:
+Storage: 256 GB
+Additional price: +0 EGP
+
+The storage value and additional price must remain visually separated.
+
+3. ADDITIONAL PRICE DISPLAY
+Render the additional price as a proper independent UI element.
+
+Examples:
++0 EGP
++500 EGP
++1,000 EGP
+
+Do NOT render it as:
+0 +
++ 0
+0 + EGP
+or any layout where the plus sign becomes detached from the number.
+
+The "+" must remain attached to the price value.
+
+4. RTL / LTR HANDLING
+The application is RTL Arabic.
+
+Use proper RTL-safe layout techniques:
+- Use flex/grid instead of absolute positioning for these elements.
+- Do not depend on `left`, `right`, or hardcoded pixel positioning to align the price.
+- Use logical properties such as `margin-inline`, `padding-inline`, `inset-inline`, etc. where appropriate.
+- The option value and additional price must remain correctly aligned in both desktop and mobile.
+- Make sure the price itself is displayed in a stable LTR/numeric context when necessary so that "+0 EGP" does not become visually reordered.
+
+5. ICON BUG
+Find the icon or decorative element currently appearing over the "0 +" text.
+
+Determine why it is overlapping the price:
+- incorrect absolute positioning
+- incorrect flex alignment
+- wrong width
+- negative margin
+- RTL direction issue
+- duplicated icon
+- incorrect selector/component structure
+
+Fix the actual root cause instead of simply hiding the icon.
+
+If the icon is supposed to exist, keep it but place it correctly.
+If it is an accidental duplicated/incorrect element, remove only the incorrect instance.
+
+6. RESPONSIVE BEHAVIOR
+The layout must remain correct at:
+- mobile
+- tablet
+- desktop
+
+Do not allow the price to collide with the option value when the screen becomes narrow.
+
+7. CONSISTENCY
+Apply the same corrected component/layout to:
+- RAM options
+- Storage options
+- Any other product option that uses an additional price
+- Product page
+- Product cards/configuration UI
+- Cart configuration display if applicable
+- Admin product option editor where the same UI component is used
+
+Do not create separate inconsistent fixes for RAM and Storage.
+
+8. DATA MUST NOT CHANGE
+Do not modify existing:
+- RAM values
+- Storage values
+- Additional prices
+- Product prices
+- Product options
+- Database records
+
+This is strictly a UI/rendering fix.
+
+9. PRESERVE EXISTING DESIGN
+Keep:
+- current NEXT branding
+- current black/silver theme
+- current typography
+- current cards
+- current spacing style
+- current buttons
+- current functionality
+
+Only correct the broken option rendering.
+
+10. VALIDATION
+After implementing the fix, test with examples such as:
+
+RAM:
+4 GB → +0 EGP
+8 GB → +500 EGP
+16 GB → +1,000 EGP
+32 GB → +2,000 EGP
+
+Storage:
+128 GB → +0 EGP
+256 GB → +300 EGP
+512 GB → +800 EGP
+1 TB → +1,500 EGP
+
+Verify that:
+- the option value is readable
+- the additional price is readable
+- the "+" stays attached to the price
+- no icon overlaps the text
+- no text is clipped
+- RTL remains correct
+- mobile and desktop layouts are stable
+
+Also inspect the browser console for any React warnings related to this component.
+
+IMPORTANT:
+Do not make unrelated UI changes.
+Do not redesign the product page.
+Fix the underlying component causing the incorrect RAM/Storage option rendering.
