@@ -190,7 +190,7 @@ export default function Home() {
                         {count} {count === 1 ? 'جهاز متاح' : 'أجهزة متاحة'}
                       </p>
                     </div>
-                    <ArrowLeft aria-hidden="true" className="h-5 w-5 text-primary transition-transform group-hover:-translate-x-1" />
+                    <ArrowLeft aria-hidden="true" className="next-card-action__arrow h-5 w-5 text-primary" />
                   </Link>
                 );
               })}
