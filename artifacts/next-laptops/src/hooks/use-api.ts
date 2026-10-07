@@ -42,7 +42,8 @@ export {
   useGetNextAdminMe,
   useListNextCustomers,
   useGetNextAdminSettings,
-  useSignNextImageUpload
+  useSignNextImageUpload,
+  getListNextAdminProductsQueryKey,
 };
 
 export function useCartQuote() {

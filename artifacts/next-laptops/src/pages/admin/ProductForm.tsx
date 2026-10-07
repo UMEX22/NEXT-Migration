@@ -4,7 +4,13 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Plus, Trash2, ArrowRight, Save, Image as ImageIcon, Loader2, Badge } from 'lucide-react';
-import { useListNextAdminProducts, useCreateProduct, useUpdateProduct, useSignNextImageUpload } from '@/hooks/use-api';
+import {
+  getListNextAdminProductsQueryKey,
+  useListNextAdminProducts,
+  useCreateProduct,
+  useUpdateProduct,
+  useSignNextImageUpload,
+} from '@/hooks/use-api';
 import { AdminFormErrorSummary } from '@/components/AdminFormErrorSummary';
 import { OptionGroupPriceEditor } from '@/components/OptionGroupPriceEditor';
 import { Button } from '@/components/ui/button';
@@ -317,7 +323,11 @@ export default function AdminProductForm() {
     isError: hasProductLoadError,
     refetch: retryLoadProducts,
   } = useListNextAdminProducts({
-    query: { enabled: isEdit, refetchOnMount: 'always' },
+    query: {
+      enabled: isEdit,
+      refetchOnMount: 'always',
+      queryKey: getListNextAdminProductsQueryKey(),
+    },
   });
   const product = products?.find((candidate) => candidate.id === Number(id));
   const isLoadingProduct = isEdit && (isLoadingProducts || isFetchingProducts);
