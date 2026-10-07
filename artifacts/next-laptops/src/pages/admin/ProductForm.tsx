@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams, useLocation } from 'wouter';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Plus, Trash2, ArrowRight, Save, Image as ImageIcon, Loader2, Badge } from 'lucide-react';
-import { useGetNextProduct, useCreateProduct, useUpdateProduct, useSignNextImageUpload } from '@/hooks/use-api';
+import { useListNextAdminProducts, useCreateProduct, useUpdateProduct, useSignNextImageUpload } from '@/hooks/use-api';
 import { AdminFormErrorSummary } from '@/components/AdminFormErrorSummary';
 import { OptionGroupPriceEditor } from '@/components/OptionGroupPriceEditor';
 import { Button } from '@/components/ui/button';
@@ -210,6 +210,31 @@ const productSchema = z.object({
 type ProductFormInput = z.input<typeof productSchema>;
 type ProductFormValues = z.output<typeof productSchema>;
 
+function createEmptyProductFormValues(): ProductFormInput {
+  return {
+    name: '',
+    slug: '',
+    sku: '',
+    description: '',
+    category: '',
+    cpu: '',
+    ram: '',
+    storage: '',
+    gpu: '',
+    display: '',
+    price: 0,
+    stock: 0,
+    available: true,
+    ramGroupEnabled: true,
+    storageGroupEnabled: true,
+    ramOptions: [],
+    storageOptions: [],
+    images: [],
+    variants: [],
+    specsKeys: [],
+  };
+}
+
 const productValidationLabels = {
   name: 'اسم المنتج',
   slug: 'رابط المنتج',
@@ -284,10 +309,18 @@ export default function AdminProductForm() {
   const { id } = useParams();
   const isEdit = Boolean(id) && id !== 'new';
   const [, setLocation] = useLocation();
-  
-  const { data: product, isLoading: isLoadingProduct } = useGetNextProduct(id!, {
-    query: { enabled: isEdit, queryKey: ['product', id] } // Fallback key since we don't have slug in URL
+
+  const {
+    data: products,
+    isLoading: isLoadingProducts,
+    isFetching: isFetchingProducts,
+    isError: hasProductLoadError,
+    refetch: retryLoadProducts,
+  } = useListNextAdminProducts({
+    query: { enabled: isEdit, refetchOnMount: 'always' },
   });
+  const product = products?.find((candidate) => candidate.id === Number(id));
+  const isLoadingProduct = isEdit && (isLoadingProducts || isFetchingProducts);
 
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
@@ -302,28 +335,7 @@ export default function AdminProductForm() {
     mode: 'onBlur',
     reValidateMode: 'onChange',
     shouldFocusError: true,
-    defaultValues: {
-      name: '',
-      slug: '',
-      sku: '',
-      description: '',
-      category: '',
-      cpu: '',
-      ram: '',
-      storage: '',
-      gpu: '',
-      display: '',
-      price: 0,
-      stock: 0,
-      available: true,
-      ramGroupEnabled: true,
-      storageGroupEnabled: true,
-      ramOptions: [],
-      storageOptions: [],
-      images: [],
-      variants: [],
-      specsKeys: []
-    },
+    defaultValues: createEmptyProductFormValues(),
   });
 
   const {
@@ -354,38 +366,51 @@ export default function AdminProductForm() {
     name: "specsKeys"
   });
 
-  const initialized = useRef(false);
+  const initializedProductId = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (isEdit && product && !initialized.current) {
-      // Transform specs object to array of {key, value} for form
-      const specsKeys = Object.entries(product.specs || {}).map(([key, value]) => ({ key, value: String(value) }));
-      
-      form.reset({
-        name: product.name,
-        slug: product.slug,
-        sku: product.sku,
-        description: product.description,
-        category: product.category,
-        cpu: product.cpu,
-        ram: product.ram,
-        storage: product.storage,
-        gpu: product.gpu,
-        display: product.display,
-        price: product.price,
-        stock: product.stock,
-        available: product.available,
-        ramGroupEnabled: product.optionGroups?.find((group) => group.id === 'ram')?.enabled ?? true,
-        storageGroupEnabled: product.optionGroups?.find((group) => group.id === 'storage')?.enabled ?? true,
-        ramOptions: getOptionDrafts(product, 'ram'),
-        storageOptions: getOptionDrafts(product, 'storage'),
-        images: product.images || [],
-        variants: product.variants || [],
-        specsKeys: specsKeys
-      });
-      initialized.current = true;
+  useLayoutEffect(() => {
+    if (!isEdit) {
+      if (initializedProductId.current !== null) {
+        form.reset(createEmptyProductFormValues());
+        initializedProductId.current = null;
+      }
+      return;
     }
-  }, [product, isEdit, form]);
+
+    if (
+      isLoadingProduct
+      || hasProductLoadError
+      || !product
+      || product.id !== Number(id)
+      || initializedProductId.current === product.id
+    ) return;
+
+    const specsKeys = Object.entries(product.specs || {}).map(([key, value]) => ({ key, value: String(value) }));
+
+    form.reset({
+      name: product.name,
+      slug: product.slug,
+      sku: product.sku,
+      description: product.description,
+      category: product.category,
+      cpu: product.cpu,
+      ram: product.ram,
+      storage: product.storage,
+      gpu: product.gpu,
+      display: product.display,
+      price: product.price,
+      stock: product.stock,
+      available: product.available,
+      ramGroupEnabled: product.optionGroups?.find((group) => group.id === 'ram')?.enabled ?? true,
+      storageGroupEnabled: product.optionGroups?.find((group) => group.id === 'storage')?.enabled ?? true,
+      ramOptions: getOptionDrafts(product, 'ram'),
+      storageOptions: getOptionDrafts(product, 'storage'),
+      images: product.images || [],
+      variants: product.variants || [],
+      specsKeys,
+    });
+    initializedProductId.current = product.id;
+  }, [product, isEdit, id, isLoadingProduct, hasProductLoadError, form]);
 
   // Auto-generate slug from name if empty
   useEffect(() => {
@@ -599,7 +624,33 @@ export default function AdminProductForm() {
   };
 
   if (isEdit && isLoadingProduct) {
-    return <div className="p-10"><Skeleton className="h-96 w-full" /></div>;
+    return (
+      <div className="space-y-5 p-10" role="status" aria-live="polite">
+        <p className="font-bold">جاري تحميل بيانات المنتج...</p>
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  }
+
+  if (isEdit && hasProductLoadError) {
+    return (
+      <div className="flex min-h-64 flex-col items-center justify-center gap-4 p-10 text-center" role="alert">
+        <p className="font-bold">تعذر تحميل بيانات المنتج. حاول مرة أخرى.</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button type="button" onClick={() => void retryLoadProducts()}>إعادة المحاولة</Button>
+          <Button type="button" variant="outline" onClick={() => setLocation('/admin/products')}>العودة للمنتجات</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (isEdit && !product) {
+    return (
+      <div className="flex min-h-64 flex-col items-center justify-center gap-4 p-10 text-center" role="alert">
+        <p className="font-bold">تعذر العثور على المنتج.</p>
+        <Button type="button" variant="outline" onClick={() => setLocation('/admin/products')}>العودة للمنتجات</Button>
+      </div>
+    );
   }
 
   const isSaving = createProduct.isPending || updateProduct.isPending;
