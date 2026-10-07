@@ -69,29 +69,70 @@ export default function ProductDetail() {
     return <NotFound />;
   }
 
-  // Get unique RAM options from variants
-  const ramOptions = Array.from(new Set(product.variants?.map(v => v.ram) || []));
-  
-  // Get available storage for selected RAM
-  const storageOptions = Array.from(new Set(
-    product.variants
-      ?.filter(v => !selectedRam || v.ram === selectedRam)
-      .map(v => v.storage) || []
-  ));
+  const variants = product.variants ?? [];
+  const ramGroup = product.optionGroups?.find((group) => group.id === 'ram');
+  const storageGroup = product.optionGroups?.find((group) => group.id === 'storage');
+  const ramVariantIds = new Set(variants.map((variant) => variant.ram));
+  const ramOptionChoices = ramGroup?.choices?.length
+    ? [...ramGroup.choices]
+        .sort((first, second) => first.sortOrder - second.sortOrder)
+        .filter((choice) => ramVariantIds.has(choice.id))
+    : [...ramVariantIds].map((id, sortOrder) => ({
+        id,
+        label: id,
+        priceDelta: 0,
+        stock: product.stock,
+        enabled: true,
+        sortOrder,
+      }));
+  const storageVariantIds = new Set(
+    variants
+      .filter((variant) => !selectedRam || variant.ram === selectedRam)
+      .map((variant) => variant.storage),
+  );
+  const storageOptionChoices = storageGroup?.choices?.length
+    ? [...storageGroup.choices]
+        .sort((first, second) => first.sortOrder - second.sortOrder)
+        .filter((choice) => storageVariantIds.has(choice.id))
+    : [...storageVariantIds].map((id, sortOrder) => ({
+        id,
+        label: id,
+        priceDelta: 0,
+        stock: product.stock,
+        enabled: true,
+        sortOrder,
+      }));
 
   // Find exact selected variant to check stock and price
-  const activeVariant = product.variants?.find(
+  const activeVariant = variants.find(
     v => v.ram === selectedRam && v.storage === selectedStorage
   );
+  const selectedRamChoice = ramOptionChoices.find((choice) => choice.id === selectedRam);
+  const selectedStorageChoice = storageOptionChoices.find((choice) => choice.id === selectedStorage);
+  const ramChoiceUnavailable = Boolean(
+    ramGroup?.enabled && (!selectedRamChoice?.enabled || !selectedRamChoice.stock),
+  );
+  const storageChoiceUnavailable = Boolean(
+    storageGroup?.enabled && (!selectedStorageChoice?.enabled || !selectedStorageChoice.stock),
+  );
 
-  const isAvailable = product.available && (
-    product.variants?.length
+  const isAvailable = product.available && product.stock > 0 && (
+    variants.length
       ? Boolean(activeVariant?.enabled && activeVariant.stock > 0)
       : product.stock > 0
-  );
+  ) && !ramChoiceUnavailable && !storageChoiceUnavailable;
   
-  // Base price (future enhancement: activeVariant could have priceDelta)
-  const finalPrice = product.price;
+  const finalPrice = product.price
+    + (ramGroup?.enabled ? selectedRamChoice?.priceDelta ?? 0 : 0)
+    + (storageGroup?.enabled ? selectedStorageChoice?.priceDelta ?? 0 : 0);
+
+  const specsList = [
+    { label: 'المعالج', value: product.cpu },
+    { label: 'كرت الشاشة', value: product.gpu },
+    { label: 'الشاشة', value: product.display },
+    { label: 'الذاكرة العشوائية', value: product.ram },
+    { label: 'سعة التخزين', value: product.storage },
+  ];
 
   const handleAddToCart = () => {
     addItem({
@@ -109,14 +150,6 @@ export default function ProductDetail() {
     setAdded(true);
     setTimeout(() => setAdded(false), 3000);
   };
-
-  const specsList = [
-    { label: 'المعالج', value: product.cpu },
-    { label: 'كرت الشاشة', value: product.gpu },
-    { label: 'الشاشة', value: product.display },
-    { label: 'الذاكرة العشوائية', value: product.ram },
-    { label: 'سعة التخزين', value: product.storage },
-  ];
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -180,7 +213,7 @@ export default function ProductDetail() {
           </div>
 
           {/* Configuration Options */}
-          {ramOptions.length > 0 && (
+          {ramOptionChoices.length > 0 && (
             <div className="space-y-8 mb-10">
               {/* RAM */}
               <div className="space-y-4">
@@ -188,11 +221,12 @@ export default function ProductDetail() {
                   <h3 className="font-bold text-lg">الذاكرة العشوائية (RAM)</h3>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  {ramOptions.map(ram => {
+                  {ramOptionChoices.map((choice) => {
+                    const ram = choice.id;
                     const isSelected = selectedRam === ram;
-                    const variantsForRam = product.variants?.filter((variant) => variant.ram === ram) ?? [];
-                    const ramUnavailable = variantsForRam.length > 0 &&
-                      !variantsForRam.some((variant) => variant.enabled && variant.stock > 0);
+                    const variantsForRam = variants.filter((variant) => variant.ram === ram);
+                    const ramUnavailable = !variantsForRam.some((variant) => variant.enabled && variant.stock > 0)
+                      || Boolean(ramGroup?.enabled && (!choice.enabled || choice.stock <= 0));
                     return (
                       <button
                         key={ram}
@@ -214,7 +248,12 @@ export default function ProductDetail() {
                               : "bg-card hover:border-primary/50 hover:bg-muted/50"
                         )}
                       >
-                        <div className="font-medium font-mono">{ram}</div>
+                         <div className="flex items-center justify-between gap-2">
+                           <span className="font-medium font-mono">{choice.label || ram}</span>
+                           <span className={cn('text-xs font-normal', isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
+                             + {formatPrice(ramGroup?.enabled ? choice.priceDelta : 0)}
+                           </span>
+                         </div>
                         {isSelected && <CheckCircle2 aria-hidden="true" className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-foreground" />}
                       </button>
                     );
@@ -228,10 +267,12 @@ export default function ProductDetail() {
                   <h3 className="font-bold text-lg">سعة التخزين</h3>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  {storageOptions.map(storage => {
+                  {storageOptionChoices.map((choice) => {
+                    const storage = choice.id;
                     const isSelected = selectedStorage === storage;
-                    const variant = product.variants?.find(v => v.ram === selectedRam && v.storage === storage);
-                    const disabled = variant && (!variant.enabled || variant.stock === 0);
+                    const variant = variants.find(v => v.ram === selectedRam && v.storage === storage);
+                    const disabled = !variant || !variant.enabled || variant.stock === 0
+                      || Boolean(storageGroup?.enabled && (!choice.enabled || choice.stock <= 0));
                     
                     return (
                       <button
@@ -249,7 +290,12 @@ export default function ProductDetail() {
                               : "bg-card hover:border-primary/50 hover:bg-muted/50"
                         )}
                       >
-                        <div className="font-medium font-mono">{storage}</div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium font-mono">{choice.label || storage}</span>
+                          <span className={cn('text-xs font-normal', isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
+                            + {formatPrice(storageGroup?.enabled ? choice.priceDelta : 0)}
+                          </span>
+                        </div>
                         {isSelected && <CheckCircle2 aria-hidden="true" className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-foreground" />}
                         {disabled && <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs text-destructive font-medium">نفذ</span>}
                       </button>

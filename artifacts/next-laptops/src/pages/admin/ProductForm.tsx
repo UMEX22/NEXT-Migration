@@ -6,6 +6,7 @@ import * as z from 'zod';
 import { Plus, Trash2, ArrowRight, Save, Image as ImageIcon, Loader2, Badge } from 'lucide-react';
 import { useGetNextProduct, useCreateProduct, useUpdateProduct, useSignNextImageUpload } from '@/hooks/use-api';
 import { AdminFormErrorSummary } from '@/components/AdminFormErrorSummary';
+import { OptionGroupPriceEditor } from '@/components/OptionGroupPriceEditor';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,10 +14,22 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   focusFirstAdminValidationError,
   integerFormValue,
   isDuplicateProductIdentityError,
 } from '@/lib/admin-form-validation';
+import {
+  buildProductOptionGroups,
+  getEnabledVariantStock,
+  type ProductOptionDraft,
+} from '@/lib/product-options';
 import {
   Form,
   FormControl,
@@ -30,6 +43,21 @@ import {
 const productSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isAllowedProductImageUrl = (url: string) =>
   /^https:\/\//.test(url) || /^\/(?!\/)[\w/.-]+$/.test(url);
+
+const optionChoiceSchema = z.object({
+  id: z.string().trim().min(1, 'يرجى إدخال قيمة الخيار.'),
+  label: z.string().trim().min(1, 'يرجى إدخال اسم الخيار.'),
+  priceDelta: integerFormValue({
+    required: 'يرجى إدخال السعر الإضافي.',
+    invalid: 'يرجى إدخال سعر إضافي صحيح.',
+    integer: 'السعر الإضافي يجب أن يكون عددًا صحيحًا.',
+    minimum: 0,
+    minimumMessage: 'السعر الإضافي يجب أن يكون صفرًا أو أكثر.',
+  }),
+  stock: z.number().int().min(0),
+  enabled: z.boolean(),
+  preserveStock: z.boolean(),
+});
 
 const productSchema = z.object({
   name: z.string().refine(
@@ -68,6 +96,10 @@ const productSchema = z.object({
     minimumMessage: "كمية المخزون يجب أن تكون صفرًا أو أكثر.",
   }),
   available: z.boolean(),
+  ramGroupEnabled: z.boolean(),
+  storageGroupEnabled: z.boolean(),
+  ramOptions: z.array(optionChoiceSchema),
+  storageOptions: z.array(optionChoiceSchema),
   images: z.array(
     z.string()
       .min(1, "يرجى إدخال رابط الصورة.")
@@ -89,6 +121,90 @@ const productSchema = z.object({
     enabled: z.boolean(),
   })),
   specsKeys: z.array(z.object({ key: z.string(), value: z.string() }))
+}).superRefine((data, context) => {
+  const validateUniqueOptions = (
+    options: typeof data.ramOptions,
+    path: 'ramOptions' | 'storageOptions',
+    label: string,
+  ) => {
+    const seen = new Set<string>();
+    options.forEach((option, index) => {
+      if (seen.has(option.id)) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [path, index, 'label'],
+          message: `خيار ${label} مكرر.`,
+        });
+      }
+      seen.add(option.id);
+    });
+  };
+
+  validateUniqueOptions(data.ramOptions, 'ramOptions', 'RAM');
+  validateUniqueOptions(data.storageOptions, 'storageOptions', 'التخزين');
+
+  const hasOptionChoices = data.ramOptions.length > 0 || data.storageOptions.length > 0;
+  if (hasOptionChoices && data.variants.length === 0) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['ramOptions'],
+      message: 'أضف تكوينًا واحدًا على الأقل لربط خيارات RAM والتخزين بالمخزون.',
+    });
+  }
+
+  if (data.variants.length > 0) {
+    if (data.ramOptions.length === 0) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['ramOptions'],
+        message: 'أضف خيار RAM واحدًا على الأقل قبل إضافة التكوينات.',
+      });
+    }
+    if (data.storageOptions.length === 0) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['storageOptions'],
+        message: 'أضف خيار تخزين واحدًا على الأقل قبل إضافة التكوينات.',
+      });
+    }
+
+    const ramIds = new Set(data.ramOptions.map((option) => option.id));
+    const storageIds = new Set(data.storageOptions.map((option) => option.id));
+    const seenVariants = new Set<string>();
+    data.variants.forEach((variant, index) => {
+      if (!ramIds.has(variant.ram)) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['variants', index, 'ram'],
+          message: 'اختر قيمة RAM موجودة.',
+        });
+      }
+      if (!storageIds.has(variant.storage)) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['variants', index, 'storage'],
+          message: 'اختر قيمة تخزين موجودة.',
+        });
+      }
+      const combination = JSON.stringify([variant.ram, variant.storage]);
+      if (seenVariants.has(combination)) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['variants', index, 'ram'],
+          message: 'هذا التكوين مضاف بالفعل.',
+        });
+      }
+      seenVariants.add(combination);
+    });
+
+    if (!Number.isSafeInteger(getEnabledVariantStock(data.variants))) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['variants'],
+        message: 'إجمالي مخزون التكوينات يتجاوز الحد المسموح.',
+      });
+    }
+  }
 });
 
 type ProductFormInput = z.input<typeof productSchema>;
@@ -101,7 +217,68 @@ const productValidationLabels = {
   price: 'السعر الأساسي',
   stock: 'المخزون الأساسي',
   images: 'صور المنتج',
+  ramOptions: 'خيارات RAM',
+  storageOptions: 'خيارات التخزين',
 };
+
+type ExistingOptionGroup = {
+  id: string;
+  enabled: boolean;
+  choices: Array<{
+    id: string;
+    label: string;
+    priceDelta: number;
+    stock: number;
+    enabled: boolean;
+    sortOrder: number;
+  }>;
+};
+
+type ExistingOptionProduct = {
+  optionGroups?: ExistingOptionGroup[];
+  variants?: Array<{ ram: string; storage: string; stock: number; enabled: boolean }>;
+};
+
+function getOptionDrafts(product: ExistingOptionProduct, groupId: 'ram' | 'storage'): ProductOptionDraft[] {
+  const group = product.optionGroups?.find((optionGroup) => optionGroup.id === groupId);
+  const options = [...(group?.choices ?? [])]
+    .sort((first, second) => first.sortOrder - second.sortOrder)
+    .map((choice) => ({
+      id: choice.id,
+      label: choice.label || choice.id,
+      priceDelta: choice.priceDelta,
+      stock: choice.stock,
+      enabled: choice.enabled,
+      preserveStock: true,
+    }));
+  const knownIds = new Set(options.map((option) => option.id));
+  const variantValues = [...new Set(
+    (product.variants ?? [])
+      .map((variant) => groupId === 'ram' ? variant.ram : variant.storage)
+      .filter(Boolean),
+  )];
+
+  for (const value of variantValues) {
+    if (!knownIds.has(value)) {
+      options.push({
+        id: value,
+        label: value,
+        priceDelta: 0,
+        stock: 0,
+        enabled: true,
+        preserveStock: false,
+      });
+      knownIds.add(value);
+    }
+  }
+
+  return options;
+}
+
+function getErrorMessage(error: unknown) {
+  if (!error || typeof error !== 'object' || !('message' in error)) return undefined;
+  return typeof error.message === 'string' ? error.message : undefined;
+}
 
 export default function AdminProductForm() {
   const { id } = useParams();
@@ -139,10 +316,32 @@ export default function AdminProductForm() {
       price: 0,
       stock: 0,
       available: true,
+      ramGroupEnabled: true,
+      storageGroupEnabled: true,
+      ramOptions: [],
+      storageOptions: [],
       images: [],
       variants: [],
       specsKeys: []
     },
+  });
+
+  const {
+    append: appendRamOption,
+    move: moveRamOption,
+    remove: removeRamOption,
+  } = useFieldArray({
+    control: form.control,
+    name: 'ramOptions',
+  });
+
+  const {
+    append: appendStorageOption,
+    move: moveStorageOption,
+    remove: removeStorageOption,
+  } = useFieldArray({
+    control: form.control,
+    name: 'storageOptions',
   });
 
   const { fields: variantFields, append: appendVariant, remove: removeVariant } = useFieldArray({
@@ -176,6 +375,10 @@ export default function AdminProductForm() {
         price: product.price,
         stock: product.stock,
         available: product.available,
+        ramGroupEnabled: product.optionGroups?.find((group) => group.id === 'ram')?.enabled ?? true,
+        storageGroupEnabled: product.optionGroups?.find((group) => group.id === 'storage')?.enabled ?? true,
+        ramOptions: getOptionDrafts(product, 'ram'),
+        storageOptions: getOptionDrafts(product, 'storage'),
         images: product.images || [],
         variants: product.variants || [],
         specsKeys: specsKeys
@@ -284,6 +487,56 @@ export default function AdminProductForm() {
     });
   };
 
+  const setRamOptionLabel = (index: number, value: string) => {
+    form.setValue(`ramOptions.${index}.label`, value, { shouldDirty: true, shouldValidate: true });
+  };
+
+  const initializeRamOptionId = (index: number) => {
+    const option = form.getValues(`ramOptions.${index}`);
+    if (!option.id && option.label.trim()) {
+      form.setValue(`ramOptions.${index}.id`, option.label.trim(), { shouldDirty: true, shouldValidate: true });
+    }
+  };
+
+  const setStorageOptionLabel = (index: number, value: string) => {
+    form.setValue(`storageOptions.${index}.label`, value, { shouldDirty: true, shouldValidate: true });
+  };
+
+  const initializeStorageOptionId = (index: number) => {
+    const option = form.getValues(`storageOptions.${index}`);
+    if (!option.id && option.label.trim()) {
+      form.setValue(`storageOptions.${index}.id`, option.label.trim(), { shouldDirty: true, shouldValidate: true });
+    }
+  };
+
+  const removeRamOptionWithVariants = (index: number) => {
+    const option = form.getValues(`ramOptions.${index}`);
+    const variants = form.getValues('variants');
+    const matchingIndexes = variants
+      .map((variant, variantIndex) => variant.ram === option.id ? variantIndex : -1)
+      .filter((variantIndex) => variantIndex >= 0)
+      .reverse();
+    if (matchingIndexes.length > 0 && !window.confirm(`سيتم حذف ${matchingIndexes.length} من التكوينات المرتبطة بهذا الخيار. هل تريد المتابعة؟`)) {
+      return;
+    }
+    matchingIndexes.forEach(removeVariant);
+    removeRamOption(index);
+  };
+
+  const removeStorageOptionWithVariants = (index: number) => {
+    const option = form.getValues(`storageOptions.${index}`);
+    const variants = form.getValues('variants');
+    const matchingIndexes = variants
+      .map((variant, variantIndex) => variant.storage === option.id ? variantIndex : -1)
+      .filter((variantIndex) => variantIndex >= 0)
+      .reverse();
+    if (matchingIndexes.length > 0 && !window.confirm(`سيتم حذف ${matchingIndexes.length} من التكوينات المرتبطة بهذا الخيار. هل تريد المتابعة؟`)) {
+      return;
+    }
+    matchingIndexes.forEach(removeVariant);
+    removeStorageOption(index);
+  };
+
   const onSubmit = (input: ProductFormInput) => {
     const data: ProductFormValues = productSchema.parse(input);
     // Transform specsKeys array back to object
@@ -304,11 +557,24 @@ export default function AdminProductForm() {
       gpu: data.gpu,
       display: data.display,
       price: data.price,
-      stock: data.stock,
+      stock: data.variants.length > 0 && !isEdit
+        ? getEnabledVariantStock(data.variants)
+        : data.stock,
       available: data.available,
       images: data.images,
       specs: specsObj,
-      optionGroups: [], // We use simple variants instead of complex optionGroups for this UI
+      optionGroups: [
+        ...buildProductOptionGroups({
+          ramOptions: data.ramOptions,
+          storageOptions: data.storageOptions,
+          variants: data.variants,
+          ramGroupEnabled: data.ramGroupEnabled,
+          storageGroupEnabled: data.storageGroupEnabled,
+        }),
+        ...(isEdit
+          ? (product?.optionGroups ?? []).filter((group) => group.id !== 'ram' && group.id !== 'storage')
+          : []),
+      ],
       variants: data.variants,
     };
 
@@ -337,6 +603,8 @@ export default function AdminProductForm() {
   }
 
   const isSaving = createProduct.isPending || updateProduct.isPending;
+  const ramOptions = form.watch('ramOptions');
+  const storageOptions = form.watch('storageOptions');
 
   return (
     <div className="p-6 md:p-10 space-y-6 overflow-y-auto">
@@ -476,14 +744,69 @@ export default function AdminProductForm() {
               </div>
             </div>
 
+            {/* Independent option prices */}
+            <div className="bg-card border rounded-2xl p-6 shadow-sm space-y-5">
+              <div>
+                <h2 className="text-lg font-bold">خيارات الجهاز والأسعار الإضافية</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  أضف فرق السعر لكل خيار بشكل مستقل. تبقى مخزونات التكوينات وإدارتها كما هي.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                <OptionGroupPriceEditor
+                  title="خيارات الذاكرة RAM"
+                  groupLabel="RAM"
+                  options={ramOptions}
+                  errors={form.formState.errors.ramOptions}
+                  groupError={getErrorMessage(form.formState.errors.ramOptions)}
+                  enabled={form.watch('ramGroupEnabled')}
+                  onEnabledChange={(enabled) => form.setValue('ramGroupEnabled', enabled, { shouldDirty: true, shouldValidate: true })}
+                  onLabelChange={setRamOptionLabel}
+                  onLabelBlur={initializeRamOptionId}
+                  onPriceChange={(index, value) => form.setValue(`ramOptions.${index}.priceDelta`, value, { shouldDirty: true, shouldValidate: true })}
+                  onChoiceEnabledChange={(index, enabled) => form.setValue(`ramOptions.${index}.enabled`, enabled, { shouldDirty: true, shouldValidate: true })}
+                  onAdd={() => appendRamOption({ id: '', label: '', priceDelta: 0, stock: 0, enabled: true, preserveStock: false })}
+                  onRemove={removeRamOptionWithVariants}
+                  onMove={(index, direction) => moveRamOption(index, index + direction)}
+                />
+                <OptionGroupPriceEditor
+                  title="خيارات التخزين"
+                  groupLabel="التخزين"
+                  options={storageOptions}
+                  errors={form.formState.errors.storageOptions}
+                  groupError={getErrorMessage(form.formState.errors.storageOptions)}
+                  enabled={form.watch('storageGroupEnabled')}
+                  onEnabledChange={(enabled) => form.setValue('storageGroupEnabled', enabled, { shouldDirty: true, shouldValidate: true })}
+                  onLabelChange={setStorageOptionLabel}
+                  onLabelBlur={initializeStorageOptionId}
+                  onPriceChange={(index, value) => form.setValue(`storageOptions.${index}.priceDelta`, value, { shouldDirty: true, shouldValidate: true })}
+                  onChoiceEnabledChange={(index, enabled) => form.setValue(`storageOptions.${index}.enabled`, enabled, { shouldDirty: true, shouldValidate: true })}
+                  onAdd={() => appendStorageOption({ id: '', label: '', priceDelta: 0, stock: 0, enabled: true, preserveStock: false })}
+                  onRemove={removeStorageOptionWithVariants}
+                  onMove={(index, direction) => moveStorageOption(index, index + direction)}
+                />
+              </div>
+            </div>
+
             {/* Variants */}
             <div className="bg-card border rounded-2xl p-6 shadow-sm space-y-6">
               <div className="flex justify-between items-center border-b pb-4">
                 <div>
                   <h2 className="text-lg font-bold">التكوينات المختلفة (اختياري)</h2>
-                  <p className="text-xs text-muted-foreground mt-1">أضف خيارات رام/تخزين لتمكين العميل من تخصيص الجهاز.</p>
+                  <p className="text-xs text-muted-foreground mt-1">أنشئ تركيبة مخزون لكل اختيار متاح للعميل.</p>
                 </div>
-                <Button type="button" variant="outline" size="sm" onClick={() => appendVariant({ ram: '', storage: '', stock: 0, enabled: true })}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!ramOptions.some((option) => option.enabled && option.id) || !storageOptions.some((option) => option.enabled && option.id)}
+                  onClick={() => appendVariant({
+                    ram: ramOptions.find((option) => option.enabled && option.id)?.id ?? '',
+                    storage: storageOptions.find((option) => option.enabled && option.id)?.id ?? '',
+                    stock: 0,
+                    enabled: true,
+                  })}
+                >
                   <Plus className="w-4 h-4 ml-1" /> إضافة
                 </Button>
               </div>
@@ -492,13 +815,47 @@ export default function AdminProductForm() {
                 {variantFields.map((field, index) => (
                   <div key={field.id} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end p-4 border rounded-xl bg-muted/20 relative">
                     <Button type="button" variant="ghost" size="icon" onClick={() => removeVariant(index)} className="absolute top-2 left-2 w-6 h-6 text-destructive hover:bg-destructive/10">
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 aria-hidden="true" className="w-3 h-3" />
                     </Button>
                     <FormField control={form.control} name={`variants.${index}.ram`} render={({ field }) => (
-                      <FormItem><FormLabel className="text-xs">الرام</FormLabel><FormControl><Input className="bg-background font-mono text-sm" dir="ltr" {...field} /></FormControl></FormItem>
+                      <FormItem>
+                        <FormLabel className="text-xs">الرام</FormLabel>
+                        <Select value={field.value || undefined} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger aria-invalid={Boolean(form.formState.errors.variants?.[index]?.ram)}>
+                              <SelectValue placeholder="اختر RAM" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {ramOptions.filter((option) => option.id).map((option) => (
+                              <SelectItem key={option.id} value={option.id} disabled={!option.enabled}>
+                                {option.label || option.id}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
                     )} />
                     <FormField control={form.control} name={`variants.${index}.storage`} render={({ field }) => (
-                      <FormItem><FormLabel className="text-xs">التخزين</FormLabel><FormControl><Input className="bg-background font-mono text-sm" dir="ltr" {...field} /></FormControl></FormItem>
+                      <FormItem>
+                        <FormLabel className="text-xs">التخزين</FormLabel>
+                        <Select value={field.value || undefined} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger aria-invalid={Boolean(form.formState.errors.variants?.[index]?.storage)}>
+                              <SelectValue placeholder="اختر مساحة التخزين" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {storageOptions.filter((option) => option.id).map((option) => (
+                              <SelectItem key={option.id} value={option.id} disabled={!option.enabled}>
+                                {option.label || option.id}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
                     )} />
                     <FormField control={form.control} name={`variants.${index}.stock`} render={({ field }) => (
                       <FormItem>
@@ -543,8 +900,14 @@ export default function AdminProductForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>المخزون الأساسي</FormLabel>
-                    <FormControl><Input type="number" className="bg-muted/50 font-mono" {...field} /></FormControl>
-                    <FormDescription>يتجاهل إذا تم تفعيل التكوينات المختلفة</FormDescription>
+                    <FormControl><Input type="number" className="bg-muted/50 font-mono" disabled={!isEdit && variantFields.length > 0} {...field} /></FormControl>
+                    <FormDescription>
+                      {variantFields.length > 0
+                        ? isEdit
+                          ? 'السقف الإجمالي للمخزون؛ يجب أن يظل متوافقًا مع مخزون التكوينات المفعّلة.'
+                          : 'يُحسب تلقائيًا من مجموع مخزون التكوينات المفعّلة.'
+                        : 'يُستخدم عندما لا توجد تكوينات منفصلة.'}
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

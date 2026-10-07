@@ -1,13 +1,61 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
-import { Minus, Plus, Trash2, ArrowLeft, ShoppingBag } from 'lucide-react';
+import { Minus, Plus, Trash2, ArrowLeft, ShoppingBag, AlertCircle, RefreshCw } from 'lucide-react';
 import { useCart } from '@/store/cartStore';
+import { useCartQuote } from '@/hooks/use-api';
+import type { CartQuote } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
 export default function Cart() {
   const { items, updateQuantity, removeItem, totalItems } = useCart();
-  
-  const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const { mutate: requestQuote, isPending: isQuoting } = useCartQuote();
+  const [quote, setQuote] = useState<CartQuote | null>(null);
+  const [quoteError, setQuoteError] = useState(false);
+  const requestSequence = useRef(0);
+
+  const refreshQuote = useCallback(() => {
+    if (items.length === 0) {
+      setQuote(null);
+      setQuoteError(false);
+      return;
+    }
+
+    const sequence = ++requestSequence.current;
+    setQuote(null);
+    setQuoteError(false);
+    requestQuote({
+      data: {
+        items: items.map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          ram: item.ram,
+          storage: item.storage,
+        })),
+      },
+    }, {
+      onSuccess: (data) => {
+        if (sequence === requestSequence.current) setQuote(data);
+      },
+      onError: () => {
+        if (sequence === requestSequence.current) setQuoteError(true);
+      },
+    });
+  }, [items, requestQuote]);
+
+  useEffect(() => {
+    refreshQuote();
+    return () => {
+      requestSequence.current += 1;
+    };
+  }, [refreshQuote]);
+
+  const quoteIsCurrent = quote?.items.length === items.length;
+  const subtotal = quoteIsCurrent ? quote.subtotal : null;
+
+  const quotedLine = (item: (typeof items)[number]) => quote?.items.find((line) =>
+    line.productId === item.productId && line.ram === item.ram && line.storage === item.storage
+  );
 
   if (items.length === 0) {
     return (
@@ -50,7 +98,11 @@ export default function Cart() {
                     <h3 className="font-bold text-lg line-clamp-2">{item.name}</h3>
                   </Link>
                   <span className="font-black font-mono whitespace-nowrap text-lg">
-                    {item.price.toLocaleString('en-EG')} ج.م
+                    {isQuoting
+                      ? '...'
+                      : quotedLine(item)
+                        ? `${quotedLine(item)!.unitPrice.toLocaleString('en-EG')} ج.م`
+                        : '—'}
                   </span>
                 </div>
                 
@@ -102,7 +154,9 @@ export default function Cart() {
             <div className="space-y-4 mb-6 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">المجموع الفرعي</span>
-                <span className="font-mono font-medium" dir="ltr">{subtotal.toLocaleString('en-EG')} ج.م</span>
+                <span className="font-mono font-medium" dir="ltr">
+                  {subtotal === null ? (isQuoting ? '...' : '—') : `${subtotal.toLocaleString('en-EG')} ج.م`}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">رسوم الشحن</span>
@@ -115,13 +169,28 @@ export default function Cart() {
             <div className="flex justify-between items-end mb-8">
               <span className="font-bold text-lg">المجموع التقريبي</span>
               <div className="text-left">
-                <div className="text-2xl font-black font-mono text-primary" dir="ltr">{subtotal.toLocaleString('en-EG')} ج.م</div>
+                <div className="text-2xl font-black font-mono text-primary" dir="ltr">
+                  {subtotal === null ? (isQuoting ? '...' : '—') : `${subtotal.toLocaleString('en-EG')} ج.م`}
+                </div>
                 <div className="mt-1 text-xs text-muted-foreground">رسوم التوصيل تظهر عند إتمام الطلب.</div>
               </div>
             </div>
+
+            {quoteError && (
+              <div role="alert" className="mb-5 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                <div className="flex items-start gap-2">
+                  <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>تعذر التحقق من الأسعار أو المخزون. أعد المحاولة قبل إتمام الطلب.</span>
+                </div>
+                <Button type="button" variant="outline" size="sm" className="mt-3" onClick={refreshQuote} disabled={isQuoting}>
+                  <RefreshCw aria-hidden="true" className="ml-2 h-4 w-4" />
+                  إعادة التحقق
+                </Button>
+              </div>
+            )}
             
             <Link href="/checkout">
-              <Button size="lg" className="w-full h-14 text-lg rounded-xl flex justify-between px-6">
+              <Button size="lg" className="w-full h-14 text-lg rounded-xl flex justify-between px-6" disabled={!quoteIsCurrent || isQuoting}>
                 <span>إتمام الطلب</span>
                 <ArrowLeft className="w-5 h-5" />
               </Button>

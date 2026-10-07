@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { BRAND_CONTACT, BRAND_WHATSAPP_URL } from '@/lib/brand-contact';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { NextLogo } from '@/components/NextLogo';
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -21,11 +22,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex min-w-0 items-center gap-5">
             <Link href="/" data-testid="link-home-logo" aria-label="NEXT — الصفحة الرئيسية" className="flex shrink-0 items-center" onClick={closeMenu}>
-              <img 
-                src="/brand/next-orbital-transparent.png" 
-                alt="NEXT" 
-                className="brand-mark h-12 w-auto max-w-28 object-contain"
-              />
+              <NextLogo alt="" className="h-12 w-28 max-w-28" />
             </Link>
             
             <nav aria-label="التنقل الرئيسي" className="hidden items-center gap-5 text-sm font-medium lg:flex">
@@ -104,7 +101,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col">
+      <main data-route-scroll-root className="flex-1 flex flex-col">
         {children}
       </main>
 
@@ -112,11 +109,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <footer className="mt-auto border-t border-border-light bg-background-secondary py-12 text-muted-foreground">
         <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-1">
-            <img 
-              src="/brand/next-orbital-transparent.png" 
-              alt="NEXT" 
-              className="brand-mark mb-5 h-12 w-auto max-w-28 object-contain"
-            />
+            <NextLogo alt="NEXT" className="mb-5 h-12 w-28 max-w-28" />
             <p className="text-sm leading-relaxed max-w-xs">
               متجر NEXT لأجهزة اللابتوب. استعرض مواصفات كل جهاز وتفاصيله قبل الاختيار.
             </p>

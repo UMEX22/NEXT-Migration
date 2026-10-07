@@ -5,6 +5,7 @@ import { getGetNextAdminMeQueryKey } from "@workspace/api-client-react";
 import { queryClient } from "@/lib/queryClient";
 import { CartProvider } from "@/store/cartStore";
 import { ThemeProvider } from 'next-themes';
+import { RouteTransitionEffects } from '@/components/RouteTransitionEffects';
 
 // Layouts
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -68,6 +69,7 @@ function AppRoutes() {
       <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="next-laptops-theme">
        <QueryClientProvider client={queryClient}>
         <CartProvider>
+          <RouteTransitionEffects />
           <Switch>
             {/* Public Routes */}
             <Route path="/">

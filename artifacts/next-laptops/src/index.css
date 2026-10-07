@@ -40,6 +40,7 @@
   --app-font-mono: "Space Mono", monospace;
   --radius: 0.65rem;
   --button-outline: rgba(241, 242, 243, 0.16);
+  --brand-button-glow: rgba(213, 217, 221, 0.32);
   --badge-outline: rgba(241, 242, 243, 0.1);
   --opaque-button-border-intensity: -8;
   --elevate-1: rgba(241, 242, 243, 0.035);
@@ -77,6 +78,7 @@
   --brand-error-tint: #f2e8e8;
   --brand-info-tint: #e8eaeb;
   --button-outline: rgba(32, 35, 38, 0.15);
+  --brand-button-glow: rgba(32, 35, 38, 0.22);
   --badge-outline: rgba(32, 35, 38, 0.08);
   --elevate-1: rgba(32, 35, 38, 0.03);
   --elevate-2: rgba(32, 35, 38, 0.07);
@@ -167,8 +169,44 @@ html.theme-ready body,
 html.theme-ready body *:not(svg):not(path) {
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
-.brand-mark { filter: none; }
-.light .brand-mark { filter: invert(1); }
+.next-logo__on-light { display: none; }
+.light .next-logo__on-dark { display: none; }
+.light .next-logo__on-light { display: block; }
+
+.next-route-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--brand-background) 88%, transparent);
+  backdrop-filter: blur(8px);
+  animation: next-route-fade 520ms ease both;
+}
+
+.next-route-transition__logo {
+  animation: next-logo-pulse 520ms ease-in-out both;
+}
+
+@keyframes next-route-fade {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes next-logo-pulse {
+  0% { transform: scale(0.94); }
+  50% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button[data-next-glow='true']:not(:disabled):hover {
+    box-shadow: 0 0 0 1px var(--brand-button-glow), 0 0 18px var(--brand-button-glow);
+  }
+}
 
 .admin-validation-form [aria-invalid="true"] {
   border-color: var(--brand-error) !important;
@@ -181,5 +219,9 @@ html.theme-ready body *:not(svg):not(path) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .next-route-transition,
+  .next-route-transition__logo {
+    animation: none !important;
   }
 }

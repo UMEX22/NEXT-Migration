@@ -78,20 +78,21 @@ function recordFailedLogin(key: string) {
 }
 function validProduct(body: Omit<Product, "id" | "createdAt">) {
   const keys = new Set<string>();
-  if (!Number.isSafeInteger(body.price) || !Number.isSafeInteger(body.stock)) throw new Error("السعر أو المخزون غير صالح");
+  if (!Number.isSafeInteger(body.price) || body.price < 1 || !Number.isSafeInteger(body.stock) || body.stock < 0) throw new Error("السعر أو المخزون غير صالح");
   if (body.images.some((url) => !/^https:\/\//.test(url) && !/^\/(?!\/)[\w/.-]+$/.test(url))) throw new Error("رابط صورة غير صالح");
   for (const group of body.optionGroups) {
     if (!["ram", "storage"].includes(group.id) || keys.has(group.id)) throw new Error("مجموعات الخيارات يجب أن تكون RAM والتخزين فقط");
     keys.add(group.id);
     const ids = new Set<string>();
     for (const choice of group.choices) {
-      if (!choice.id.trim() || ids.has(choice.id) || !Number.isSafeInteger(choice.priceDelta) || !Number.isSafeInteger(choice.stock)) throw new Error("خيارات مكررة أو غير صالحة");
+      if (!choice.id.trim() || ids.has(choice.id) || !Number.isSafeInteger(choice.priceDelta) || choice.priceDelta < 0 || !Number.isSafeInteger(choice.stock) || choice.stock < 0) throw new Error("خيارات مكررة أو غير صالحة");
       ids.add(choice.id);
     }
   }
   const combinations = new Set<string>();
   for (const variant of body.variants) {
-    const key = `${variant.ram}:${variant.storage}`;
+    if (!Number.isSafeInteger(variant.stock) || variant.stock < 0) throw new Error("مخزون التكوين غير صالح");
+    const key = JSON.stringify([variant.ram, variant.storage]);
     if (combinations.has(key)) throw new Error("تركيبة خيارات مكررة");
     combinations.add(key);
     const ram = body.optionGroups.find((g) => g.id === "ram")?.choices.find((c) => c.id === variant.ram);

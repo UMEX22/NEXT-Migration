@@ -1,1 +1,2 @@
 - [Workspace package removal](pnpm-workspace-removal.md) — verify each pnpm workspace manifest; the package-removal helper may only affect the root.
+- [NEXT Store change scope](next-store-scope.md) — keep requested fixes additive and preserve existing store behavior.

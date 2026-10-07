@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { queryClient } from '@/lib/queryClient';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { NextLogo } from '@/components/NextLogo';
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -34,7 +35,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     <div className="min-h-[100dvh] bg-muted/30 md:flex" dir="rtl">
       <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-sidebar-border bg-sidebar px-4 text-sidebar-foreground md:hidden">
         <Link href="/" aria-label="NEXT — المتجر">
-          <img src="/brand/next-orbital-transparent.png" alt="NEXT" className="brand-mark h-12 w-auto max-w-28 object-contain" />
+          <NextLogo alt="" className="h-12 w-28 max-w-28" />
         </Link>
         <span className="mr-auto ml-3 text-sm font-medium">لوحة الإدارة</span>
         <ThemeToggle compact />
@@ -89,11 +90,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <aside className="hidden min-h-[100dvh] w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
         <div className="flex h-16 items-center border-b border-sidebar-border px-6">
           <Link href="/">
-            <img 
-              src="/brand/next-orbital-transparent.png" 
-              alt="NEXT Admin" 
-              className="brand-mark h-12 w-auto max-w-28 cursor-pointer object-contain"
-            />
+            <NextLogo alt="NEXT Admin" className="h-12 w-28 max-w-28 cursor-pointer" />
           </Link>
         </div>
         
@@ -133,7 +130,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main Area */}
-      <main className="min-w-0 max-w-full flex-1 flex flex-col overflow-hidden">
+      <main data-route-scroll-root className="min-w-0 max-w-full flex-1 flex flex-col overflow-hidden">
         {children}
       </main>
     </div>

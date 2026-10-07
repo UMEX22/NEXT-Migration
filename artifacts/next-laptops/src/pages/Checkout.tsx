@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { ArrowLeft, Loader2, ShieldCheck, MapPin } from 'lucide-react';
+import { ArrowLeft, Loader2, ShieldCheck, MapPin, AlertCircle, RefreshCw } from 'lucide-react';
 import { useCart } from '@/store/cartStore';
 import { useCartQuote, usePlaceOrder } from '@/hooks/use-api';
 import type { CartQuote } from '@workspace/api-client-react';
@@ -34,36 +34,53 @@ type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 export default function Checkout() {
   const [, setLocation] = useLocation();
   const { items, clearCart } = useCart();
-  
-  // Redirect if cart is empty
-  if (items.length === 0) {
-    setLocation('/cart');
-    return null;
-  }
-
   const [quote, setQuote] = useState<CartQuote | null>(null);
+  const [quoteError, setQuoteError] = useState(false);
   const getQuote = useCartQuote();
+  const requestSequence = useRef(0);
+  const placeOrder = usePlaceOrder();
+
+  const refreshQuote = useCallback(() => {
+    if (items.length === 0) {
+      setQuote(null);
+      setQuoteError(false);
+      return;
+    }
+
+    const sequence = ++requestSequence.current;
+    setQuote(null);
+    setQuoteError(false);
+    getQuote.mutate({
+      data: {
+        items: items.map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          ram: item.ram,
+          storage: item.storage,
+        })),
+      },
+    }, {
+      onSuccess: (data) => {
+        if (sequence === requestSequence.current) setQuote(data);
+      },
+      onError: () => {
+        if (sequence === requestSequence.current) setQuoteError(true);
+      },
+    });
+  }, [items, getQuote.mutate]);
 
   useEffect(() => {
-    if (items.length > 0) {
-      getQuote.mutate({
-        data: {
-          items: items.map(i => ({
-            productId: i.productId,
-            quantity: i.quantity,
-            ram: i.ram,
-            storage: i.storage
-          }))
-        }
-      }, {
-        onSuccess: (data) => setQuote(data)
-      });
+    if (items.length === 0) {
+      setLocation('/cart');
+      return;
     }
-  }, [items]);
+    refreshQuote();
+    return () => {
+      requestSequence.current += 1;
+    };
+  }, [items.length, refreshQuote, setLocation]);
 
   const quoting = getQuote.isPending;
-
-  const placeOrder = usePlaceOrder();
 
   const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
@@ -76,6 +93,7 @@ export default function Checkout() {
   });
 
   const onSubmit = (data: CheckoutFormValues) => {
+    if (!quote || quoting) return;
     placeOrder.mutate({
       data: {
         items: items.map(i => ({
@@ -95,6 +113,8 @@ export default function Checkout() {
       }
     });
   };
+
+  if (items.length === 0) return null;
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -180,12 +200,16 @@ export default function Checkout() {
                     type="submit" 
                     size="lg" 
                     className="w-full h-16 text-xl rounded-xl"
-                    disabled={placeOrder.isPending || quoting}
+                    disabled={placeOrder.isPending || quoting || !quote}
                   >
                     {placeOrder.isPending ? (
                       <><Loader2 className="w-5 h-5 ml-2 animate-spin" /> جاري تأكيد الطلب...</>
-                    ) : (
+                    ) : quoting ? (
+                      <><Loader2 className="w-5 h-5 ml-2 animate-spin" /> جاري التحقق من الأسعار...</>
+                    ) : quote ? (
                       <>تأكيد الطلب والدفع عند الاستلام</>
+                    ) : (
+                      <>تحقق من الأسعار قبل التأكيد</>
                     )}
                   </Button>
                   <p className="text-center text-sm text-muted-foreground mt-4 flex items-center justify-center gap-1.5">
@@ -233,6 +257,19 @@ export default function Checkout() {
                 ))
               ) : null}
             </div>
+
+            {quoteError && (
+              <div role="alert" className="mb-5 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                <div className="flex items-start gap-2">
+                  <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>تعذر التحقق من الأسعار أو المخزون. حدّث العربة ثم أعد المحاولة.</span>
+                </div>
+                <Button type="button" variant="outline" size="sm" className="mt-3" onClick={refreshQuote} disabled={quoting}>
+                  <RefreshCw aria-hidden="true" className="ml-2 h-4 w-4" />
+                  إعادة التحقق
+                </Button>
+              </div>
+            )}
             
             <Separator className="my-6 bg-border" />
             

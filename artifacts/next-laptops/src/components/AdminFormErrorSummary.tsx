@@ -32,6 +32,18 @@ function getFieldLabel(path: string, labels: Record<string, string>): string {
   const variantStock = path.match(/^variants\.(\d+)\.stock$/);
   if (variantStock) return `مخزون التكوين رقم ${Number(variantStock[1]) + 1}`;
 
+  const optionField = path.match(/^(ram|storage)Options\.(\d+)\.(label|priceDelta)$/);
+  if (optionField) {
+    const optionGroup = optionField[1] === 'ram' ? 'خيار RAM' : 'خيار التخزين';
+    const optionNumber = Number(optionField[2]) + 1;
+    return optionField[3] === 'priceDelta'
+      ? `السعر الإضافي لـ ${optionGroup} رقم ${optionNumber}`
+      : `${optionGroup} رقم ${optionNumber}`;
+  }
+
+  if (path === 'ramOptions') return 'خيارات RAM';
+  if (path === 'storageOptions') return 'خيارات التخزين';
+
   if (path.startsWith('root.')) return '';
   return 'حقل في النموذج';
 }

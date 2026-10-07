@@ -16,8 +16,8 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     const favicon = document.querySelector<HTMLLinkElement>('#app-favicon');
     if (favicon && resolvedTheme) {
       favicon.href = resolvedTheme === 'light'
-        ? '/brand/next-orbital-dark.png'
-        : '/brand/next-orbital-transparent.png';
+        ? '/brand/next-logo-for-light.png'
+        : '/brand/next-logo-for-dark.png';
     }
   }, [resolvedTheme]);
 

@@ -12,7 +12,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="NEXT | متجر اللابتوبات" />
     <meta name="twitter:description" content="متجر NEXT لأجهزة اللابتوب في القاهرة. استعرض المواصفات وقارن الأجهزة قبل الاختيار." />
-    <link id="app-favicon" rel="icon" type="image/png" href="/brand/next-orbital-transparent.png" />
+    <link rel="preload" as="image" href="/brand/next-logo-for-dark.png" />
+    <link rel="preload" as="image" href="/brand/next-logo-for-light.png" />
+    <link id="app-favicon" rel="icon" type="image/png" href="/brand/next-logo-for-dark.png" />
     <script>
       try {
         const savedTheme = localStorage.getItem('next-laptops-theme');
@@ -21,7 +23,7 @@
           document.documentElement.classList.add(savedTheme);
         }
         if (savedTheme === 'light') {
-          document.getElementById('app-favicon')?.setAttribute('href', '/brand/next-orbital-dark.png');
+          document.getElementById('app-favicon')?.setAttribute('href', '/brand/next-logo-for-light.png');
         }
       } catch {
         // Keep the default dark theme when browser storage is unavailable.
