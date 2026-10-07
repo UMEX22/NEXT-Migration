@@ -37,7 +37,8 @@ import type {
   OrderStatusInput,
   Product,
   ProductInput,
-  StoreSettings
+  StoreSettings,
+  StoreSettingsUpdate
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1575,7 +1576,7 @@ export const getUpdateNextSettingsUrl = () => {
   return `/api/next/admin/settings`
 }
 
-export const updateNextSettings = async (storeSettings: StoreSettings, options?: Parameters<typeof customFetch>[1]): Promise<StoreSettings> => {
+export const updateNextSettings = async (storeSettingsUpdate: StoreSettingsUpdate, options?: Parameters<typeof customFetch>[1]): Promise<StoreSettings> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -1596,7 +1597,7 @@ return customFetch<StoreSettings>(getUpdateNextSettingsUrl(),
     ...options,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(storeSettings)
+    body: JSON.stringify(storeSettingsUpdate)
   }
 );}
 
@@ -1634,9 +1635,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdateNextSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateNextSettings>>>
-    export type UpdateNextSettingsMutationBody = BodyType<StoreSettings>
+    export type UpdateNextSettingsMutationBody = BodyType<StoreSettingsUpdate>
     export type UpdateNextSettingsMutationError = ErrorType<unknown>
-    export type UpdateNextSettingsMutationVariables = {data: BodyType<StoreSettings>}
+    export type UpdateNextSettingsMutationVariables = {data: BodyType<StoreSettingsUpdate>}
 
     export const useUpdateNextSettings = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNextSettings>>, TError,UpdateNextSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}

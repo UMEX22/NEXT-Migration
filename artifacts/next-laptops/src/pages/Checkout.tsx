@@ -3,14 +3,13 @@ import { useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { ArrowLeft, Loader2, ShieldCheck, MapPin, AlertCircle, RefreshCw } from 'lucide-react';
+import { Loader2, ShieldCheck, MapPin, AlertCircle, RefreshCw } from 'lucide-react';
 import { useCart } from '@/store/cartStore';
 import { useCartQuote, usePlaceOrder } from '@/hooks/use-api';
 import type { CartQuote } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -25,7 +24,6 @@ import {
 const checkoutSchema = z.object({
   name: z.string().min(2, "الاسم يجب أن يكون حرفين على الأقل"),
   phone: z.string().min(6, "رقم الجوال غير صحيح").max(20, "رقم الجوال طويل جداً"),
-  address: z.string().min(5, "العنوان التفصيلي مطلوب للتوصيل"),
   note: z.string().optional(),
 });
 
@@ -87,7 +85,6 @@ export default function Checkout() {
     defaultValues: {
       name: '',
       phone: '',
-      address: '',
       note: '',
     },
   });
@@ -104,7 +101,6 @@ export default function Checkout() {
         })),
         name: data.name,
         phone: data.phone,
-        address: data.address,
         note: data.note,
       }
     }, {
@@ -127,11 +123,20 @@ export default function Checkout() {
           <div className="bg-card border rounded-3xl p-6 md:p-10">
             <div className="flex items-center gap-3 mb-8 pb-6 border-b border-border">
               <MapPin className="w-6 h-6 text-primary" />
-              <h2 className="text-2xl font-bold">بيانات التوصيل</h2>
+              <h2 className="text-2xl font-bold">بيانات الحجز</h2>
             </div>
             
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+                  <p className="flex items-center gap-2 font-bold text-foreground">
+                    <MapPin aria-hidden="true" className="h-4 w-4 text-primary" />
+                    الحجز والاستلام من الفرع
+                  </p>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                    أدخل بيانات التواصل لتأكيد حجزك واستلام الطلب من فرع NEXT.
+                  </p>
+                </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField
@@ -165,30 +170,12 @@ export default function Checkout() {
 
                 <FormField
                   control={form.control}
-                  name="address"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-base font-bold">العنوان التفصيلي</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="المدينة، الحي، الشارع، رقم المبنى" 
-                          className="min-h-24 resize-none bg-muted/50" 
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
                   name="note"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-base font-bold">ملاحظات إضافية (اختياري)</FormLabel>
+                      <FormLabel className="text-base font-bold">ملاحظات الطلب (اختياري)</FormLabel>
                       <FormControl>
-                        <Input placeholder="أي تفاصيل تساعد مندوب التوصيل" className="h-12 bg-muted/50" {...field} />
+                        <Input placeholder="أي تفاصيل إضافية عن الجهاز أو الحجز" className="h-12 bg-muted/50" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -203,17 +190,17 @@ export default function Checkout() {
                     disabled={placeOrder.isPending || quoting || !quote}
                   >
                     {placeOrder.isPending ? (
-                      <><Loader2 className="w-5 h-5 ml-2 animate-spin" /> جاري تأكيد الطلب...</>
+                      <><Loader2 className="w-5 h-5 ml-2 animate-spin" /> جاري تأكيد الحجز...</>
                     ) : quoting ? (
                       <><Loader2 className="w-5 h-5 ml-2 animate-spin" /> جاري التحقق من الأسعار...</>
                     ) : quote ? (
-                      <>تأكيد الطلب والدفع عند الاستلام</>
+                      <>تأكيد الحجز</>
                     ) : (
                       <>تحقق من الأسعار قبل التأكيد</>
                     )}
                   </Button>
                   <p className="text-center text-sm text-muted-foreground mt-4 flex items-center justify-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4" /> سيتم التواصل معك لتأكيد الطلب قبل الشحن
+                    <ShieldCheck className="w-4 h-4" /> سيتم التواصل معك لتأكيد الحجز والاستلام من فرع NEXT.
                   </p>
                 </div>
               </form>
@@ -278,12 +265,6 @@ export default function Checkout() {
                 <span>المجموع الفرعي</span>
                 <span className="font-mono font-medium">
                   {quoting ? <Skeleton className="w-20 h-5 bg-muted" /> : quote ? `${quote.subtotal.toLocaleString('en-EG')} ج.م` : '—'}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>رسوم التوصيل</span>
-                <span className="font-mono font-medium">
-                  {quoting ? <Skeleton className="w-16 h-5 bg-muted" /> : quote ? (quote.deliveryFee === 0 ? 'مجاناً' : `${quote.deliveryFee.toLocaleString('en-EG')} ج.م`) : '—'}
                 </span>
               </div>
             </div>

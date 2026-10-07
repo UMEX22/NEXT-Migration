@@ -15,7 +15,4 @@ export interface StoreSettings {
   whatsapp: string;
   facebook: string;
   instagram: string;
-  deliveryNote: string;
-  /** @minimum 0 */
-  deliveryFee: number;
 }

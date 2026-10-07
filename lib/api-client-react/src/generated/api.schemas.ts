@@ -109,8 +109,6 @@ export interface OrderInput {
   name: string;
   /** @minLength 6 */
   phone: string;
-  /** @minLength 5 */
-  address: string;
   note?: string;
 }
 
@@ -130,6 +128,8 @@ export interface AdminOrder {
   subtotal: number;
   deliveryFee: number;
   total: number;
+  /** @nullable */
+  fulfillmentMethod: string | null;
   createdAt: string;
   items: QuotedLine[];
 }
@@ -167,9 +167,17 @@ export interface StoreSettings {
   whatsapp: string;
   facebook: string;
   instagram: string;
-  deliveryNote: string;
-  /** @minimum 0 */
-  deliveryFee: number;
+}
+
+export interface StoreSettingsUpdate {
+  businessName: string;
+  phone: string;
+  email: string;
+  address: string;
+  hours: string;
+  whatsapp: string;
+  facebook: string;
+  instagram: string;
 }
 
 export interface AdminMe {

@@ -138,10 +138,6 @@ export const GetNextProductResponse = zod.object({
 }))
 
 
-export const getNextSettingsResponseDeliveryFeeMin = 0;
-
-
-
 export const GetNextSettingsResponse = zod.object({
   "businessName": zod.string(),
   "phone": zod.string(),
@@ -150,9 +146,7 @@ export const GetNextSettingsResponse = zod.object({
   "hours": zod.string(),
   "whatsapp": zod.string(),
   "facebook": zod.string(),
-  "instagram": zod.string(),
-  "deliveryNote": zod.string(),
-  "deliveryFee": zod.number().int().min(getNextSettingsResponseDeliveryFeeMin)
+  "instagram": zod.string()
 })
 
 
@@ -195,8 +189,6 @@ export const placeNextOrderBodyNameMin = 2;
 
 export const placeNextOrderBodyPhoneMin = 6;
 
-export const placeNextOrderBodyAddressMin = 5;
-
 
 
 export const PlaceNextOrderBody = zod.object({
@@ -208,7 +200,6 @@ export const PlaceNextOrderBody = zod.object({
 })).min(1),
   "name": zod.string().min(placeNextOrderBodyNameMin),
   "phone": zod.string().min(placeNextOrderBodyPhoneMin),
-  "address": zod.string().min(placeNextOrderBodyAddressMin),
   "note": zod.string().optional()
 })
 
@@ -277,6 +268,7 @@ export const GetNextAdminSummaryResponse = zod.object({
   "subtotal": zod.number().int(),
   "deliveryFee": zod.number().int(),
   "total": zod.number().int(),
+  "fulfillmentMethod": zod.string().nullable(),
   "createdAt": zod.string(),
   "items": zod.array(zod.object({
   "productId": zod.number().int(),
@@ -591,6 +583,7 @@ export const ListNextAdminOrdersResponseItem = zod.object({
   "subtotal": zod.number().int(),
   "deliveryFee": zod.number().int(),
   "total": zod.number().int(),
+  "fulfillmentMethod": zod.string().nullable(),
   "createdAt": zod.string(),
   "items": zod.array(zod.object({
   "productId": zod.number().int(),
@@ -621,6 +614,7 @@ export const GetNextAdminOrderResponse = zod.object({
   "subtotal": zod.number().int(),
   "deliveryFee": zod.number().int(),
   "total": zod.number().int(),
+  "fulfillmentMethod": zod.string().nullable(),
   "createdAt": zod.string(),
   "items": zod.array(zod.object({
   "productId": zod.number().int(),
@@ -654,6 +648,7 @@ export const UpdateNextOrderStatusResponse = zod.object({
   "subtotal": zod.number().int(),
   "deliveryFee": zod.number().int(),
   "total": zod.number().int(),
+  "fulfillmentMethod": zod.string().nullable(),
   "createdAt": zod.string(),
   "items": zod.array(zod.object({
   "productId": zod.number().int(),
@@ -679,10 +674,6 @@ export const ListNextCustomersResponseItem = zod.object({
 export const ListNextCustomersResponse = zod.array(ListNextCustomersResponseItem)
 
 
-export const getNextAdminSettingsResponseDeliveryFeeMin = 0;
-
-
-
 export const GetNextAdminSettingsResponse = zod.object({
   "businessName": zod.string(),
   "phone": zod.string(),
@@ -691,14 +682,8 @@ export const GetNextAdminSettingsResponse = zod.object({
   "hours": zod.string(),
   "whatsapp": zod.string(),
   "facebook": zod.string(),
-  "instagram": zod.string(),
-  "deliveryNote": zod.string(),
-  "deliveryFee": zod.number().int().min(getNextAdminSettingsResponseDeliveryFeeMin)
+  "instagram": zod.string()
 })
-
-
-export const updateNextSettingsBodyDeliveryFeeMin = 0;
-
 
 
 export const UpdateNextSettingsBody = zod.object({
@@ -709,14 +694,8 @@ export const UpdateNextSettingsBody = zod.object({
   "hours": zod.string(),
   "whatsapp": zod.string(),
   "facebook": zod.string(),
-  "instagram": zod.string(),
-  "deliveryNote": zod.string(),
-  "deliveryFee": zod.number().int().min(updateNextSettingsBodyDeliveryFeeMin)
+  "instagram": zod.string()
 })
-
-export const updateNextSettingsResponseDeliveryFeeMin = 0;
-
-
 
 export const UpdateNextSettingsResponse = zod.object({
   "businessName": zod.string(),
@@ -726,9 +705,7 @@ export const UpdateNextSettingsResponse = zod.object({
   "hours": zod.string(),
   "whatsapp": zod.string(),
   "facebook": zod.string(),
-  "instagram": zod.string(),
-  "deliveryNote": zod.string(),
-  "deliveryFee": zod.number().int().min(updateNextSettingsResponseDeliveryFeeMin)
+  "instagram": zod.string()
 })
 
 

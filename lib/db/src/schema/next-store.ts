@@ -45,6 +45,7 @@ export const nextOrders = pgTable("next_orders", {
   subtotal: integer("subtotal").notNull(),
   deliveryFee: integer("delivery_fee").notNull(),
   total: integer("total").notNull(),
+  fulfillmentMethod: text("fulfillment_method"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -29,24 +29,26 @@ export default function AdminOrderDetail() {
   const { data: order, isLoading } = useGetNextAdminOrder(Number(id));
   const updateStatus = useUpdateOrderStatus();
 
-  const getStatusIcon = (status: string) => {
+  const getStatusIcon = (status: string, fulfillmentMethod?: string | null) => {
     switch(status) {
       case 'new': return <Clock className="w-4 h-4 text-muted-foreground" />;
       case 'confirmed': return <CheckCircle2 className="w-4 h-4 text-primary" />;
       case 'preparing': return <Package className="w-4 h-4 text-orange-500" />;
-      case 'shipped': return <Truck className="w-4 h-4 text-muted-foreground" />;
+      case 'shipped': return fulfillmentMethod === 'branch_pickup'
+        ? <Package className="w-4 h-4 text-muted-foreground" />
+        : <Truck className="w-4 h-4 text-muted-foreground" />;
       case 'completed': return <CheckCircle2 className="w-4 h-4 text-green-500" />;
       case 'cancelled': return <XCircle className="w-4 h-4 text-destructive" />;
       default: return null;
     }
   };
 
-  const getStatusLabel = (status: string) => {
+  const getStatusLabel = (status: string, fulfillmentMethod?: string | null) => {
     switch(status) {
       case 'new': return 'جديد';
       case 'confirmed': return 'مؤكد';
       case 'preparing': return 'قيد التجهيز';
-      case 'shipped': return 'تم الشحن';
+      case 'shipped': return fulfillmentMethod === 'branch_pickup' ? 'جاهز للاستلام' : 'تم الشحن';
       case 'completed': return 'مكتمل';
       case 'cancelled': return 'ملغي';
       default: return status;
@@ -99,7 +101,7 @@ export default function AdminOrderDetail() {
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-black font-mono">#{order.id}</h1>
             <Badge variant={getStatusVariant(order.status) as any} className="gap-1.5 font-normal text-sm px-3 py-1">
-              {getStatusIcon(order.status)} {getStatusLabel(order.status)}
+              {getStatusIcon(order.status, order.fulfillmentMethod)} {getStatusLabel(order.status, order.fulfillmentMethod)}
             </Badge>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
@@ -147,10 +149,12 @@ export default function AdminOrderDetail() {
                 <span>المجموع الفرعي</span>
                 <span className="font-mono" dir="ltr">{order.subtotal.toLocaleString('en-EG')} ج.م</span>
               </div>
-              <div className="flex justify-between text-muted-foreground">
-                <span>رسوم التوصيل</span>
-                <span className="font-mono" dir="ltr">{order.deliveryFee === 0 ? 'مجاناً' : `${order.deliveryFee.toLocaleString('en-EG')} ج.م`}</span>
-              </div>
+              {order.fulfillmentMethod !== 'branch_pickup' && (
+                <div className="flex justify-between text-muted-foreground">
+                  <span>رسوم التوصيل</span>
+                  <span className="font-mono" dir="ltr">{order.deliveryFee === 0 ? 'مجاناً' : `${order.deliveryFee.toLocaleString('en-EG')} ج.م`}</span>
+                </div>
+              )}
               <Separator className="my-2" />
               <div className="flex justify-between font-bold text-lg">
                 <span>الإجمالي</span>
@@ -185,7 +189,7 @@ export default function AdminOrderDetail() {
                 className="w-full justify-start text-sm h-10"
                 onClick={() => handleStatusChange('shipped')}
               >
-                تم الشحن
+                {order.fulfillmentMethod === 'branch_pickup' ? 'جاهز للاستلام' : 'تم الشحن'}
               </Button>
               <Button 
                 variant={order.status === 'completed' ? 'default' : 'outline'} 
@@ -226,28 +230,54 @@ export default function AdminOrderDetail() {
             </div>
           </div>
 
-          {/* Delivery Info */}
-          <div className="bg-card border rounded-2xl shadow-sm overflow-hidden">
-            <div className="p-4 border-b bg-muted/20 font-bold flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-primary" /> تفاصيل التوصيل
-            </div>
-            <div className="p-5 space-y-4 text-sm">
-              <div>
-                <div className="text-muted-foreground mb-1">العنوان</div>
-                <div className="font-medium leading-relaxed">{order.address}</div>
+          {order.fulfillmentMethod === 'branch_pickup' ? (
+            <div className="bg-card border rounded-2xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b bg-muted/20 font-bold flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-primary" /> تفاصيل الاستلام
               </div>
-              {order.note && (
+              <div className="p-5 space-y-4 text-sm">
                 <div>
-                  <div className="text-muted-foreground mb-1">ملاحظات</div>
-                  <div className="bg-orange-500/10 text-orange-700 p-3 rounded-lg leading-relaxed">{order.note}</div>
+                  <div className="text-muted-foreground mb-1">طريقة الاستلام</div>
+                  <div className="font-bold leading-relaxed">حجز واستلام من الفرع</div>
                 </div>
-              )}
-              <Separator />
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <CreditCard className="w-4 h-4" /> الدفع عند الاستلام
+                <p className="text-muted-foreground leading-relaxed">
+                  سيتم التواصل مع العميل لتأكيد جاهزية الطلب للاستلام من فرع NEXT.
+                </p>
+                {order.note && (
+                  <div>
+                    <div className="text-muted-foreground mb-1">ملاحظات الطلب</div>
+                    <div className="bg-orange-500/10 text-orange-700 p-3 rounded-lg leading-relaxed">{order.note}</div>
+                  </div>
+                )}
+                <Separator />
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <CreditCard className="w-4 h-4" /> الدفع عند الاستلام من الفرع
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div className="bg-card border rounded-2xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b bg-muted/20 font-bold flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-primary" /> تفاصيل التوصيل
+              </div>
+              <div className="p-5 space-y-4 text-sm">
+                <div>
+                  <div className="text-muted-foreground mb-1">العنوان</div>
+                  <div className="font-medium leading-relaxed">{order.address}</div>
+                </div>
+                {order.note && (
+                  <div>
+                    <div className="text-muted-foreground mb-1">ملاحظات</div>
+                    <div className="bg-orange-500/10 text-orange-700 p-3 rounded-lg leading-relaxed">{order.note}</div>
+                  </div>
+                )}
+                <Separator />
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <CreditCard className="w-4 h-4" /> الدفع عند الاستلام
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

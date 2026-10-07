@@ -112,11 +112,9 @@ async function settings() {
     businessName: data?.businessName ?? "NEXT", phone: data?.phone ?? "", email: data?.email ?? "",
     address: data?.address ?? "", hours: data?.hours ?? "", whatsapp: data?.whatsapp ?? "",
     facebook: data?.facebook ?? "", instagram: data?.instagram ?? "",
-    deliveryNote: data?.deliveryNote ?? "تُحدَّد تفاصيل التوصيل عند تأكيد الطلب",
-    deliveryFee: data?.deliveryFee ?? 0,
   };
 }
-function calculate(products: Product[], items: Item[], deliveryFee: number) {
+function calculate(products: Product[], items: Item[]) {
   if (!items.length || items.length > 30) throw new Error("السلة غير صالحة");
   const usage = new Map<string, number>();
   const productUsage = new Map<number, number>();
@@ -155,8 +153,8 @@ function calculate(products: Product[], items: Item[], deliveryFee: number) {
     });
   }
   const subtotal = lines.reduce((sum, line) => sum + line.total, 0);
-  if (!Number.isSafeInteger(subtotal + deliveryFee)) throw new Error("إجمالي غير صالح");
-  return { items: lines, subtotal, deliveryFee, total: subtotal + deliveryFee };
+  if (!Number.isSafeInteger(subtotal)) throw new Error("إجمالي غير صالح");
+  return { items: lines, subtotal, deliveryFee: 0, total: subtotal };
 }
 function ids(items: Item[]) { return [...new Set(items.map((i) => i.productId))]; }
 async function requireNextAdmin(req: Request, res: Response, next: NextFunction) {
@@ -227,7 +225,7 @@ router.post("/next/quote", async (req, res) => {
   if (!parsed.success) return void problem(res, 400, "بيانات السلة غير صالحة");
   try {
     const products = await db.select().from(nextProducts).where(inArray(nextProducts.id, ids(parsed.data.items)));
-    res.json(calculate(products, parsed.data.items, (await settings()).deliveryFee));
+    res.json(calculate(products, parsed.data.items));
   } catch (error) { problem(res, 409, (error as Error).message); }
 });
 router.post("/next/orders", async (req, res) => {
@@ -240,13 +238,13 @@ router.post("/next/orders", async (req, res) => {
       const productIds = ids(input.items).sort((a, b) => a - b);
       await tx.execute(sql`SELECT id FROM next_products WHERE ${inArray(nextProducts.id, productIds)} FOR UPDATE`);
       const products = await tx.select().from(nextProducts).where(inArray(nextProducts.id, productIds));
-      const [setting] = await tx.select().from(nextSettings).where(eq(nextSettings.id, 1));
-      const quote = calculate(products, input.items, setting?.deliveryFee ?? 0);
+      const quote = calculate(products, input.items);
       const [customer] = await tx.insert(nextCustomers).values({ name: input.name.trim(), phone: input.phone.trim() })
         .onConflictDoUpdate({ target: nextCustomers.phone, set: { name: input.name.trim() } }).returning();
       const [order] = await tx.insert(nextOrders).values({
-        customerId: customer.id, name: input.name.trim(), phone: input.phone.trim(), address: input.address.trim(),
-        note: input.note?.trim() ?? "", subtotal: quote.subtotal, deliveryFee: quote.deliveryFee, total: quote.total,
+        customerId: customer.id, name: input.name.trim(), phone: input.phone.trim(), address: "",
+        note: input.note?.trim() ?? "", subtotal: quote.subtotal, deliveryFee: 0, total: quote.total,
+        fulfillmentMethod: "branch_pickup",
       }).returning();
       await tx.insert(nextOrderItems).values(quote.items.map((item) => ({ orderId: order.id, productId: item.productId, snapshot: item })));
       const quantities = new Map<number, number>();
@@ -381,6 +379,7 @@ async function orders() {
   return rows.map((order) => ({
     id: order.id, name: order.name, phone: order.phone, address: order.address, note: order.note,
     status: order.status, subtotal: order.subtotal, deliveryFee: order.deliveryFee, total: order.total,
+    fulfillmentMethod: order.fulfillmentMethod ?? null,
     createdAt: order.createdAt.toISOString(), items: items.filter((i) => i.orderId === order.id).map((i) => i.snapshot),
   }));
 }
@@ -409,7 +408,7 @@ router.get("/next/admin/customers", async (_req, res) => {
 router.get("/next/admin/settings", async (_req, res) => res.json(await settings()));
 router.put("/next/admin/settings", async (req, res) => {
   const parsed = UpdateNextSettingsBody.safeParse(req.body);
-  if (!parsed.success || !Number.isSafeInteger(parsed.data.deliveryFee)) return void problem(res, 400, "الإعدادات غير صالحة");
+  if (!parsed.success) return void problem(res, 400, "الإعدادات غير صالحة");
   await db.insert(nextSettings).values({ id: 1, ...parsed.data })
     .onConflictDoUpdate({ target: nextSettings.id, set: parsed.data });
   res.json(await settings());

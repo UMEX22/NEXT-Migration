@@ -240,7 +240,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/StoreSettings" }
+            schema: { $ref: "#/components/schemas/StoreSettingsUpdate" }
       responses:
         "200":
           description: Updated
@@ -345,12 +345,11 @@ components:
         total: { type: integer }
     OrderInput:
       type: object
-      required: [items, name, phone, address]
+      required: [items, name, phone]
       properties:
         items: { type: array, minItems: 1, items: { $ref: "#/components/schemas/CartLineInput" } }
         name: { type: string, minLength: 2 }
         phone: { type: string, minLength: 6 }
-        address: { type: string, minLength: 5 }
         note: { type: string }
     OrderReceipt:
       type: object
@@ -361,7 +360,7 @@ components:
         total: { type: integer }
     AdminOrder:
       type: object
-      required: [id, name, phone, address, note, status, subtotal, deliveryFee, total, createdAt, items]
+      required: [id, name, phone, address, note, status, subtotal, deliveryFee, total, fulfillmentMethod, createdAt, items]
       properties:
         id: { type: integer }
         name: { type: string }
@@ -372,6 +371,7 @@ components:
         subtotal: { type: integer }
         deliveryFee: { type: integer }
         total: { type: integer }
+        fulfillmentMethod: { type: ["string", "null"] }
         createdAt: { type: string }
         items: { type: array, items: { $ref: "#/components/schemas/QuotedLine" } }
     OrderStatusInput:
@@ -390,7 +390,7 @@ components:
         totalSpent: { type: integer }
     StoreSettings:
       type: object
-      required: [businessName, phone, email, address, hours, whatsapp, facebook, instagram, deliveryNote, deliveryFee]
+      required: [businessName, phone, email, address, hours, whatsapp, facebook, instagram]
       properties:
         businessName: { type: string }
         phone: { type: string }
@@ -400,8 +400,18 @@ components:
         whatsapp: { type: string }
         facebook: { type: string }
         instagram: { type: string }
-        deliveryNote: { type: string }
-        deliveryFee: { type: integer, minimum: 0 }
+    StoreSettingsUpdate:
+      type: object
+      required: [businessName, phone, email, address, hours, whatsapp, facebook, instagram]
+      properties:
+        businessName: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        address: { type: string }
+        hours: { type: string }
+        whatsapp: { type: string }
+        facebook: { type: string }
+        instagram: { type: string }
     AdminMe:
       type: object
       required: [id, role]

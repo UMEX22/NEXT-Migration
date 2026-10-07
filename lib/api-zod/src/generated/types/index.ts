@@ -31,4 +31,5 @@ export * from './productInput';
 export * from './productInputSpecs';
 export * from './quotedLine';
 export * from './storeSettings';
+export * from './storeSettingsUpdate';
 export * from './variant';

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Save, Store, Truck, Share2, Loader2, Phone } from 'lucide-react';
+import { Save, Store, Share2, Loader2, Phone } from 'lucide-react';
 import { useGetNextAdminSettings, useUpdateSettings } from '@/hooks/use-api';
 import { AdminFormErrorSummary } from '@/components/AdminFormErrorSummary';
 import { Button } from '@/components/ui/button';
@@ -18,11 +18,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  FormDescription,
 } from "@/components/ui/form";
 import {
   focusFirstAdminValidationError,
-  integerFormValue,
   isValidAdminPhone,
 } from '@/lib/admin-form-validation';
 
@@ -51,14 +49,6 @@ const settingsSchema = z.object({
   ),
   facebook: z.string(),
   instagram: z.string(),
-  deliveryFee: integerFormValue({
-    required: "يرجى إدخال رسوم التوصيل.",
-    invalid: "يرجى إدخال رسوم توصيل صحيحة.",
-    integer: "رسوم التوصيل يجب أن تكون عددًا صحيحًا.",
-    minimum: 0,
-    minimumMessage: "رسوم التوصيل يجب أن تكون صفرًا أو أكثر.",
-  }),
-  deliveryNote: z.string(),
 });
 
 type SettingsFormInput = z.input<typeof settingsSchema>;
@@ -70,7 +60,6 @@ const settingsValidationLabels = {
   email: 'البريد الإلكتروني',
   address: 'عنوان المتجر',
   whatsapp: 'رقم واتساب',
-  deliveryFee: 'رسوم التوصيل',
 };
 
 export default function AdminSettings() {
@@ -91,8 +80,6 @@ export default function AdminSettings() {
       whatsapp: '',
       facebook: '',
       instagram: '',
-      deliveryFee: 0,
-      deliveryNote: '',
     },
   });
 
@@ -109,8 +96,6 @@ export default function AdminSettings() {
         whatsapp: settings.whatsapp,
         facebook: settings.facebook,
         instagram: settings.instagram,
-        deliveryFee: settings.deliveryFee,
-        deliveryNote: settings.deliveryNote,
       });
       initialized.current = true;
     }
@@ -137,7 +122,7 @@ export default function AdminSettings() {
     <div className="p-6 md:p-10 space-y-8 overflow-y-auto">
       <div>
         <h1 className="text-3xl font-black mb-1">إعدادات المتجر</h1>
-        <p className="text-muted-foreground">تخصيص بيانات التواصل، الشحن، والروابط.</p>
+        <p className="text-muted-foreground">تخصيص بيانات التواصل، عنوان الفرع، والروابط.</p>
       </div>
 
       <Form {...form}>
@@ -265,46 +250,6 @@ export default function AdminSettings() {
                     <FormLabel>رابط X / تويتر</FormLabel>
                     <FormControl>
                       <Input dir="ltr" className="text-right bg-muted/50 font-mono text-sm" placeholder="https://..." {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-          </div>
-
-          {/* Delivery */}
-          <div className="bg-card border rounded-2xl p-6 md:p-8 shadow-sm">
-            <div className="flex items-center gap-3 mb-6 pb-4 border-b">
-              <Truck className="w-5 h-5 text-primary" />
-              <h2 className="text-xl font-bold">إعدادات الشحن</h2>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="deliveryFee"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>رسوم التوصيل (ج.م)</FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <Input type="number" className="bg-muted/50 font-mono text-lg" {...field} />
-                      </div>
-                    </FormControl>
-                    <FormDescription>0 يعني توصيل مجاني</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="deliveryNote"
-                render={({ field }) => (
-                  <FormItem className="md:col-span-2">
-                    <FormLabel>ملاحظة التوصيل (تظهر للعميل)</FormLabel>
-                    <FormControl>
-                      <Input className="bg-muted/50" placeholder="مثال: التوصيل خلال 2-4 أيام عمل" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

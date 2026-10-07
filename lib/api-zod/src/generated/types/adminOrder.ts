@@ -17,6 +17,8 @@ export interface AdminOrder {
   subtotal: number;
   deliveryFee: number;
   total: number;
+  /** @nullable */
+  fulfillmentMethod: string | null;
   createdAt: string;
   items: QuotedLine[];
 }

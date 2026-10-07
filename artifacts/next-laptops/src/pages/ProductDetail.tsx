@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'wouter';
 import { ShoppingCart, Check, AlertCircle, Image as ImageIcon } from 'lucide-react';
-import { useGetNextProduct, useGetNextSettings } from '@/hooks/use-api';
+import { useGetNextProduct } from '@/hooks/use-api';
 import { useCart } from '@/store/cartStore';
 import { Button } from '@/components/ui/button';
 import { ProductOptionTile } from '@/components/ProductOptionTile';
@@ -15,7 +15,6 @@ import NotFound from './not-found';
 export default function ProductDetail() {
   const { slug } = useParams();
   const { data: product, isLoading, isError } = useGetNextProduct(slug!);
-  const { data: settings } = useGetNextSettings();
   const { addItem } = useCart();
   
   const [activeImage, setActiveImage] = useState(0);
@@ -308,11 +307,9 @@ export default function ProductDetail() {
               </Button>
             )}
             
-            {settings?.deliveryNote && (
-              <p className="rounded-xl border border-info/20 bg-info-tint px-4 py-3 text-sm leading-6 text-text-secondary">
-                {settings.deliveryNote}
-              </p>
-            )}
+            <p className="rounded-xl border border-info/20 bg-info-tint px-4 py-3 text-sm leading-6 text-text-secondary">
+              متاح للحجز والاستلام من فرع NEXT.
+            </p>
           </div>
         </div>
       </div>

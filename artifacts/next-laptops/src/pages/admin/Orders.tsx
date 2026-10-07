@@ -22,24 +22,26 @@ export default function AdminOrders() {
   
   const { data: orders, isLoading } = useListNextAdminOrders();
 
-  const getStatusIcon = (status: string) => {
+  const getStatusIcon = (status: string, fulfillmentMethod?: string | null) => {
     switch(status) {
       case 'new': return <Clock className="w-3.5 h-3.5 text-muted-foreground" />;
       case 'confirmed': return <CheckCircle2 className="w-3.5 h-3.5 text-primary" />;
       case 'preparing': return <Package className="w-3.5 h-3.5 text-orange-500" />;
-      case 'shipped': return <Truck className="w-3.5 h-3.5 text-muted-foreground" />;
+      case 'shipped': return fulfillmentMethod === 'branch_pickup'
+        ? <Package className="w-3.5 h-3.5 text-muted-foreground" />
+        : <Truck className="w-3.5 h-3.5 text-muted-foreground" />;
       case 'completed': return <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />;
       case 'cancelled': return <XCircle className="w-3.5 h-3.5 text-destructive" />;
       default: return null;
     }
   };
 
-  const getStatusLabel = (status: string) => {
+  const getStatusLabel = (status: string, fulfillmentMethod?: string | null) => {
     switch(status) {
       case 'new': return 'جديد';
       case 'confirmed': return 'مؤكد';
       case 'preparing': return 'قيد التجهيز';
-      case 'shipped': return 'تم الشحن';
+      case 'shipped': return fulfillmentMethod === 'branch_pickup' ? 'جاهز للاستلام' : 'تم الشحن';
       case 'completed': return 'مكتمل';
       case 'cancelled': return 'ملغي';
       default: return status;
@@ -94,7 +96,7 @@ export default function AdminOrders() {
                 <SelectItem value="new">جديد</SelectItem>
                 <SelectItem value="confirmed">مؤكد</SelectItem>
                 <SelectItem value="preparing">قيد التجهيز</SelectItem>
-                <SelectItem value="shipped">تم الشحن</SelectItem>
+                <SelectItem value="shipped">تم الشحن / جاهز للاستلام</SelectItem>
                 <SelectItem value="completed">مكتمل</SelectItem>
                 <SelectItem value="cancelled">ملغي</SelectItem>
               </SelectContent>
@@ -149,7 +151,7 @@ export default function AdminOrders() {
                     <td className="px-6 py-4 font-mono font-medium" dir="ltr">{order.total.toLocaleString('en-EG')} ج.م</td>
                     <td className="px-6 py-4">
                       <Badge variant={getStatusVariant(order.status) as any} className="gap-1.5 font-normal">
-                        {getStatusIcon(order.status)} {getStatusLabel(order.status)}
+                        {getStatusIcon(order.status, order.fulfillmentMethod)} {getStatusLabel(order.status, order.fulfillmentMethod)}
                       </Badge>
                     </td>
                     <td className="px-6 py-4">

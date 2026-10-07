@@ -14,7 +14,5 @@ export interface OrderInput {
   name: string;
   /** @minLength 6 */
   phone: string;
-  /** @minLength 5 */
-  address: string;
   note?: string;
 }

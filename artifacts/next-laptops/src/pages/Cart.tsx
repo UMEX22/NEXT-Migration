@@ -153,26 +153,21 @@ export default function Cart() {
             
             <div className="space-y-4 mb-6 text-sm">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">المجموع الفرعي</span>
+                <span className="text-muted-foreground">إجمالي المنتجات</span>
                 <span className="font-mono font-medium" dir="ltr">
                   {subtotal === null ? (isQuoting ? '...' : '—') : `${subtotal.toLocaleString('en-EG')} ج.م`}
                 </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">رسوم الشحن</span>
-                <span className="text-muted-foreground text-xs">تحسب في الخطوة التالية</span>
               </div>
             </div>
             
             <Separator className="my-6" />
             
             <div className="flex justify-between items-end mb-8">
-              <span className="font-bold text-lg">المجموع التقريبي</span>
+              <span className="font-bold text-lg">الإجمالي</span>
               <div className="text-left">
                 <div className="text-2xl font-black font-mono text-primary" dir="ltr">
                   {subtotal === null ? (isQuoting ? '...' : '—') : `${subtotal.toLocaleString('en-EG')} ج.م`}
                 </div>
-                <div className="mt-1 text-xs text-muted-foreground">رسوم التوصيل تظهر عند إتمام الطلب.</div>
               </div>
             </div>
 
