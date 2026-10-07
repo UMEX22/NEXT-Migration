@@ -5,24 +5,15 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 const buttonVariants = cva(
   'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,border-color,box-shadow] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0' +
-    ' hover-elevate active-elevate-2',
+    ' hover-elevate active-elevate-2 next-button-hover',
   {
     variants: {
       variant: {
-        default:
-          // @replit: no hover, and add primary border
-          'bg-primary text-primary-foreground border border-primary-border',
+        default: 'bg-primary text-primary-foreground border border-primary-border',
         destructive:
           'bg-destructive text-destructive-foreground shadow-sm border-destructive-border',
-        outline:
-          // @replit Shows the background color of whatever card / sidebar / accent background it is inside of.
-          // Inherits the current text color. Uses shadow-xs. no shadow on active
-          // No hover state
-          ' border [border-color:var(--button-outline)] shadow-xs active:shadow-none ',
-        secondary:
-          // @replit border, no hover, no shadow, secondary border.
-          'border bg-secondary text-secondary-foreground border border-secondary-border ',
-        // @replit no hover, transparent border
+        outline: 'border [border-color:var(--button-outline)] shadow-xs active:shadow-none',
+        secondary: 'border bg-secondary text-secondary-foreground border-secondary-border',
         ghost: 'border border-transparent',
         link: 'text-primary underline-offset-4 hover:underline',
       },
@@ -50,7 +41,8 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button';
-      const usePrimaryGlow = variant === 'default' || variant === 'secondary' || variant === undefined;
+      const usePrimaryGlow =
+        variant === 'default' || variant === 'secondary' || variant === 'outline' || variant === undefined;
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}

@@ -33,7 +33,7 @@ export function ProductOptionTile({
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        'w-full min-w-0 rounded-xl border p-4 text-right text-sm transition-all sm:text-base',
+        'next-option-tile w-full min-w-0 rounded-xl border p-4 text-right text-sm sm:text-base',
         isSelected
           ? 'border-primary bg-primary text-primary-foreground ring-1 ring-primary'
           : disabled

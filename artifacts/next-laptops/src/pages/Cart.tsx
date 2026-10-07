@@ -118,7 +118,7 @@ export default function Cart() {
                 <div className="mt-auto flex justify-between items-center">
                   <div className="flex items-center gap-1 bg-muted rounded-lg p-1 border">
                     <button 
-                      className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-background transition-colors disabled:opacity-50"
+                      className="next-icon-control w-8 h-8 flex items-center justify-center rounded-md hover:bg-background transition-colors disabled:opacity-50"
                       onClick={() => updateQuantity(item.productId, item.quantity - 1, item.ram, item.storage)}
                       disabled={item.quantity <= 1}
                     >
@@ -126,7 +126,7 @@ export default function Cart() {
                     </button>
                     <span className="w-10 text-center font-bold font-mono">{item.quantity}</span>
                     <button 
-                      className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-background transition-colors"
+                      className="next-icon-control w-8 h-8 flex items-center justify-center rounded-md hover:bg-background transition-colors"
                       onClick={() => updateQuantity(item.productId, item.quantity + 1, item.ram, item.storage)}
                     >
                       <Plus className="w-4 h-4" />

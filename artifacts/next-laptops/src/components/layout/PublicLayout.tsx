@@ -26,16 +26,16 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </Link>
             
             <nav aria-label="التنقل الرئيسي" className="hidden items-center gap-5 text-sm font-medium lg:flex">
-              <Link href="/products" data-testid="link-nav-products" aria-current={location === '/products' ? 'page' : undefined} className={cn("transition-colors hover:text-primary", location === '/products' ? "text-primary" : "text-muted-foreground")}>
+              <Link href="/products" data-testid="link-nav-products" aria-current={location === '/products' ? 'page' : undefined} className={cn("next-nav-link transition-colors hover:text-primary", location === '/products' ? "text-primary" : "text-muted-foreground")}>
                 اللابتوبات
               </Link>
-              <Link href="/faq" data-testid="link-nav-faq" aria-current={location === '/faq' ? 'page' : undefined} className={cn("transition-colors hover:text-primary", location === '/faq' ? "text-primary" : "text-muted-foreground")}>
+              <Link href="/faq" data-testid="link-nav-faq" aria-current={location === '/faq' ? 'page' : undefined} className={cn("next-nav-link transition-colors hover:text-primary", location === '/faq' ? "text-primary" : "text-muted-foreground")}>
                 الأسئلة الشائعة
               </Link>
-              <Link href="/about" data-testid="link-nav-about" aria-current={location === '/about' ? 'page' : undefined} className={cn("transition-colors hover:text-primary", location === '/about' ? "text-primary" : "text-muted-foreground")}>
+              <Link href="/about" data-testid="link-nav-about" aria-current={location === '/about' ? 'page' : undefined} className={cn("next-nav-link transition-colors hover:text-primary", location === '/about' ? "text-primary" : "text-muted-foreground")}>
                 من نحن
               </Link>
-              <Link href="/contact" data-testid="link-nav-contact" aria-current={location === '/contact' ? 'page' : undefined} className={cn("transition-colors hover:text-primary", location === '/contact' ? "text-primary" : "text-muted-foreground")}>
+              <Link href="/contact" data-testid="link-nav-contact" aria-current={location === '/contact' ? 'page' : undefined} className={cn("next-nav-link transition-colors hover:text-primary", location === '/contact' ? "text-primary" : "text-muted-foreground")}>
                 تواصل معنا
               </Link>
             </nav>
@@ -47,16 +47,16 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               href={`tel:${BRAND_CONTACT.phonePrimary}`}
               data-testid="link-header-phone"
               aria-label={`اتصل بنا ${BRAND_CONTACT.phonePrimary}`}
-              className="flex h-10 items-center gap-2 rounded-full px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="next-icon-control flex h-10 items-center gap-2 rounded-full px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               dir="ltr"
             >
               <Phone aria-hidden="true" className="h-5 w-5" />
               <span className="hidden font-mono text-xs font-bold xl:inline">{BRAND_CONTACT.phonePrimary}</span>
             </a>
-            <Link href="/products" data-testid="link-header-search" aria-label="البحث في الأجهزة" title="البحث في الأجهزة" className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+            <Link href="/products" data-testid="link-header-search" aria-label="البحث في الأجهزة" title="البحث في الأجهزة" className="next-icon-control flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
               <Search aria-hidden="true" className="h-5 w-5" />
             </Link>
-            <Link href="/cart" data-testid="link-header-cart" aria-label={`عربة التسوق${totalItems > 0 ? `، ${totalItems} منتجات` : ''}`} className="relative flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+            <Link href="/cart" data-testid="link-header-cart" aria-label={`عربة التسوق${totalItems > 0 ? `، ${totalItems} منتجات` : ''}`} className="next-icon-control relative flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
               <ShoppingCart aria-hidden="true" className="h-5 w-5" />
               {totalItems > 0 && (
                 <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
@@ -70,7 +70,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               aria-label={mobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-muted lg:hidden"
+              className="next-icon-control flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-muted lg:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               {mobileMenuOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
@@ -82,16 +82,16 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         {mobileMenuOpen && (
           <div id="mobile-navigation" className="border-t border-border-light bg-background lg:hidden">
             <nav aria-label="التنقل" className="flex flex-col gap-1 p-3 text-sm font-medium">
-              <Link href="/products" data-testid="link-mobile-products" onClick={closeMenu} className="rounded-lg px-3 py-3 text-muted-foreground hover:bg-muted hover:text-primary">
+              <Link href="/products" data-testid="link-mobile-products" onClick={closeMenu} className="next-nav-link rounded-lg px-3 py-3 text-muted-foreground hover:bg-muted hover:text-primary">
                 اللابتوبات
               </Link>
-              <Link href="/faq" data-testid="link-mobile-faq" onClick={closeMenu} className="rounded-lg px-3 py-3 text-muted-foreground hover:bg-muted hover:text-primary">
+              <Link href="/faq" data-testid="link-mobile-faq" onClick={closeMenu} className="next-nav-link rounded-lg px-3 py-3 text-muted-foreground hover:bg-muted hover:text-primary">
                 الأسئلة الشائعة
               </Link>
-              <Link href="/about" data-testid="link-mobile-about" onClick={closeMenu} className="rounded-lg px-3 py-3 text-muted-foreground hover:bg-muted hover:text-primary">
+              <Link href="/about" data-testid="link-mobile-about" onClick={closeMenu} className="next-nav-link rounded-lg px-3 py-3 text-muted-foreground hover:bg-muted hover:text-primary">
                 من نحن
               </Link>
-              <Link href="/contact" data-testid="link-mobile-contact" onClick={closeMenu} className="rounded-lg px-3 py-3 text-muted-foreground hover:bg-muted hover:text-primary">
+              <Link href="/contact" data-testid="link-mobile-contact" onClick={closeMenu} className="next-nav-link rounded-lg px-3 py-3 text-muted-foreground hover:bg-muted hover:text-primary">
                 تواصل معنا
               </Link>
               <div className="px-3 py-2"><ThemeToggle /></div>
@@ -118,17 +118,17 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div>
             <h3 className="text-foreground font-bold mb-4">المتجر</h3>
             <ul className="space-y-3 text-sm">
-              <li><Link href="/products" className="hover:text-primary transition-colors">تصفح الأجهزة</Link></li>
-              <li><Link href="/cart" className="hover:text-primary transition-colors">عربة التسوق</Link></li>
+              <li><Link href="/products" className="inline-block next-nav-link hover:text-primary transition-colors">تصفح الأجهزة</Link></li>
+              <li><Link href="/cart" className="inline-block next-nav-link hover:text-primary transition-colors">عربة التسوق</Link></li>
             </ul>
           </div>
           
           <div>
             <h3 className="text-foreground font-bold mb-4">المعلومات</h3>
             <ul className="space-y-3 text-sm">
-              <li><Link href="/about" className="hover:text-primary transition-colors">عن المتجر</Link></li>
-              <li><Link href="/faq" className="hover:text-primary transition-colors">الأسئلة الشائعة</Link></li>
-              <li><Link href="/contact" className="hover:text-primary transition-colors">تواصل معنا</Link></li>
+              <li><Link href="/about" className="inline-block next-nav-link hover:text-primary transition-colors">عن المتجر</Link></li>
+              <li><Link href="/faq" className="inline-block next-nav-link hover:text-primary transition-colors">الأسئلة الشائعة</Link></li>
+              <li><Link href="/contact" className="inline-block next-nav-link hover:text-primary transition-colors">تواصل معنا</Link></li>
             </ul>
           </div>
           
@@ -165,7 +165,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         </div>
         <div className="container mx-auto mt-10 flex flex-col items-center justify-between gap-3 border-t border-background/10 px-4 pt-6 text-sm sm:flex-row">
           <p>© {new Date().getFullYear()} NEXT Laptops.</p>
-          <Link href="/products" data-testid="link-footer-catalog" className="hover:text-primary-light">تصفح الكتالوج</Link>
+          <Link href="/products" data-testid="link-footer-catalog" className="inline-block next-nav-link hover:text-primary-light">تصفح الكتالوج</Link>
         </div>
       </footer>
     </div>

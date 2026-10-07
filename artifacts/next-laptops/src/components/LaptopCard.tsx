@@ -15,7 +15,7 @@ export function LaptopCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/product/${product.slug}`}
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-card-border bg-card transition-shadow hover:shadow-lg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="next-product-card group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-card-border bg-card focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-background-secondary p-5">
         {product.images?.[0] ? (
@@ -23,7 +23,7 @@ export function LaptopCard({ product }: { product: Product }) {
             src={product.images[0]}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+            className="next-product-card__image h-full w-full object-contain"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
@@ -80,7 +80,7 @@ export function LaptopCard({ product }: { product: Product }) {
             className="inline-flex shrink-0 items-center gap-2 font-semibold text-primary"
           >
             تفاصيل الجهاز
-            <ArrowLeft aria-hidden="true" className="h-5 w-5 transition-transform group-hover:-translate-x-1" />
+            <ArrowLeft aria-hidden="true" className="next-product-card__arrow h-5 w-5" />
           </span>
         </div>
       </div>

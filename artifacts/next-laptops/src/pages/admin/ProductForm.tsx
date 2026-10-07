@@ -1060,7 +1060,7 @@ export default function AdminProductForm() {
                     <button 
                       type="button" 
                       onClick={() => removeImage(idx)}
-                       className="absolute top-1 left-1 w-6 h-6 bg-destructive text-destructive-foreground rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
+                       className="next-icon-control absolute top-1 left-1 w-6 h-6 bg-destructive text-destructive-foreground rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>

@@ -45,7 +45,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           aria-expanded={mobileMenuOpen}
           aria-controls="admin-mobile-navigation"
           onClick={() => setMobileMenuOpen((open) => !open)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          className="next-icon-control flex h-10 w-10 items-center justify-center rounded-lg hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
           {mobileMenuOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
         </button>
@@ -61,7 +61,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                   <span
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
+                      "next-nav-link flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
                       isActive
                         ? "bg-primary text-primary-foreground"
                         : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
@@ -102,7 +102,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 <span
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                  "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
+                  "next-nav-link flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
                   isActive 
                     ? "bg-primary text-primary-foreground" 
                     : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"

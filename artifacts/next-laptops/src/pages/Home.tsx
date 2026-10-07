@@ -182,7 +182,7 @@ export default function Home() {
               {categories.map((category, index) => {
                 const count = availableProducts.filter((product) => product.category === category).length;
                 return (
-                  <Link key={category} href={`/products?category=${encodeURIComponent(category)}`} data-testid={`link-home-category-${index}`} className="group flex min-h-32 items-end justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary hover:bg-accent">
+                  <Link key={category} href={`/products?category=${encodeURIComponent(category)}`} data-testid={`link-home-category-${index}`} className="next-card-action group flex min-h-32 items-end justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary hover:bg-accent">
                     <div>
                       <span className="font-mono text-xs text-primary">0{index + 1}</span>
                       <h3 data-testid={`text-home-category-${index}`} className="mt-3 text-xl font-bold">{category}</h3>

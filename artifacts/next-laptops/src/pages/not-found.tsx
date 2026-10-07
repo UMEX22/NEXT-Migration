@@ -14,7 +14,7 @@ export default function NotFound() {
           عذراً، الصفحة التي تبحث عنها غير موجودة أو تم نقلها.
         </p>
         <div className="pt-4">
-          <a href={isAdmin ? "/admin" : "/"} className="inline-flex items-center justify-center rounded-xl bg-primary text-primary-foreground h-12 px-8 font-medium transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+          <a href={isAdmin ? "/admin" : "/"} data-next-glow="true" className="next-button-hover inline-flex items-center justify-center rounded-xl bg-primary text-primary-foreground h-12 px-8 font-medium transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
             {isAdmin ? "العودة للوحة التحكم" : "العودة للرئيسية"}
           </a>
         </div>

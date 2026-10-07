@@ -185,7 +185,7 @@ export default function ProductDetail() {
                   aria-pressed={activeImage === idx}
                   onClick={() => setActiveImage(idx)}
                   className={cn(
-                    "flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-surface p-2",
+                     "next-icon-control flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-surface p-2",
                     activeImage === idx ? "border-primary" : "border-transparent hover:border-border"
                   )}
                 >

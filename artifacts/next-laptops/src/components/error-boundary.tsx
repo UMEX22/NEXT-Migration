@@ -55,7 +55,8 @@ function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
         <button
           type="button"
           onClick={resetError}
-          className="mt-4 rounded bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary-dark"
+          data-next-glow="true"
+          className="next-button-hover mt-4 rounded bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary-dark"
         >
           Try again
         </button>

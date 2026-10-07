@@ -135,7 +135,7 @@ export default function AdminDashboard() {
         <div className="lg:col-span-2 bg-card border rounded-2xl overflow-hidden shadow-sm flex flex-col">
           <div className="p-6 border-b flex justify-between items-center bg-muted/20">
             <h2 className="font-bold text-lg">أحدث الطلبات</h2>
-            <Link href="/admin/orders" className="text-sm text-primary hover:underline flex items-center">
+            <Link href="/admin/orders" className="next-nav-link text-sm text-primary hover:underline flex items-center">
               عرض الكل <ArrowUpRight className="w-4 h-4 ml-1" />
             </Link>
           </div>
@@ -159,7 +159,7 @@ export default function AdminDashboard() {
                   summary?.recentOrders.map(order => (
                     <tr key={order.id} className="hover:bg-muted/30 transition-colors">
                       <td className="px-6 py-4 font-mono font-medium">
-                        <Link href={`/admin/orders/${order.id}`} className="text-primary hover:underline">
+                        <Link href={`/admin/orders/${order.id}`} className="next-nav-link text-primary hover:underline">
                           #{order.id}
                         </Link>
                       </td>
@@ -187,7 +187,7 @@ export default function AdminDashboard() {
             <h2 className="font-bold text-lg mb-4">إجراءات سريعة</h2>
             <div className="space-y-3">
               <Link href="/admin/products/new">
-                <button className="w-full text-right p-4 rounded-xl border hover:border-primary hover:bg-primary/5 transition-colors flex items-center justify-between group">
+                <button className="next-card-action w-full text-right p-4 rounded-xl border hover:border-primary hover:bg-primary/5 transition-colors flex items-center justify-between group">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                       <Package className="w-4 h-4" />
@@ -198,7 +198,7 @@ export default function AdminDashboard() {
                 </button>
               </Link>
               <Link href="/admin/settings">
-                <button className="w-full text-right p-4 rounded-xl border hover:border-primary hover:bg-primary/5 transition-colors flex items-center justify-between group">
+                <button className="next-card-action w-full text-right p-4 rounded-xl border hover:border-primary hover:bg-primary/5 transition-colors flex items-center justify-between group">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center">
                       <TrendingUp className="w-4 h-4" />
