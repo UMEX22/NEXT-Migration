@@ -143,7 +143,7 @@ export default function Home() {
             </Link>
           </div>
           {isLoading ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 3 }, (_, index) => <div key={index} className="overflow-hidden rounded-2xl border bg-card"><Skeleton className="aspect-[4/3] w-full rounded-none" /><div className="space-y-4 p-5"><Skeleton className="h-6 w-2/3" /><Skeleton className="h-4 w-full" /><Skeleton className="h-10 w-full" /></div></div>)}
             </div>
           ) : isError ? (
@@ -160,7 +160,7 @@ export default function Home() {
               <Link href="/products" data-testid="link-home-empty-catalog" className="mt-3 inline-block text-sm font-bold text-primary hover:underline">فتح الكتالوج</Link>
             </div>
           ) : (
-            <div data-testid="grid-home-featured-products" className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div data-testid="grid-home-featured-products" className="grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {featured.map((product) => <LaptopCard key={product.id} product={product} />)}
             </div>
           )}
