@@ -153,7 +153,7 @@ export const GetNextSettingsResponse = zod.object({
 export const quoteNextCartBodyItemsItemQuantityMax = 20;
 
 
-
+export const quoteNextCartBodyFulfillmentMethodDefault = `branch_pickup`;
 
 export const QuoteNextCartBody = zod.object({
   "items": zod.array(zod.object({
@@ -161,7 +161,8 @@ export const QuoteNextCartBody = zod.object({
   "quantity": zod.number().int().min(1).max(quoteNextCartBodyItemsItemQuantityMax),
   "ram": zod.string().optional(),
   "storage": zod.string().optional()
-})).min(1)
+})).min(1),
+  "fulfillmentMethod": zod.enum(['branch_pickup', 'delivery']).default(quoteNextCartBodyFulfillmentMethodDefault)
 })
 
 export const QuoteNextCartResponse = zod.object({
@@ -200,6 +201,8 @@ export const PlaceNextOrderBody = zod.object({
 })).min(1),
   "name": zod.string().min(placeNextOrderBodyNameMin),
   "phone": zod.string().min(placeNextOrderBodyPhoneMin),
+  "fulfillmentMethod": zod.enum(['branch_pickup', 'delivery']),
+  "address": zod.string().optional(),
   "note": zod.string().optional()
 })
 

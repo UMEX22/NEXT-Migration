@@ -3,7 +3,7 @@ import { useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Loader2, ShieldCheck, MapPin, AlertCircle, RefreshCw } from 'lucide-react';
+import { Loader2, ShieldCheck, MapPin, Truck, AlertCircle, RefreshCw } from 'lucide-react';
 import { useCart } from '@/store/cartStore';
 import { useCartQuote, usePlaceOrder } from '@/hooks/use-api';
 import type { CartQuote } from '@workspace/api-client-react';
@@ -24,7 +24,17 @@ import {
 const checkoutSchema = z.object({
   name: z.string().min(2, "الاسم يجب أن يكون حرفين على الأقل"),
   phone: z.string().min(6, "رقم الجوال غير صحيح").max(20, "رقم الجوال طويل جداً"),
+  fulfillmentMethod: z.enum(["branch_pickup", "delivery"]),
+  address: z.string().optional(),
   note: z.string().optional(),
+}).superRefine((values, context) => {
+  if (values.fulfillmentMethod === "delivery" && !values.address?.trim()) {
+    context.addIssue({
+      code: "custom",
+      path: ["address"],
+      message: "أدخل عنوان التوصيل بالتفصيل",
+    });
+  }
 });
 
 type CheckoutFormValues = z.infer<typeof checkoutSchema>;
@@ -37,6 +47,17 @@ export default function Checkout() {
   const getQuote = useCartQuote();
   const requestSequence = useRef(0);
   const placeOrder = usePlaceOrder();
+  const form = useForm<CheckoutFormValues>({
+    resolver: zodResolver(checkoutSchema),
+    defaultValues: {
+      name: '',
+      phone: '',
+      fulfillmentMethod: 'branch_pickup',
+      address: '',
+      note: '',
+    },
+  });
+  const fulfillmentMethod = form.watch("fulfillmentMethod");
 
   const refreshQuote = useCallback(() => {
     if (items.length === 0) {
@@ -56,6 +77,7 @@ export default function Checkout() {
           ram: item.ram,
           storage: item.storage,
         })),
+        fulfillmentMethod,
       },
     }, {
       onSuccess: (data) => {
@@ -65,7 +87,7 @@ export default function Checkout() {
         if (sequence === requestSequence.current) setQuoteError(true);
       },
     });
-  }, [items, getQuote.mutate]);
+  }, [items, getQuote.mutate, fulfillmentMethod]);
 
   useEffect(() => {
     if (items.length === 0) {
@@ -80,15 +102,6 @@ export default function Checkout() {
 
   const quoting = getQuote.isPending;
 
-  const form = useForm<CheckoutFormValues>({
-    resolver: zodResolver(checkoutSchema),
-    defaultValues: {
-      name: '',
-      phone: '',
-      note: '',
-    },
-  });
-
   const onSubmit = (data: CheckoutFormValues) => {
     if (!quote || quoting) return;
     placeOrder.mutate({
@@ -101,6 +114,8 @@ export default function Checkout() {
         })),
         name: data.name,
         phone: data.phone,
+        fulfillmentMethod: data.fulfillmentMethod,
+        address: data.fulfillmentMethod === "delivery" ? data.address?.trim() ?? "" : "",
         note: data.note,
       }
     }, {
@@ -128,13 +143,64 @@ export default function Checkout() {
             
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="fulfillmentMethod"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-base font-bold">طريقة الاستلام</FormLabel>
+                      <FormControl>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${field.value === "branch_pickup" ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"}`}>
+                            <input
+                              type="radio"
+                              name={field.name}
+                              value="branch_pickup"
+                              checked={field.value === "branch_pickup"}
+                              onChange={() => field.onChange("branch_pickup")}
+                              onBlur={field.onBlur}
+                              data-testid="input-fulfillment-pickup"
+                              className="mt-1 accent-foreground"
+                            />
+                            <span>
+                              <span className="block font-bold">الحجز والاستلام من الفرع</span>
+                              <span className="mt-1 block text-sm text-muted-foreground">مجاناً من فرع NEXT</span>
+                            </span>
+                          </label>
+                          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${field.value === "delivery" ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"}`}>
+                            <input
+                              type="radio"
+                              name={field.name}
+                              value="delivery"
+                              checked={field.value === "delivery"}
+                              onChange={() => field.onChange("delivery")}
+                              onBlur={field.onBlur}
+                              data-testid="input-fulfillment-delivery"
+                              className="mt-1 accent-foreground"
+                            />
+                            <span>
+                              <span className="block font-bold">التوصيل إلى العنوان</span>
+                              <span className="mt-1 block text-sm text-muted-foreground">رسوم ثابتة 300 ج.م</span>
+                            </span>
+                          </label>
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
                 <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
                   <p className="flex items-center gap-2 font-bold text-foreground">
-                    <MapPin aria-hidden="true" className="h-4 w-4 text-primary" />
-                    الحجز والاستلام من الفرع
+                    {fulfillmentMethod === "delivery"
+                      ? <Truck aria-hidden="true" className="h-4 w-4 text-primary" />
+                      : <MapPin aria-hidden="true" className="h-4 w-4 text-primary" />}
+                    {fulfillmentMethod === "delivery" ? "التوصيل إلى عنوانك" : "الحجز والاستلام من الفرع"}
                   </p>
                   <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                    أدخل بيانات التواصل لتأكيد حجزك واستلام الطلب من فرع NEXT.
+                    {fulfillmentMethod === "delivery"
+                      ? "تُضاف رسوم توصيل ثابتة قدرها 300 ج.م إلى إجمالي الطلب."
+                      : "أدخل بيانات التواصل لتأكيد حجزك واستلام الطلب من فرع NEXT."}
                   </p>
                 </div>
                 
@@ -168,6 +234,28 @@ export default function Checkout() {
                   />
                 </div>
 
+                {fulfillmentMethod === "delivery" && (
+                  <FormField
+                    control={form.control}
+                    name="address"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-base font-bold">عنوان التوصيل</FormLabel>
+                        <FormControl>
+                          <Input
+                            data-testid="input-delivery-address"
+                            placeholder="المحافظة، المنطقة، الشارع، ورقم المبنى"
+                            className="h-12 bg-muted/50"
+                            autoComplete="street-address"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+
                 <FormField
                   control={form.control}
                   name="note"
@@ -190,17 +278,20 @@ export default function Checkout() {
                     disabled={placeOrder.isPending || quoting || !quote}
                   >
                     {placeOrder.isPending ? (
-                      <><Loader2 className="w-5 h-5 ml-2 animate-spin" /> جاري تأكيد الحجز...</>
+                      <><Loader2 className="w-5 h-5 ml-2 animate-spin" /> جاري تأكيد الطلب...</>
                     ) : quoting ? (
                       <><Loader2 className="w-5 h-5 ml-2 animate-spin" /> جاري التحقق من الأسعار...</>
                     ) : quote ? (
-                      <>تأكيد الحجز</>
+                      <>{fulfillmentMethod === "delivery" ? "تأكيد الطلب" : "تأكيد الحجز"}</>
                     ) : (
                       <>تحقق من الأسعار قبل التأكيد</>
                     )}
                   </Button>
                   <p className="text-center text-sm text-muted-foreground mt-4 flex items-center justify-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4" /> سيتم التواصل معك لتأكيد الحجز والاستلام من فرع NEXT.
+                    <ShieldCheck className="w-4 h-4" />
+                    {fulfillmentMethod === "delivery"
+                      ? "سيتم التواصل معك لتأكيد طلب التوصيل."
+                      : "سيتم التواصل معك لتأكيد الحجز والاستلام من فرع NEXT."}
                   </p>
                 </div>
               </form>
@@ -265,6 +356,14 @@ export default function Checkout() {
                 <span>المجموع الفرعي</span>
                 <span className="font-mono font-medium">
                   {quoting ? <Skeleton className="w-20 h-5 bg-muted" /> : quote ? `${quote.subtotal.toLocaleString('en-EG')} ج.م` : '—'}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>{fulfillmentMethod === "delivery" ? "رسوم التوصيل" : "رسوم الاستلام من الفرع"}</span>
+                <span data-testid="text-fulfillment-fee" className="font-mono font-medium">
+                  {quoting ? <Skeleton className="w-20 h-5 bg-muted" /> : quote
+                    ? quote.deliveryFee === 0 ? 'مجاناً' : `${quote.deliveryFee.toLocaleString('en-EG')} ج.م`
+                    : '—'}
                 </span>
               </div>
             </div>

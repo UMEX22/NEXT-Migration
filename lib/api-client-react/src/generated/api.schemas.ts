@@ -78,9 +78,18 @@ export interface CartLineInput {
   storage?: string;
 }
 
+export type CartInputFulfillmentMethod = typeof CartInputFulfillmentMethod[keyof typeof CartInputFulfillmentMethod];
+
+
+export const CartInputFulfillmentMethod = {
+  branch_pickup: 'branch_pickup',
+  delivery: 'delivery',
+} as const;
+
 export interface CartInput {
   /** @minItems 1 */
   items: CartLineInput[];
+  fulfillmentMethod?: CartInputFulfillmentMethod;
 }
 
 export interface QuotedLine {
@@ -102,6 +111,14 @@ export interface CartQuote {
   total: number;
 }
 
+export type OrderInputFulfillmentMethod = typeof OrderInputFulfillmentMethod[keyof typeof OrderInputFulfillmentMethod];
+
+
+export const OrderInputFulfillmentMethod = {
+  branch_pickup: 'branch_pickup',
+  delivery: 'delivery',
+} as const;
+
 export interface OrderInput {
   /** @minItems 1 */
   items: CartLineInput[];
@@ -109,6 +126,8 @@ export interface OrderInput {
   name: string;
   /** @minLength 6 */
   phone: string;
+  fulfillmentMethod: OrderInputFulfillmentMethod;
+  address?: string;
   note?: string;
 }
 

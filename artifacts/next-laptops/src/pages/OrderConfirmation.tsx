@@ -28,12 +28,12 @@ export default function OrderConfirmation() {
             فريقنا يقوم حالياً بمراجعة طلبك والتأكد من توفر الأجهزة بالترتيب المطلوب.
           </li>
           <li className="relative pr-8 before:absolute before:right-0 before:top-2 before:w-5 before:h-5 before:bg-background before:border-2 before:border-muted-foreground before:rounded-full">
-            <strong className="text-foreground block mb-1">تأكيد الحجز عبر الهاتف</strong>
-            سنتواصل معك قريباً على رقم الجوال المسجل لتأكيد الحجز.
+            <strong className="text-foreground block mb-1">تأكيد الطلب عبر الهاتف</strong>
+            سنتواصل معك قريباً على رقم الجوال المسجل لتأكيد الطلب وطريقة الاستلام.
           </li>
           <li className="relative pr-8 before:absolute before:right-0 before:top-2 before:w-5 before:h-5 before:bg-background before:border-2 before:border-muted-foreground before:rounded-full">
-            <strong className="text-foreground block mb-1">الاستلام من الفرع</strong>
-            بعد التأكيد، سيكون طلبك جاهزاً للاستلام من فرع NEXT.
+            <strong className="text-foreground block mb-1">التوصيل أو الاستلام من الفرع</strong>
+            سيتم تجهيز طلبك حسب الطريقة التي اخترتها. رسوم التوصيل 300 ج.م، والاستلام من الفرع مجاني.
           </li>
         </ul>
       </div>

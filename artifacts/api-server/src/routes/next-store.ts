@@ -14,6 +14,8 @@ import { nextImage, signNextImage } from "../lib/nextImages";
 const router: IRouter = Router();
 type Product = typeof nextProducts.$inferSelect;
 type Item = { productId: number; quantity: number; ram?: string; storage?: string };
+type FulfillmentMethod = "branch_pickup" | "delivery";
+const DELIVERY_FEE = 300;
 const ADMIN_SESSION_COOKIE = "next_admin_session";
 const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
@@ -114,7 +116,7 @@ async function settings() {
     facebook: data?.facebook ?? "", instagram: data?.instagram ?? "",
   };
 }
-function calculate(products: Product[], items: Item[]) {
+function calculate(products: Product[], items: Item[], fulfillmentMethod: FulfillmentMethod = "branch_pickup") {
   if (!items.length || items.length > 30) throw new Error("السلة غير صالحة");
   const usage = new Map<string, number>();
   const productUsage = new Map<number, number>();
@@ -154,7 +156,10 @@ function calculate(products: Product[], items: Item[]) {
   }
   const subtotal = lines.reduce((sum, line) => sum + line.total, 0);
   if (!Number.isSafeInteger(subtotal)) throw new Error("إجمالي غير صالح");
-  return { items: lines, subtotal, deliveryFee: 0, total: subtotal };
+  const deliveryFee = fulfillmentMethod === "delivery" ? DELIVERY_FEE : 0;
+  const total = subtotal + deliveryFee;
+  if (!Number.isSafeInteger(total)) throw new Error("إجمالي غير صالح");
+  return { items: lines, subtotal, deliveryFee, total };
 }
 function ids(items: Item[]) { return [...new Set(items.map((i) => i.productId))]; }
 async function requireNextAdmin(req: Request, res: Response, next: NextFunction) {
@@ -225,26 +230,31 @@ router.post("/next/quote", async (req, res) => {
   if (!parsed.success) return void problem(res, 400, "بيانات السلة غير صالحة");
   try {
     const products = await db.select().from(nextProducts).where(inArray(nextProducts.id, ids(parsed.data.items)));
-    res.json(calculate(products, parsed.data.items));
+    res.json(calculate(products, parsed.data.items, parsed.data.fulfillmentMethod));
   } catch (error) { problem(res, 409, (error as Error).message); }
 });
 router.post("/next/orders", async (req, res) => {
   const parsed = PlaceNextOrderBody.safeParse(req.body);
   if (!parsed.success) return void problem(res, 400, "تحقق من بيانات الطلب والاتصال");
   const input = parsed.data;
+  const address = input.fulfillmentMethod === "delivery" ? input.address?.trim() ?? "" : "";
+  if (input.fulfillmentMethod === "delivery" && !address) {
+    problem(res, 400, "أدخل عنوان التوصيل");
+    return;
+  }
   try {
     const receipt = await db.transaction(async (tx) => {
       // Lock product rows before re-reading option data and decrementing stock.
       const productIds = ids(input.items).sort((a, b) => a - b);
       await tx.execute(sql`SELECT id FROM next_products WHERE ${inArray(nextProducts.id, productIds)} FOR UPDATE`);
       const products = await tx.select().from(nextProducts).where(inArray(nextProducts.id, productIds));
-      const quote = calculate(products, input.items);
+      const quote = calculate(products, input.items, input.fulfillmentMethod);
       const [customer] = await tx.insert(nextCustomers).values({ name: input.name.trim(), phone: input.phone.trim() })
         .onConflictDoUpdate({ target: nextCustomers.phone, set: { name: input.name.trim() } }).returning();
       const [order] = await tx.insert(nextOrders).values({
-        customerId: customer.id, name: input.name.trim(), phone: input.phone.trim(), address: "",
-        note: input.note?.trim() ?? "", subtotal: quote.subtotal, deliveryFee: 0, total: quote.total,
-        fulfillmentMethod: "branch_pickup",
+        customerId: customer.id, name: input.name.trim(), phone: input.phone.trim(), address,
+        note: input.note?.trim() ?? "", subtotal: quote.subtotal, deliveryFee: quote.deliveryFee, total: quote.total,
+        fulfillmentMethod: input.fulfillmentMethod,
       }).returning();
       await tx.insert(nextOrderItems).values(quote.items.map((item) => ({ orderId: order.id, productId: item.productId, snapshot: item })));
       const quantities = new Map<number, number>();

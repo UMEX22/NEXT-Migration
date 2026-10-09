@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CartLineInput } from './cartLineInput';
+import type { OrderInputFulfillmentMethod } from './orderInputFulfillmentMethod';
 
 export interface OrderInput {
   /** @minItems 1 */
@@ -14,5 +15,7 @@ export interface OrderInput {
   name: string;
   /** @minLength 6 */
   phone: string;
+  fulfillmentMethod: OrderInputFulfillmentMethod;
+  address?: string;
   note?: string;
 }

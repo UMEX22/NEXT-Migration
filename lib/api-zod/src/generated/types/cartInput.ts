@@ -5,9 +5,11 @@
  * NEXT independent store API
  * OpenAPI spec version: 0.1.0
  */
+import type { CartInputFulfillmentMethod } from './cartInputFulfillmentMethod';
 import type { CartLineInput } from './cartLineInput';
 
 export interface CartInput {
   /** @minItems 1 */
   items: CartLineInput[];
+  fulfillmentMethod?: CartInputFulfillmentMethod;
 }

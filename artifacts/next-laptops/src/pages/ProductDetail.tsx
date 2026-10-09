@@ -308,7 +308,7 @@ export default function ProductDetail() {
             )}
             
             <p className="rounded-xl border border-info/20 bg-info-tint px-4 py-3 text-sm leading-6 text-text-secondary">
-              متاح للحجز والاستلام من فرع NEXT.
+              يمكنك الاختيار بين الاستلام المجاني من فرع NEXT أو التوصيل برسوم ثابتة 300 ج.م.
             </p>
           </div>
         </div>
