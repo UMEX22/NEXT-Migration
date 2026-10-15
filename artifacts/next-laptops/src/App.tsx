@@ -6,6 +6,7 @@ import { queryClient } from "@/lib/queryClient";
 import { CartProvider } from "@/store/cartStore";
 import { ThemeProvider } from 'next-themes';
 import { RouteTransitionEffects } from '@/components/RouteTransitionEffects';
+import { Toaster } from '@/components/ui/toaster';
 
 // Layouts
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -70,6 +71,7 @@ function AppRoutes() {
        <QueryClientProvider client={queryClient}>
         <CartProvider>
           <RouteTransitionEffects />
+          <Toaster />
           <Switch>
             {/* Public Routes */}
             <Route path="/">

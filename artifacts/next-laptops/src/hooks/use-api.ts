@@ -88,6 +88,7 @@ export function useCreateProduct() {
         toast({
           title: "تم الإضافة",
           description: "تم إضافة المنتج بنجاح",
+          className: "fixed left-4 right-auto top-4 w-[calc(100vw-2rem)] sm:bottom-auto sm:right-auto sm:top-4 sm:w-[400px]",
         });
         setLocation('/admin/products');
       },
