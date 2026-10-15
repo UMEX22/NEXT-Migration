@@ -78,7 +78,7 @@ export function OptionGroupPriceEditor({
                     value={option.label}
                     onChange={(event) => onLabelChange(index, event.target.value)}
                     onBlur={() => onLabelBlur(index)}
-                    placeholder={groupLabel === 'RAM' ? 'مثال: 16GB' : 'مثال: 512GB SSD'}
+                    placeholder={groupLabel === 'RAM' ? 'مثال: 16GB' : 'مثال: 512GB'}
                     dir="auto"
                     aria-invalid={Boolean(labelError)}
                   />

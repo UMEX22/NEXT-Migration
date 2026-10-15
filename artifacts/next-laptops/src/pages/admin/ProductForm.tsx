@@ -84,7 +84,11 @@ const productSchema = z.object({
   category: z.string(),
   cpu: z.string(),
   ram: z.string(),
+  ramType: z.string(),
+  ramTypeOther: z.string().max(80, 'النوع المخصص يجب ألا يتجاوز 80 حرفًا.'),
   storage: z.string(),
+  storageType: z.string(),
+  storageTypeOther: z.string().max(80, 'النوع المخصص يجب ألا يتجاوز 80 حرفًا.'),
   gpu: z.string(),
   display: z.string(),
   price: integerFormValue({
@@ -148,6 +152,12 @@ const productSchema = z.object({
 
   validateUniqueOptions(data.ramOptions, 'ramOptions', 'RAM');
   validateUniqueOptions(data.storageOptions, 'storageOptions', 'التخزين');
+  if (data.ramTypeOther.trim() && data.ramType !== 'Other') {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['ramTypeOther'], message: 'استخدم الوصف المخصص عند اختيار Other فقط.' });
+  }
+  if (data.storageTypeOther.trim() && data.storageType !== 'Other') {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['storageTypeOther'], message: 'استخدم الوصف المخصص عند اختيار Other فقط.' });
+  }
 
   const hasOptionChoices = data.ramOptions.length > 0 || data.storageOptions.length > 0;
   if (hasOptionChoices && data.variants.length === 0) {
@@ -225,7 +235,11 @@ function createEmptyProductFormValues(): ProductFormInput {
     category: '',
     cpu: '',
     ram: '',
+    ramType: '',
+    ramTypeOther: '',
     storage: '',
+    storageType: '',
+    storageTypeOther: '',
     gpu: '',
     display: '',
     price: 0,
@@ -250,6 +264,10 @@ const productValidationLabels = {
   images: 'صور المنتج',
   ramOptions: 'خيارات RAM',
   storageOptions: 'خيارات التخزين',
+  ramType: 'نوع الذاكرة RAM',
+  ramTypeOther: 'نوع ذاكرة مخصص',
+  storageType: 'نوع التخزين',
+  storageTypeOther: 'نوع تخزين مخصص',
 };
 
 type ExistingOptionGroup = {
@@ -405,7 +423,11 @@ export default function AdminProductForm() {
       category: product.category,
       cpu: product.cpu,
       ram: product.ram,
+      ramType: product.ramType ?? '',
+      ramTypeOther: product.ramTypeOther ?? '',
       storage: product.storage,
+      storageType: product.storageType ?? '',
+      storageTypeOther: product.storageTypeOther ?? '',
       gpu: product.gpu,
       display: product.display,
       price: product.price,
@@ -588,7 +610,11 @@ export default function AdminProductForm() {
       category: data.category,
       cpu: data.cpu,
       ram: data.ram,
+      ramType: data.ramType,
+      ramTypeOther: data.ramTypeOther.trim(),
       storage: data.storage,
+      storageType: data.storageType,
+      storageTypeOther: data.storageTypeOther.trim(),
       gpu: data.gpu,
       display: data.display,
       price: data.price,
@@ -766,12 +792,58 @@ export default function AdminProductForm() {
                 <FormField control={form.control} name="gpu" render={({ field }) => (
                   <FormItem><FormLabel>كرت الشاشة</FormLabel><FormControl><Input className="bg-muted/50 font-mono text-sm" dir="ltr" {...field} /></FormControl></FormItem>
                 )} />
+                <FormField control={form.control} name="ramType" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>نوع الذاكرة RAM</FormLabel>
+                    <Select value={field.value || 'none'} onValueChange={(value) => {
+                      const next = value === 'none' ? '' : value;
+                      field.onChange(next);
+                      if (next !== 'Other') form.setValue('ramTypeOther', '');
+                    }}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="اختر نوع الذاكرة" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="none">غير محدد</SelectItem>
+                        {['DDR3', 'DDR4', 'DDR5', 'Other'].map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}
+                        {field.value && !['DDR3', 'DDR4', 'DDR5', 'Other'].includes(field.value) && <SelectItem value={field.value}>قديم: {field.value}</SelectItem>}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )} />
                 <FormField control={form.control} name="ram" render={({ field }) => (
-                  <FormItem><FormLabel>الذاكرة (الأساسية)</FormLabel><FormControl><Input className="bg-muted/50 font-mono text-sm" dir="ltr" placeholder="16GB DDR5" {...field} /></FormControl></FormItem>
+                  <FormItem><FormLabel>سعة الذاكرة الأساسية</FormLabel><FormControl><Input className="bg-muted/50 font-mono text-sm" dir="ltr" placeholder="16GB" {...field} /></FormControl></FormItem>
+                )} />
+                {form.watch('ramType') === 'Other' && (
+                  <FormField control={form.control} name="ramTypeOther" render={({ field }) => (
+                    <FormItem><FormLabel>وصف نوع RAM الآخر (اختياري)</FormLabel><FormControl><Input className="bg-muted/50" maxLength={80} {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                )}
+                <FormField control={form.control} name="storageType" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>نوع التخزين</FormLabel>
+                    <Select value={field.value || 'none'} onValueChange={(value) => {
+                      const next = value === 'none' ? '' : value;
+                      field.onChange(next);
+                      if (next !== 'Other') form.setValue('storageTypeOther', '');
+                    }}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="اختر نوع التخزين" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="none">غير محدد</SelectItem>
+                        {['HDD', 'SSD', 'Other'].map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}
+                        {field.value && !['HDD', 'SSD', 'Other'].includes(field.value) && <SelectItem value={field.value}>قديم: {field.value}</SelectItem>}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
                 )} />
                 <FormField control={form.control} name="storage" render={({ field }) => (
-                  <FormItem><FormLabel>التخزين (الأساسي)</FormLabel><FormControl><Input className="bg-muted/50 font-mono text-sm" dir="ltr" placeholder="1TB NVMe SSD" {...field} /></FormControl></FormItem>
+                  <FormItem><FormLabel>سعة التخزين الأساسية</FormLabel><FormControl><Input className="bg-muted/50 font-mono text-sm" dir="ltr" placeholder="1TB" {...field} /></FormControl></FormItem>
                 )} />
+                {form.watch('storageType') === 'Other' && (
+                  <FormField control={form.control} name="storageTypeOther" render={({ field }) => (
+                    <FormItem><FormLabel>وصف نوع التخزين الآخر (اختياري)</FormLabel><FormControl><Input className="bg-muted/50" maxLength={80} {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                )}
                 <FormField control={form.control} name="display" render={({ field }) => (
                   <FormItem className="md:col-span-2"><FormLabel>الشاشة</FormLabel><FormControl><Input className="bg-muted/50 font-mono text-sm" dir="ltr" {...field} /></FormControl></FormItem>
                 )} />

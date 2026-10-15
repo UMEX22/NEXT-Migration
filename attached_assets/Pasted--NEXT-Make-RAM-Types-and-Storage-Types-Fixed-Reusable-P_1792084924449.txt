@@ -1,0 +1,97 @@
+# NEXT — Make RAM Types and Storage Types Fixed, Reusable Product Options
+
+Update the existing NEXT Admin dashboard's product creation and editing forms.
+
+I want RAM types and storage types to be predefined, persistent options that are always available in the form. The Admin should select from these options instead of typing the type manually every time.
+
+Inspect the current product schema, option groups, pricing logic, validation, and storefront product configuration before implementing changes.
+
+## 1. Fixed RAM Type Options
+
+Provide these predefined RAM types:
+
+- DDR3
+- DDR4
+- DDR5
+- Other
+
+Display them as selectable options in the product form.
+
+The Admin should be able to select the applicable RAM type for each product. These options must remain available when creating or editing any product, including after refreshing the page or restarting the application.
+
+## 2. Fixed Storage Type Options
+
+Provide these predefined storage types:
+
+- HDD
+- SSD
+- Other
+
+Use the field label "Storage Type" or the existing equivalent of "نوع التخزين".
+
+These must be selectable options rather than manually typed values.
+
+## 3. Keep Capacity Separate from Type
+
+Do not confuse the storage technology with storage capacity.
+
+Keep storage type and capacity as separate fields or option dimensions.
+
+Examples:
+- SSD + 256 GB
+- SSD + 512 GB
+- HDD + 1 TB
+- Other + custom capacity
+
+Reuse the existing storage capacity options and pricing system wherever possible. Do not remove existing capacities or break existing product configurations.
+
+Likewise, RAM type and RAM capacity must remain separate. For example, DDR4 + 8 GB and DDR5 + 16 GB.
+
+## 4. Product Creation and Editing
+
+- Display the predefined options consistently in both Add Product and Edit Product forms.
+- Allow selecting the appropriate options for each product.
+- When editing an existing product, load its saved values correctly.
+- Preserve existing RAM/storage capacities, price adjustments, inventory, and product data.
+- Ensure the selected values are saved to the database and restored when the product is edited later.
+- Keep optional fields optional where the existing product workflow allows them to be optional.
+- Avoid resetting existing products to default values.
+
+## 5. Compatibility and Validation
+
+- Inspect existing product option groups and data structures before changing the schema.
+- Reuse the existing option-group architecture if suitable instead of introducing a competing system.
+- Validate the selected values on the server; do not trust arbitrary client-submitted values.
+- Maintain compatibility with existing products and historical orders.
+- If a legacy product contains an unknown RAM or storage type, preserve its existing data and provide a safe way to display or migrate it without data loss.
+- If "Other" is selected, allow an additional custom value only where appropriate, with clear validation.
+- Do not expose incompatible combinations as valid choices if the current product configuration system supports compatibility rules.
+
+## 6. Storefront and Pricing
+
+Ensure the selected RAM type, RAM capacity, storage type, and storage capacity are displayed correctly wherever customers configure or view a product.
+
+- Preserve the existing NEXT design and responsive layout.
+- Prevent option labels, icons, and prices from overlapping.
+- Keep price adjustments associated with the correct option or capacity.
+- Calculate the final price using the existing server-side pricing rules.
+- Ensure the selected configuration is stored correctly in the cart and order details.
+
+Do not apply extra charges to DDR3, DDR4, DDR5, HDD, SSD, or Other merely because they are different types. Use the existing pricing rules unless a type-specific price adjustment is explicitly configured.
+
+## 7. Acceptance Tests
+
+Verify that:
+
+1. DDR3, DDR4, DDR5, and Other are always available in RAM type selectors.
+2. HDD, SSD, and Other are always available in storage type selectors.
+3. Storage type and capacity are separate.
+4. RAM type and capacity are separate.
+5. Options persist after refreshing and restarting the application.
+6. Add Product and Edit Product both work correctly.
+7. Existing products and orders remain intact.
+8. Storefront selections and displayed prices are correct.
+9. Invalid option values are rejected by the server.
+10. Existing Admin functionality and the public storefront continue to work.
+
+Implement the smallest safe change, preserve the existing NEXT branding, and report the files changed and tests actually executed. Do not reset or reseed the database.

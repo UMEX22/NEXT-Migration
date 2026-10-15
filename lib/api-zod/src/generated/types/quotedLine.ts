@@ -14,6 +14,10 @@ export interface QuotedLine {
   quantity: number;
   ram: string;
   storage: string;
+  ramType?: string;
+  ramTypeOther?: string;
+  storageType?: string;
+  storageTypeOther?: string;
   unitPrice: number;
   total: number;
 }

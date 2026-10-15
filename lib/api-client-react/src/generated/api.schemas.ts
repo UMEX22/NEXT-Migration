@@ -49,7 +49,11 @@ export interface ProductInput {
   category: string;
   cpu: string;
   ram: string;
+  ramType: string;
+  ramTypeOther: string;
   storage: string;
+  storageType: string;
+  storageTypeOther: string;
   gpu: string;
   display: string;
   /** @minimum 1 */
@@ -100,6 +104,10 @@ export interface QuotedLine {
   quantity: number;
   ram: string;
   storage: string;
+  ramType?: string;
+  ramTypeOther?: string;
+  storageType?: string;
+  storageTypeOther?: string;
   unitPrice: number;
   total: number;
 }

@@ -93,10 +93,22 @@ function recordFailedLogin(key: string) {
   }
   failedAdminLogins.set(key, { ...current, failures: current.failures + 1 });
 }
-function validProduct(body: Omit<Product, "id" | "createdAt">) {
+const VALID_RAM_TYPES = new Set(["DDR3", "DDR4", "DDR5", "Other"]);
+const VALID_STORAGE_TYPES = new Set(["HDD", "SSD", "Other"]);
+
+function validProduct(body: Omit<Product, "id" | "createdAt">, previous?: Product) {
   const keys = new Set<string>();
   if (!Number.isSafeInteger(body.price) || body.price < 1 || !Number.isSafeInteger(body.stock) || body.stock < 0) throw new Error("السعر أو المخزون غير صالح");
   if (body.images.some((url) => !/^https:\/\//.test(url) && !/^\/(?!\/)[\w/.-]+$/.test(url))) throw new Error("رابط صورة غير صالح");
+  const validType = (value: string, fixed: Set<string>, oldValue?: string) =>
+    value === "" || fixed.has(value) || (Boolean(oldValue) && value === oldValue);
+  if (!validType(body.ramType, VALID_RAM_TYPES, previous?.ramType) ||
+      !validType(body.storageType, VALID_STORAGE_TYPES, previous?.storageType) ||
+      body.ramTypeOther.length > 80 || body.storageTypeOther.length > 80 ||
+      (body.ramTypeOther.trim() && body.ramType !== "Other") ||
+      (body.storageTypeOther.trim() && body.storageType !== "Other")) {
+    throw new Error("نوع RAM أو التخزين غير صالح");
+  }
   for (const group of body.optionGroups) {
     if (!["ram", "storage"].includes(group.id) || keys.has(group.id)) throw new Error("مجموعات الخيارات يجب أن تكون RAM والتخزين فقط");
     keys.add(group.id);
@@ -185,6 +197,8 @@ function calculate(products: Product[], items: Item[], fulfillmentMethod: Fulfil
     lines.push({
       productId: p.id, slug: p.slug, name: p.name, image: p.images[0] ?? "",
       quantity: item.quantity, ram: item.ram ?? "", storage: item.storage ?? "",
+      ramType: p.ramType ?? "", ramTypeOther: p.ramTypeOther ?? "",
+      storageType: p.storageType ?? "", storageTypeOther: p.storageTypeOther ?? "",
       unitPrice, total: unitPrice * item.quantity,
     });
   }
@@ -407,9 +421,10 @@ router.put("/next/admin/products/:id", async (req, res) => {
   const parsed = UpdateNextProductBody.safeParse(req.body);
   if (!parsed.success) return void problem(res, 400, "بيانات المنتج غير صالحة");
   try {
-    validProduct(parsed.data as Omit<Product, "id" | "createdAt">);
+    const [existing] = await db.select().from(nextProducts).where(eq(nextProducts.id, Number(req.params.id)));
+    if (!existing) return void problem(res, 404, "المنتج غير موجود");
+    validProduct(parsed.data as Omit<Product, "id" | "createdAt">, existing);
     const [updated] = await db.update(nextProducts).set(parsed.data).where(eq(nextProducts.id, Number(req.params.id))).returning();
-    if (!updated) return void problem(res, 404, "المنتج غير موجود");
     res.json(productResponse(updated));
   } catch (error) { problem(res, 400, error instanceof Error && /duplicate key/.test(error.message) ? "الرابط أو SKU مستخدم بالفعل" : (error as Error).message); }
 });

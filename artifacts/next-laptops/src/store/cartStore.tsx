@@ -9,6 +9,10 @@ type CartItem = {
   quantity: number;
   ram?: string;
   storage?: string;
+  ramType?: string;
+  ramTypeOther?: string;
+  storageType?: string;
+  storageTypeOther?: string;
 };
 
 interface CartContextType {
@@ -40,7 +44,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems(prev => {
       const existing = prev.find(i => i.productId === item.productId && i.ram === item.ram && i.storage === item.storage);
       if (existing) {
-        return prev.map(i => i === existing ? { ...i, quantity: i.quantity + item.quantity } : i);
+        return prev.map(i => i === existing ? {
+          ...i,
+          quantity: i.quantity + item.quantity,
+          ramType: item.ramType,
+          ramTypeOther: item.ramTypeOther,
+          storageType: item.storageType,
+          storageTypeOther: item.storageTypeOther,
+        } : i);
       }
       return [...prev, { ...item, ...productDetails }];
     });

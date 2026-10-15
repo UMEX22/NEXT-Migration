@@ -283,7 +283,7 @@ components:
         enabled: { type: boolean }
     ProductInput:
       type: object
-      required: [name, slug, sku, description, category, cpu, ram, storage, gpu, display, price, stock, available, images, specs, optionGroups, variants]
+      required: [name, slug, sku, description, category, cpu, ram, ramType, ramTypeOther, storage, storageType, storageTypeOther, gpu, display, price, stock, available, images, specs, optionGroups, variants]
       properties:
         name: { type: string, minLength: 2 }
         slug: { type: string, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
@@ -292,7 +292,11 @@ components:
         category: { type: string }
         cpu: { type: string }
         ram: { type: string }
+        ramType: { type: string }
+        ramTypeOther: { type: string }
         storage: { type: string }
+        storageType: { type: string }
+        storageTypeOther: { type: string }
         gpu: { type: string }
         display: { type: string }
         price: { type: integer, minimum: 1 }
@@ -334,6 +338,10 @@ components:
         quantity: { type: integer }
         ram: { type: string }
         storage: { type: string }
+        ramType: { type: string }
+        ramTypeOther: { type: string }
+        storageType: { type: string }
+        storageTypeOther: { type: string }
         unitPrice: { type: integer }
         total: { type: integer }
     CartQuote:

@@ -131,6 +131,11 @@ export default function AdminOrderDetail() {
                         {item.ram && <span className="font-mono">{item.ram}</span>}
                         {item.ram && item.storage && <span> | </span>}
                         {item.storage && <span className="font-mono">{item.storage}</span>}
+                        {(item.ramType || item.storageType) && <span className="block mt-1">
+                          {item.ramType && <span>RAM: {item.ramType === 'Other' ? item.ramTypeOther || 'Other' : item.ramType}</span>}
+                          {item.ramType && item.storageType && <span> | </span>}
+                          {item.storageType && <span>{item.storageType === 'Other' ? item.storageTypeOther || 'Other' : item.storageType}</span>}
+                        </span>}
                       </div>
                       <div className="flex justify-between items-center text-sm">
                         <div>

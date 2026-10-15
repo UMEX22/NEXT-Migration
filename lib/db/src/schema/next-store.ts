@@ -3,7 +3,11 @@ import { boolean, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex 
 export type NextChoice = { id: string; label: string; priceDelta: number; stock: number; enabled: boolean; sortOrder: number };
 export type NextGroup = { id: string; label: string; enabled: boolean; sortOrder: number; choices: NextChoice[] };
 export type NextVariant = { ram: string; storage: string; stock: number; enabled: boolean };
-export type NextLine = { productId: number; slug: string; name: string; image: string; quantity: number; ram: string; storage: string; unitPrice: number; total: number };
+export type NextLine = {
+  productId: number; slug: string; name: string; image: string; quantity: number;
+  ram: string; storage: string; ramType?: string; ramTypeOther?: string;
+  storageType?: string; storageTypeOther?: string; unitPrice: number; total: number;
+};
 
 export const nextProducts = pgTable("next_products", {
   id: serial("id").primaryKey(),
@@ -14,7 +18,11 @@ export const nextProducts = pgTable("next_products", {
   category: text("category").notNull().default(""),
   cpu: text("cpu").notNull().default(""),
   ram: text("ram").notNull().default(""),
+  ramType: text("ram_type").notNull().default(""),
+  ramTypeOther: text("ram_type_other").notNull().default(""),
   storage: text("storage").notNull().default(""),
+  storageType: text("storage_type").notNull().default(""),
+  storageTypeOther: text("storage_type_other").notNull().default(""),
   gpu: text("gpu").notNull().default(""),
   display: text("display").notNull().default(""),
   price: integer("price").notNull(),

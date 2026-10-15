@@ -10,7 +10,13 @@ export function LaptopCard({ product }: { product: Product }) {
     (product.stock === 0 &&
       (!product.variants?.length ||
         product.variants.every((variant) => variant.stock === 0 || !variant.enabled)));
-  const specs = [product.cpu, product.ram, product.storage].filter(Boolean);
+  const specs = [
+    product.cpu,
+    product.ramType === 'Other' ? product.ramTypeOther || 'Other' : product.ramType,
+    product.ram,
+    product.storageType === 'Other' ? product.storageTypeOther || 'Other' : product.storageType,
+    product.storage,
+  ].filter(Boolean);
 
   return (
     <Link

@@ -20,7 +20,11 @@ export interface ProductInput {
   category: string;
   cpu: string;
   ram: string;
+  ramType: string;
+  ramTypeOther: string;
   storage: string;
+  storageType: string;
+  storageTypeOther: string;
   gpu: string;
   display: string;
   /** @minimum 1 */

@@ -110,8 +110,18 @@ export default function Cart() {
                   {item.ram && (
                     <Badge variant="secondary" className="font-mono text-xs">{item.ram}</Badge>
                   )}
+                  {(item.ramType || quotedLine(item)?.ramType) && (
+                    <Badge variant="secondary" className="font-mono text-xs">
+                      RAM: {(quotedLine(item)?.ramType === 'Other' ? quotedLine(item)?.ramTypeOther : quotedLine(item)?.ramType) || (item.ramType === 'Other' ? item.ramTypeOther : item.ramType)}
+                    </Badge>
+                  )}
                   {item.storage && (
                     <Badge variant="secondary" className="font-mono text-xs">{item.storage}</Badge>
+                  )}
+                  {(item.storageType || quotedLine(item)?.storageType) && (
+                    <Badge variant="secondary" className="font-mono text-xs">
+                      {(quotedLine(item)?.storageType === 'Other' ? quotedLine(item)?.storageTypeOther : quotedLine(item)?.storageType) || (item.storageType === 'Other' ? item.storageTypeOther : item.storageType)}
+                    </Badge>
                   )}
                 </div>
                 

@@ -130,9 +130,11 @@ export default function ProductDetail() {
     { label: 'المعالج', value: product.cpu },
     { label: 'كرت الشاشة', value: product.gpu },
     { label: 'الشاشة', value: product.display },
-    { label: 'الذاكرة العشوائية', value: product.ram },
+    { label: 'نوع الذاكرة RAM', value: product.ramType === 'Other' ? product.ramTypeOther || 'Other' : product.ramType },
+    { label: 'سعة الذاكرة العشوائية', value: product.ram },
+    { label: 'نوع التخزين', value: product.storageType === 'Other' ? product.storageTypeOther || 'Other' : product.storageType },
     { label: 'سعة التخزين', value: product.storage },
-  ];
+  ].filter((spec) => spec.value);
 
   const handleAddToCart = () => {
     addItem({
@@ -140,6 +142,10 @@ export default function ProductDetail() {
       quantity: 1,
       ram: selectedRam || undefined,
       storage: selectedStorage || undefined,
+      ramType: product.ramType,
+      ramTypeOther: product.ramTypeOther,
+      storageType: product.storageType,
+      storageTypeOther: product.storageTypeOther,
     }, {
       name: product.name,
       slug: product.slug,
@@ -218,7 +224,7 @@ export default function ProductDetail() {
               {/* RAM */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-lg">الذاكرة العشوائية (RAM)</h3>
+                  <h3 className="font-bold text-lg">سعة الذاكرة (RAM){product.ramType && <span className="mr-2 text-sm text-muted-foreground">· {product.ramType === 'Other' ? product.ramTypeOther || 'Other' : product.ramType}</span>}</h3>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   {ramOptionChoices.map((choice) => {
@@ -251,7 +257,7 @@ export default function ProductDetail() {
               {/* Storage */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-lg">سعة التخزين</h3>
+                  <h3 className="font-bold text-lg">سعة التخزين{product.storageType && <span className="mr-2 text-sm text-muted-foreground">· {product.storageType === 'Other' ? product.storageTypeOther || 'Other' : product.storageType}</span>}</h3>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   {storageOptionChoices.map((choice) => {
