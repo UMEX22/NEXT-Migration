@@ -25,7 +25,8 @@ import {
   getGetNextAdminOrderQueryKey,
   getGetNextAdminSummaryQueryKey,
   getListNextCustomersQueryKey,
-  getGetNextAdminSettingsQueryKey
+  getGetNextAdminSettingsQueryKey,
+  getGetNextSettingsQueryKey
 } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient } from '@/lib/queryClient';
@@ -169,6 +170,7 @@ export function useUpdateSettings() {
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetNextAdminSettingsQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetNextSettingsQueryKey() });
         toast({
           title: "تم الحفظ",
           description: "تم حفظ الإعدادات بنجاح",

@@ -17,6 +17,21 @@ type Item = { productId: number; quantity: number; ram?: string; storage?: strin
 type FulfillmentMethod = "branch_pickup" | "delivery";
 const DELIVERY_FEE = 300;
 const ADMIN_SESSION_COOKIE = "next_admin_session";
+const ADMIN_DISPLAY_NAME = "طارق جلال";
+const DEFAULT_STORE_SETTINGS = {
+  businessName: "NEXT",
+  phone: "01112556677",
+  phoneSecondary: "01000075465",
+  email: "",
+  address: "عين شمس - أول شارع مؤسسة الزكاة — مول الاسناوي",
+  branchName: "فرع عين شمس",
+  mapsUrl: "https://maps.app.goo.gl/sFT44XbBdk7DjQ7m6",
+  hours: "",
+  whatsapp: "01112556677",
+  whatsappMessage: "مرحبًا، أريد الاستفسار عن أجهزة اللابتوب.",
+  facebook: "",
+  instagram: "",
+};
 const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_MAX_FAILURES = 5;
@@ -111,10 +126,29 @@ async function settings() {
   const rows = await db.select().from(nextSettings).where(eq(nextSettings.id, 1));
   const data = rows[0];
   return {
-    businessName: data?.businessName ?? "NEXT", phone: data?.phone ?? "", email: data?.email ?? "",
-    address: data?.address ?? "", hours: data?.hours ?? "", whatsapp: data?.whatsapp ?? "",
-    facebook: data?.facebook ?? "", instagram: data?.instagram ?? "",
+    businessName: data?.businessName?.trim() || DEFAULT_STORE_SETTINGS.businessName,
+    phone: data?.phone?.trim() || DEFAULT_STORE_SETTINGS.phone,
+    phoneSecondary: data?.phoneSecondary?.trim() || DEFAULT_STORE_SETTINGS.phoneSecondary,
+    email: data?.email ?? DEFAULT_STORE_SETTINGS.email,
+    address: data?.address?.trim() || DEFAULT_STORE_SETTINGS.address,
+    branchName: data?.branchName?.trim() || DEFAULT_STORE_SETTINGS.branchName,
+    mapsUrl: data?.mapsUrl?.trim() || DEFAULT_STORE_SETTINGS.mapsUrl,
+    hours: data?.hours ?? DEFAULT_STORE_SETTINGS.hours,
+    whatsapp: data?.whatsapp?.trim() || DEFAULT_STORE_SETTINGS.whatsapp,
+    whatsappMessage: data?.whatsappMessage ?? DEFAULT_STORE_SETTINGS.whatsappMessage,
+    facebook: data?.facebook ?? DEFAULT_STORE_SETTINGS.facebook,
+    instagram: data?.instagram ?? DEFAULT_STORE_SETTINGS.instagram,
   };
+}
+
+function isValidOptionalUrl(value: string) {
+  if (!value.trim()) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
 }
 function calculate(products: Product[], items: Item[], fulfillmentMethod: FulfillmentMethod = "branch_pickup") {
   if (!items.length || items.length > 30) throw new Error("السلة غير صالحة");
@@ -177,7 +211,7 @@ async function requireNextAdmin(req: Request, res: Response, next: NextFunction)
     problem(res, 401, "يلزم تسجيل الدخول");
     return;
   }
-  res.locals.nextAdmin = { id: session.username, role: session.role };
+  res.locals.nextAdmin = { id: session.username, role: session.role, displayName: ADMIN_DISPLAY_NAME };
   next();
 }
 function requireSameOrigin(req: Request, res: Response, next: NextFunction) {
@@ -325,7 +359,7 @@ router.post("/next/admin/login", requireSameOrigin, async (req, res): Promise<vo
   });
   res.setHeader("Cache-Control", "no-store");
   res.cookie(ADMIN_SESSION_COOKIE, token, adminCookieOptions(req));
-  res.json({ id: username, role: "owner" });
+  res.json({ id: username, role: "owner", displayName: ADMIN_DISPLAY_NAME });
 });
 
 router.post("/next/admin/logout", requireSameOrigin, (req, res): void => {
@@ -419,8 +453,21 @@ router.get("/next/admin/settings", async (_req, res) => res.json(await settings(
 router.put("/next/admin/settings", async (req, res) => {
   const parsed = UpdateNextSettingsBody.safeParse(req.body);
   if (!parsed.success) return void problem(res, 400, "الإعدادات غير صالحة");
-  await db.insert(nextSettings).values({ id: 1, ...parsed.data })
-    .onConflictDoUpdate({ target: nextSettings.id, set: parsed.data });
+  const data = Object.fromEntries(
+    Object.entries(parsed.data).map(([key, value]) => [key, typeof value === "string" ? value.trim() : value]),
+  ) as typeof parsed.data;
+  const digits = (value: string) => value.replace(/\D/g, "").length;
+  if (data.businessName.length < 2 || digits(data.phone) < 7 || digits(data.phone) > 15 ||
+      digits(data.phoneSecondary) < 7 || digits(data.phoneSecondary) > 15 ||
+      data.address.length < 5 || data.branchName.length < 2 || !isValidOptionalUrl(data.mapsUrl) ||
+      (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) ||
+      digits(data.whatsapp) < 7 || digits(data.whatsapp) > 15 ||
+      data.whatsappMessage.length > 200 ||
+      !isValidOptionalUrl(data.facebook) || !isValidOptionalUrl(data.instagram)) {
+    return void problem(res, 400, "تحقق من الاسم وأرقام التواصل والبريد والروابط");
+  }
+  await db.insert(nextSettings).values({ id: 1, ...data })
+    .onConflictDoUpdate({ target: nextSettings.id, set: data });
   res.json(await settings());
 });
 router.get("/next/admin/summary", async (_req, res) => {

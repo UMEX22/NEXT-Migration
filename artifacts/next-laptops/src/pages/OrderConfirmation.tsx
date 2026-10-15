@@ -2,6 +2,7 @@ import { useParams, Link } from 'wouter';
 import { CheckCircle, Package, ArrowRight, Phone } from 'lucide-react';
 import { useGetNextSettings } from '@/hooks/use-api';
 import { Button } from '@/components/ui/button';
+import { buildWhatsAppUrl } from '@/lib/brand-contact';
 
 export default function OrderConfirmation() {
   const { id } = useParams();
@@ -45,7 +46,7 @@ export default function OrderConfirmation() {
           </Button>
         </Link>
         {settings?.whatsapp && (
-          <Button variant="outline" size="lg" className="h-14 px-8 text-lg rounded-xl flex items-center gap-2 w-full sm:w-auto border-green-500 text-green-600 hover:bg-green-50" onClick={() => window.open(`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`, '_blank')}>
+          <Button variant="outline" size="lg" className="h-14 px-8 text-lg rounded-xl flex items-center gap-2 w-full sm:w-auto border-green-500 text-green-600 hover:bg-green-50" onClick={() => window.open(buildWhatsAppUrl(settings.whatsapp, settings.whatsappMessage), '_blank', 'noopener,noreferrer')}>
             تواصل معنا عبر واتساب <Phone className="w-5 h-5" />
           </Button>
         )}

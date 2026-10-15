@@ -14,16 +14,19 @@ import {
 import { Link } from 'wouter';
 import { LaptopCard } from '@/components/LaptopCard';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useListNextProducts } from '@/hooks/use-api';
-import { BRAND_CONTACT, BRAND_WHATSAPP_URL } from '@/lib/brand-contact';
-
-const phoneLinks = [
-  { value: BRAND_CONTACT.phonePrimary, testId: 'link-home-phone-primary' },
-  { value: BRAND_CONTACT.phoneSecondary, testId: 'link-home-phone-secondary' },
-];
+import { useGetNextSettings, useListNextProducts } from '@/hooks/use-api';
+import { BRAND_CONTACT, buildWhatsAppUrl } from '@/lib/brand-contact';
 
 export default function Home() {
   const { data: products, isLoading, isError } = useListNextProducts({ inStock: true });
+  const { data: settings } = useGetNextSettings();
+  const phone = settings?.phone || BRAND_CONTACT.phonePrimary;
+  const phoneSecondary = settings?.phoneSecondary || BRAND_CONTACT.phoneSecondary;
+  const whatsapp = settings?.whatsapp || BRAND_CONTACT.whatsappDisplay;
+  const whatsappUrl = buildWhatsAppUrl(whatsapp, settings?.whatsappMessage);
+  const address = settings?.address || BRAND_CONTACT.address;
+  const branchName = settings?.branchName || BRAND_CONTACT.branch;
+  const mapsUrl = settings?.mapsUrl || BRAND_CONTACT.mapsUrl;
   const availableProducts = products ?? [];
   const featured = availableProducts.slice(0, 3);
   const categories = Array.from(
@@ -67,9 +70,9 @@ export default function Home() {
               </Link>
             </div>
             <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 text-sm text-muted-foreground dark:border-white/15 dark:text-white/65">
-              <span className="flex items-center gap-2"><MapPin aria-hidden="true" className="h-4 w-4 text-primary-light" /> {BRAND_CONTACT.branch}</span>
+              <span className="flex items-center gap-2"><MapPin aria-hidden="true" className="h-4 w-4 text-primary-light" /> {branchName}</span>
               <span className="hidden h-4 w-px bg-border sm:block" aria-hidden="true" />
-              <a data-testid="link-home-hero-whatsapp" href={BRAND_WHATSAPP_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-foreground dark:hover:text-white">
+              <a data-testid="link-home-hero-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-foreground dark:hover:text-white">
                 <MessageCircle aria-hidden="true" className="h-4 w-4 text-primary-light" /> واتساب
               </a>
             </div>
@@ -101,7 +104,8 @@ export default function Home() {
             <div>
               <p className="text-xs font-bold text-muted-foreground">اتصل بنا</p>
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-sm" dir="ltr">
-                {phoneLinks.map((phone) => <a key={phone.value} data-testid={phone.testId} href={`tel:${phone.value}`} className="font-bold hover:text-primary">{phone.value}</a>)}
+                <a data-testid="link-home-phone-primary" href={`tel:${phone}`} className="font-bold hover:text-primary">{phone}</a>
+                <a data-testid="link-home-phone-secondary" href={`tel:${phoneSecondary}`} className="font-bold hover:text-primary">{phoneSecondary}</a>
               </div>
             </div>
           </div>
@@ -109,21 +113,21 @@ export default function Home() {
             <MessageCircle aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-primary" />
             <div>
               <p className="text-xs font-bold text-muted-foreground">واتساب</p>
-              <a data-testid="link-home-trust-whatsapp" href={BRAND_WHATSAPP_URL} target="_blank" rel="noreferrer" className="mt-1 block font-mono text-sm font-bold hover:text-primary" dir="ltr">{BRAND_CONTACT.whatsappDisplay}</a>
+              <a data-testid="link-home-trust-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer" className="mt-1 block font-mono text-sm font-bold hover:text-primary" dir="ltr">{whatsapp}</a>
             </div>
           </div>
           <div className="flex items-start gap-3 py-5 sm:px-6 sm:pl-0">
             <MapPin aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-primary" />
             <div>
-              <p className="text-xs font-bold text-muted-foreground">{BRAND_CONTACT.branch}</p>
+              <p className="text-xs font-bold text-muted-foreground">{branchName}</p>
               <a
                 data-testid="link-home-trust-address"
-                href={BRAND_CONTACT.mapsUrl}
+                href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-1 block text-sm leading-6 underline decoration-primary/30 underline-offset-4 hover:text-primary"
               >
-                {BRAND_CONTACT.address}
+                {address}
               </a>
             </div>
           </div>
@@ -232,14 +236,14 @@ export default function Home() {
                 <h2 className="mt-1 text-2xl font-black sm:text-3xl">زورنا في فرعنا</h2>
                 <a
                   data-testid="link-home-location-map"
-                  href={BRAND_CONTACT.mapsUrl}
+                  href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-3 block max-w-xl leading-7 text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
                 >
-                  <strong className="text-foreground">{BRAND_CONTACT.branch}</strong>
+                  <strong className="text-foreground">{branchName}</strong>
                   <br />
-                  {BRAND_CONTACT.address}
+                  {address}
                   <span className="mt-2 inline-flex items-center gap-1 font-bold text-primary">
                     <ExternalLink aria-hidden="true" className="h-4 w-4" />
                     عرض الموقع على خرائط Google
@@ -248,7 +252,8 @@ export default function Home() {
               </div>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-              {phoneLinks.map((phone) => <a key={phone.value} data-testid={`${phone.testId}-location`} href={`tel:${phone.value}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border px-5 font-mono font-bold transition-colors hover:border-primary hover:text-primary" dir="ltr"><Phone aria-hidden="true" className="h-4 w-4" />{phone.value}</a>)}
+              <a data-testid="link-home-phone-primary-location" href={`tel:${phone}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border px-5 font-mono font-bold transition-colors hover:border-primary hover:text-primary" dir="ltr"><Phone aria-hidden="true" className="h-4 w-4" />{phone}</a>
+              <a data-testid="link-home-phone-secondary-location" href={`tel:${phoneSecondary}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border px-5 font-mono font-bold transition-colors hover:border-primary hover:text-primary" dir="ltr"><Phone aria-hidden="true" className="h-4 w-4" />{phoneSecondary}</a>
             </div>
           </div>
         </div>
@@ -261,7 +266,7 @@ export default function Home() {
             <h2 className="mt-1 text-2xl font-black">أرسل سؤالك مباشرة.</h2>
           </div>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <a data-testid="link-home-final-whatsapp" href={BRAND_WHATSAPP_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-6 font-bold text-primary-foreground hover:bg-primary-dark"><MessageCircle aria-hidden="true" className="h-5 w-5" /> واتساب</a>
+            <a data-testid="link-home-final-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-6 font-bold text-primary-foreground hover:bg-primary-dark"><MessageCircle aria-hidden="true" className="h-5 w-5" /> واتساب</a>
             <Link href="/contact" data-testid="link-home-final-contact" className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-6 font-bold hover:border-primary hover:text-primary">كل طرق التواصل</Link>
           </div>
         </div>

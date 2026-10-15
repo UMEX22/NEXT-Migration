@@ -393,34 +393,43 @@ components:
         totalSpent: { type: integer }
     StoreSettings:
       type: object
-      required: [businessName, phone, email, address, hours, whatsapp, facebook, instagram]
+      required: [businessName, phone, phoneSecondary, email, address, branchName, mapsUrl, hours, whatsapp, whatsappMessage, facebook, instagram]
       properties:
         businessName: { type: string }
         phone: { type: string }
+        phoneSecondary: { type: string }
         email: { type: string }
         address: { type: string }
+        branchName: { type: string }
+        mapsUrl: { type: string }
         hours: { type: string }
         whatsapp: { type: string }
+        whatsappMessage: { type: string }
         facebook: { type: string }
         instagram: { type: string }
     StoreSettingsUpdate:
       type: object
-      required: [businessName, phone, email, address, hours, whatsapp, facebook, instagram]
+      required: [businessName, phone, phoneSecondary, email, address, branchName, mapsUrl, hours, whatsapp, whatsappMessage, facebook, instagram]
       properties:
         businessName: { type: string }
         phone: { type: string }
+        phoneSecondary: { type: string }
         email: { type: string }
         address: { type: string }
+        branchName: { type: string }
+        mapsUrl: { type: string }
         hours: { type: string }
         whatsapp: { type: string }
+        whatsappMessage: { type: string }
         facebook: { type: string }
         instagram: { type: string }
     AdminMe:
       type: object
-      required: [id, role]
+      required: [id, role, displayName]
       properties:
         id: { type: string }
         role: { type: string }
+        displayName: { type: string }
     AdminLoginInput:
       type: object
       required: [username, password]

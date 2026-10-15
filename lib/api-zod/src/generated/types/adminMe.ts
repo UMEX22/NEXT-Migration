@@ -9,4 +9,5 @@
 export interface AdminMe {
   id: string;
   role: string;
+  displayName: string;
 }

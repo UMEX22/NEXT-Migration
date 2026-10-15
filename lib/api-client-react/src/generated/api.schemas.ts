@@ -180,10 +180,14 @@ export interface Customer {
 export interface StoreSettings {
   businessName: string;
   phone: string;
+  phoneSecondary: string;
   email: string;
   address: string;
+  branchName: string;
+  mapsUrl: string;
   hours: string;
   whatsapp: string;
+  whatsappMessage: string;
   facebook: string;
   instagram: string;
 }
@@ -191,10 +195,14 @@ export interface StoreSettings {
 export interface StoreSettingsUpdate {
   businessName: string;
   phone: string;
+  phoneSecondary: string;
   email: string;
   address: string;
+  branchName: string;
+  mapsUrl: string;
   hours: string;
   whatsapp: string;
+  whatsappMessage: string;
   facebook: string;
   instagram: string;
 }
@@ -202,6 +210,7 @@ export interface StoreSettingsUpdate {
 export interface AdminMe {
   id: string;
   role: string;
+  displayName: string;
 }
 
 export interface AdminLoginInput {

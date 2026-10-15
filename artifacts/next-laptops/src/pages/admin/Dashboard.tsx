@@ -1,5 +1,5 @@
 import { Link } from 'wouter';
-import { useGetNextAdminSummary } from '@/hooks/use-api';
+import { useGetNextAdminMe, useGetNextAdminSummary } from '@workspace/api-client-react';
 import { 
   Package, 
   ShoppingBag, 
@@ -18,6 +18,7 @@ import { arSA } from 'date-fns/locale';
 
 export default function AdminDashboard() {
   const { data: summary, isLoading } = useGetNextAdminSummary();
+  const { data: admin } = useGetNextAdminMe({ request: { credentials: 'same-origin' } });
 
   const getStatusIcon = (status: string, fulfillmentMethod?: string | null) => {
     switch(status) {
@@ -75,7 +76,7 @@ export default function AdminDashboard() {
     <div className="p-6 md:p-10 space-y-8 overflow-y-auto">
       <div>
         <h1 className="text-3xl font-black mb-2">نظرة عامة</h1>
-        <p className="text-muted-foreground">مرحباً بك في لوحة تحكم متجر NEXT</p>
+        <p className="text-muted-foreground">مرحباً، {admin?.displayName ?? 'طارق جلال'} — لوحة تحكم متجر NEXT</p>
       </div>
 
       {/* Stats */}

@@ -1,17 +1,27 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { ShoppingCart, Menu, X, Search, Phone, MessageCircle, MapPin } from 'lucide-react';
+import { ShoppingCart, Menu, X, Search, Phone, MessageCircle, MapPin, Facebook, Instagram } from 'lucide-react';
 import { useCart } from '@/store/cartStore';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { BRAND_CONTACT, BRAND_WHATSAPP_URL } from '@/lib/brand-contact';
+import { BRAND_CONTACT, buildWhatsAppUrl } from '@/lib/brand-contact';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { NextLogo } from '@/components/NextLogo';
+import { useGetNextSettings } from '@/hooks/use-api';
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const { totalItems } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { data: settings } = useGetNextSettings();
+  const businessName = settings?.businessName || "NEXT";
+  const phone = settings?.phone || BRAND_CONTACT.phonePrimary;
+  const phoneSecondary = settings?.phoneSecondary || BRAND_CONTACT.phoneSecondary;
+  const whatsapp = settings?.whatsapp || BRAND_CONTACT.whatsappDisplay;
+  const whatsappUrl = buildWhatsAppUrl(whatsapp, settings?.whatsappMessage);
+  const address = settings?.address || BRAND_CONTACT.address;
+  const branchName = settings?.branchName || BRAND_CONTACT.branch;
+  const mapsUrl = settings?.mapsUrl || BRAND_CONTACT.mapsUrl;
 
   const closeMenu = () => setMobileMenuOpen(false);
 
@@ -44,14 +54,14 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <ThemeToggle compact />
             <a
-              href={`tel:${BRAND_CONTACT.phonePrimary}`}
+              href={`tel:${phone}`}
               data-testid="link-header-phone"
-              aria-label={`اتصل بنا ${BRAND_CONTACT.phonePrimary}`}
+              aria-label={`اتصل بنا ${phone}`}
               className="next-icon-control flex h-10 items-center gap-2 rounded-full px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               dir="ltr"
             >
               <Phone aria-hidden="true" className="h-5 w-5" />
-              <span className="hidden font-mono text-xs font-bold xl:inline">{BRAND_CONTACT.phonePrimary}</span>
+              <span className="hidden font-mono text-xs font-bold xl:inline">{phone}</span>
             </a>
             <Link href="/products" data-testid="link-header-search" aria-label="البحث في الأجهزة" title="البحث في الأجهزة" className="next-icon-control flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
               <Search aria-hidden="true" className="h-5 w-5" />
@@ -111,7 +121,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div className="md:col-span-1">
             <NextLogo alt="NEXT" className="mb-5 h-12 w-28 max-w-28" />
             <p className="text-sm leading-relaxed max-w-xs">
-              متجر NEXT لأجهزة اللابتوب. استعرض مواصفات كل جهاز وتفاصيله قبل الاختيار.
+              متجر {businessName} لأجهزة اللابتوب. استعرض مواصفات كل جهاز وتفاصيله قبل الاختيار.
             </p>
           </div>
           
@@ -139,27 +149,33 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary-light" />
                 <a
                   data-testid="link-footer-address-map"
-                  href={BRAND_CONTACT.mapsUrl}
+                  href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline underline-offset-4 decoration-background/30 hover:text-primary-light"
                 >
-                  <strong className="text-foreground">{BRAND_CONTACT.branch}</strong>
+                  <strong className="text-foreground">{branchName}</strong>
                   <br />
-                  {BRAND_CONTACT.address}
+                  {address}
                 </a>
               </li>
               <li className="flex items-center gap-2">
                 <Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-light" />
                 <span className="flex flex-wrap gap-x-3 gap-y-1" dir="ltr">
-                  <a data-testid="link-footer-phone-primary" href={`tel:${BRAND_CONTACT.phonePrimary}`} className="hover:text-primary-light">{BRAND_CONTACT.phonePrimary}</a>
-                  <a data-testid="link-footer-phone-secondary" href={`tel:${BRAND_CONTACT.phoneSecondary}`} className="hover:text-primary-light">{BRAND_CONTACT.phoneSecondary}</a>
+                  <a data-testid="link-footer-phone-primary" href={`tel:${phone}`} className="hover:text-primary-light">{phone}</a>
+                  <a data-testid="link-footer-phone-secondary" href={`tel:${phoneSecondary}`} className="hover:text-primary-light">{phoneSecondary}</a>
                 </span>
               </li>
               <li className="flex items-center gap-2">
                 <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-light" />
-                <a data-testid="link-footer-whatsapp" href={BRAND_WHATSAPP_URL} target="_blank" rel="noreferrer" dir="ltr" className="hover:text-primary-light">{BRAND_CONTACT.whatsappDisplay}</a>
+                <a data-testid="link-footer-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer" dir="ltr" className="hover:text-primary-light">{whatsapp}</a>
               </li>
+              {(settings?.facebook || settings?.instagram) && (
+                <li className="flex flex-wrap items-center gap-4">
+                  {settings.facebook && <a href={settings.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="hover:text-primary-light"><Facebook aria-hidden="true" className="h-5 w-5" /></a>}
+                  {settings.instagram && <a href={settings.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="hover:text-primary-light"><Instagram aria-hidden="true" className="h-5 w-5" /></a>}
+                </li>
+              )}
             </ul>
           </div>
         </div>

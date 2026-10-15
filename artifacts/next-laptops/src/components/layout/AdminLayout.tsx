@@ -3,6 +3,7 @@ import { Link, useLocation } from 'wouter';
 import { useState } from 'react';
 import { LayoutDashboard, Package, ShoppingBag, Users, Settings, LogOut, Menu, X } from 'lucide-react';
 import { useLogoutNextAdmin } from '@workspace/api-client-react';
+import { useGetNextAdminMe } from '@workspace/api-client-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { queryClient } from '@/lib/queryClient';
@@ -12,6 +13,7 @@ import { NextLogo } from '@/components/NextLogo';
 export function AdminLayout({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { data: admin } = useGetNextAdminMe({ request: { credentials: 'same-origin' } });
   const logout = useLogoutNextAdmin({
     request: { credentials: 'same-origin' },
     mutation: {
@@ -37,7 +39,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <Link href="/" aria-label="NEXT — المتجر">
           <NextLogo alt="" className="h-12 w-28 max-w-28" />
         </Link>
-        <span className="mr-auto ml-3 text-sm font-medium">لوحة الإدارة</span>
+        <span className="mr-auto ml-3 text-xs font-medium">
+          لوحة الإدارة · {admin?.displayName ?? 'طارق جلال'}
+        </span>
         <ThemeToggle compact />
         <button
           type="button"
@@ -117,6 +121,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <div className="px-4 pb-4"><ThemeToggle /></div>
 
         <div className="border-t border-sidebar-border p-4">
+          <div className="mb-3 rounded-lg bg-sidebar-accent/40 px-3 py-2">
+            <p className="font-bold">{admin?.displayName ?? 'طارق جلال'}</p>
+            <p className="text-xs text-sidebar-foreground/70">المسؤول</p>
+          </div>
           <Button 
             variant="ghost" 
             className="w-full justify-start gap-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"

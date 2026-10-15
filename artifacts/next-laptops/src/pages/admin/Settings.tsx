@@ -35,21 +35,43 @@ const settingsSchema = z.object({
       (value) => !value.trim() || isValidAdminPhone(value),
       "يرجى إدخال رقم هاتف صحيح يتكون من 7 إلى 15 رقمًا.",
     ),
-  email: z.string()
-    .min(1, "يرجى إدخال البريد الإلكتروني.")
-    .email("يرجى إدخال بريد إلكتروني صحيح."),
+  phoneSecondary: z.string()
+    .refine((value) => value.trim().length > 0, "يرجى إدخال رقم الهاتف الثاني.")
+    .refine((value) => isValidAdminPhone(value), "يرجى إدخال رقم هاتف صحيح يتكون من 7 إلى 15 رقمًا."),
+  email: z.string().refine(
+    (value) => !value.trim() || z.string().email().safeParse(value).success,
+    "يرجى إدخال بريد إلكتروني صحيح.",
+  ),
   address: z.string().refine(
     (value) => value.trim().length >= 5,
     "يرجى إدخال عنوان المتجر (خمسة أحرف على الأقل).",
   ),
+  branchName: z.string().refine((value) => value.trim().length >= 2, "يرجى إدخال اسم الفرع."),
+  mapsUrl: z.string().refine(isValidSettingsUrl, "يرجى إدخال رابط خرائط صحيح يبدأ بـ https:// أو http://."),
   hours: z.string(),
   whatsapp: z.string().refine(
     (value) => !value.trim() || isValidAdminPhone(value),
     "يرجى إدخال رقم واتساب صحيح يتكون من 7 إلى 15 رقمًا.",
   ),
-  facebook: z.string(),
-  instagram: z.string(),
+  whatsappMessage: z.string().max(200, "رسالة واتساب يجب ألا تتجاوز 200 حرفًا."),
+  facebook: z.string().refine(
+    (value) => !value.trim() || isValidSettingsUrl(value),
+    "يرجى إدخال رابط Facebook صحيح يبدأ بـ https:// أو http://.",
+  ),
+  instagram: z.string().refine(
+    (value) => !value.trim() || isValidSettingsUrl(value),
+    "يرجى إدخال رابط Instagram صحيح يبدأ بـ https:// أو http://.",
+  ),
 });
+
+function isValidSettingsUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 type SettingsFormInput = z.input<typeof settingsSchema>;
 type SettingsFormValues = z.output<typeof settingsSchema>;
@@ -57,13 +79,19 @@ type SettingsFormValues = z.output<typeof settingsSchema>;
 const settingsValidationLabels = {
   businessName: 'اسم المتجر',
   phone: 'رقم الهاتف',
+  phoneSecondary: 'رقم الهاتف الثاني',
   email: 'البريد الإلكتروني',
   address: 'عنوان المتجر',
+  branchName: 'اسم الفرع',
+  mapsUrl: 'رابط خرائط Google',
   whatsapp: 'رقم واتساب',
+  whatsappMessage: 'رسالة واتساب',
+  facebook: 'رابط Facebook',
+  instagram: 'رابط Instagram',
 };
 
 export default function AdminSettings() {
-  const { data: settings, isLoading } = useGetNextAdminSettings();
+  const { data: settings, isLoading, isError, refetch } = useGetNextAdminSettings();
   const updateSettings = useUpdateSettings();
   
   const form = useForm<SettingsFormInput>({
@@ -74,10 +102,14 @@ export default function AdminSettings() {
     defaultValues: {
       businessName: '',
       phone: '',
+      phoneSecondary: '',
       email: '',
       address: '',
+      branchName: '',
+      mapsUrl: '',
       hours: '',
       whatsapp: '',
+      whatsappMessage: '',
       facebook: '',
       instagram: '',
     },
@@ -90,10 +122,14 @@ export default function AdminSettings() {
       form.reset({
         businessName: settings.businessName,
         phone: settings.phone,
+        phoneSecondary: settings.phoneSecondary,
         email: settings.email,
         address: settings.address,
+        branchName: settings.branchName,
+        mapsUrl: settings.mapsUrl,
         hours: settings.hours,
         whatsapp: settings.whatsapp,
+        whatsappMessage: settings.whatsappMessage,
         facebook: settings.facebook,
         instagram: settings.instagram,
       });
@@ -114,6 +150,16 @@ export default function AdminSettings() {
           <Skeleton className="h-64 rounded-2xl" />
           <Skeleton className="h-64 rounded-2xl" />
         </div>
+      </div>
+    );
+  }
+
+  if (isError || !settings) {
+    return (
+      <div className="p-6 md:p-10 space-y-4">
+        <h1 className="text-3xl font-black">إعدادات المتجر</h1>
+        <p role="alert" className="text-destructive">تعذر تحميل الإعدادات الحالية. لم يتم استبدالها بقيم فارغة.</p>
+        <Button type="button" variant="outline" onClick={() => void refetch()}>إعادة المحاولة</Button>
       </div>
     );
   }
@@ -179,6 +225,28 @@ export default function AdminSettings() {
                   </FormItem>
                 )}
               />
+              <FormField
+                control={form.control}
+                name="branchName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>اسم الفرع</FormLabel>
+                    <FormControl><Input className="bg-muted/50" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="mapsUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>رابط خرائط Google</FormLabel>
+                    <FormControl><Input dir="ltr" className="bg-muted/50 font-mono text-sm" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
           </div>
 
@@ -218,6 +286,17 @@ export default function AdminSettings() {
               />
               <FormField
                 control={form.control}
+                name="phoneSecondary"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>رقم الهاتف الثاني</FormLabel>
+                    <FormControl><Input dir="ltr" className="text-right bg-muted/50 font-mono" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
                 name="whatsapp"
                 render={({ field }) => (
                   <FormItem>
@@ -225,6 +304,17 @@ export default function AdminSettings() {
                     <FormControl>
                       <Input dir="ltr" className="text-right bg-muted/50 font-mono" {...field} />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="whatsappMessage"
+                render={({ field }) => (
+                  <FormItem className="md:col-span-2">
+                    <FormLabel>رسالة واتساب الافتراضية</FormLabel>
+                    <FormControl><Textarea className="bg-muted/50 resize-none" {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -247,7 +337,7 @@ export default function AdminSettings() {
                 name="facebook"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>رابط X / تويتر</FormLabel>
+                    <FormLabel>رابط Facebook</FormLabel>
                     <FormControl>
                       <Input dir="ltr" className="text-right bg-muted/50 font-mono text-sm" placeholder="https://..." {...field} />
                     </FormControl>

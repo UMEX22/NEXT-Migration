@@ -9,10 +9,14 @@
 export interface StoreSettingsUpdate {
   businessName: string;
   phone: string;
+  phoneSecondary: string;
   email: string;
   address: string;
+  branchName: string;
+  mapsUrl: string;
   hours: string;
   whatsapp: string;
+  whatsappMessage: string;
   facebook: string;
   instagram: string;
 }

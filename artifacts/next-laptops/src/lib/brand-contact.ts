@@ -10,4 +10,10 @@ export const BRAND_CONTACT = {
 } as const;
 
 export const BRAND_WHATSAPP_URL =
-  `https://wa.me/${BRAND_CONTACT.whatsappNumber}?text=${encodeURIComponent(BRAND_CONTACT.whatsappMessage)}`;
+  buildWhatsAppUrl(BRAND_CONTACT.whatsappNumber);
+
+export function buildWhatsAppUrl(phone: string, message: string = BRAND_CONTACT.whatsappMessage) {
+  const digits = phone.replace(/\D/g, "");
+  const internationalNumber = digits.startsWith("0") ? `2${digits.slice(1)}` : digits;
+  return `https://wa.me/${internationalNumber}?text=${encodeURIComponent(message)}`;
+}

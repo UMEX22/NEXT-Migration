@@ -141,10 +141,14 @@ export const GetNextProductResponse = zod.object({
 export const GetNextSettingsResponse = zod.object({
   "businessName": zod.string(),
   "phone": zod.string(),
+  "phoneSecondary": zod.string(),
   "email": zod.string(),
   "address": zod.string(),
+  "branchName": zod.string(),
+  "mapsUrl": zod.string(),
   "hours": zod.string(),
   "whatsapp": zod.string(),
+  "whatsappMessage": zod.string(),
   "facebook": zod.string(),
   "instagram": zod.string()
 })
@@ -215,7 +219,8 @@ export const PlaceNextOrderResponse = zod.object({
 
 export const GetNextAdminMeResponse = zod.object({
   "id": zod.string(),
-  "role": zod.string()
+  "role": zod.string(),
+  "displayName": zod.string()
 })
 
 
@@ -232,7 +237,8 @@ export const LoginNextAdminBody = zod.object({
 
 export const LoginNextAdminResponse = zod.object({
   "id": zod.string(),
-  "role": zod.string()
+  "role": zod.string(),
+  "displayName": zod.string()
 })
 
 
@@ -680,10 +686,14 @@ export const ListNextCustomersResponse = zod.array(ListNextCustomersResponseItem
 export const GetNextAdminSettingsResponse = zod.object({
   "businessName": zod.string(),
   "phone": zod.string(),
+  "phoneSecondary": zod.string(),
   "email": zod.string(),
   "address": zod.string(),
+  "branchName": zod.string(),
+  "mapsUrl": zod.string(),
   "hours": zod.string(),
   "whatsapp": zod.string(),
+  "whatsappMessage": zod.string(),
   "facebook": zod.string(),
   "instagram": zod.string()
 })
@@ -692,10 +702,14 @@ export const GetNextAdminSettingsResponse = zod.object({
 export const UpdateNextSettingsBody = zod.object({
   "businessName": zod.string(),
   "phone": zod.string(),
+  "phoneSecondary": zod.string(),
   "email": zod.string(),
   "address": zod.string(),
+  "branchName": zod.string(),
+  "mapsUrl": zod.string(),
   "hours": zod.string(),
   "whatsapp": zod.string(),
+  "whatsappMessage": zod.string(),
   "facebook": zod.string(),
   "instagram": zod.string()
 })
@@ -703,10 +717,14 @@ export const UpdateNextSettingsBody = zod.object({
 export const UpdateNextSettingsResponse = zod.object({
   "businessName": zod.string(),
   "phone": zod.string(),
+  "phoneSecondary": zod.string(),
   "email": zod.string(),
   "address": zod.string(),
+  "branchName": zod.string(),
+  "mapsUrl": zod.string(),
   "hours": zod.string(),
   "whatsapp": zod.string(),
+  "whatsappMessage": zod.string(),
   "facebook": zod.string(),
   "instagram": zod.string()
 })
