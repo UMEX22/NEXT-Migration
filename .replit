@@ -26,3 +26,6 @@ channel = "stable-25_05"
 
 [userenv.shared]
 NEXT_ADMIN_USERNAME = "طارق جلال"
+
+[objectStorage]
+defaultBucketID = "replit-objstore-bd6480f5-e0e6-4909-a154-d85b1b99e2dc"
