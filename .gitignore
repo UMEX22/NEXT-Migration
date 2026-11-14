@@ -47,3 +47,56 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.cert
+*.der
+*.p8
+*.ppk
+*.jks
+*.keystore
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+credentials.json
+credentials.*
+credential.*
+*-credentials.json
+*-credentials.*
+token.*
+*-token.*
+secrets.json
+secrets.*
+*-secrets.json
+*.token
+*.secret
+
+# Local data exports and backups
+*.sql
+*.dump
+*.backup
+
+# Local uploads and temporary migration files
+/uploads/
+/.uploads/
+/artifacts/*/uploads/
+/tmp/
+/temp/
+/migration-tmp/
+/migration-work/
+*.migration-tmp
+*.migration-backup
+.migration-*
+
+# User-provided prompt and reference files
+/attached_assets/
