@@ -43,6 +43,8 @@ jobs:
           NODE_ENV: production
           PORT: 4173
           BASE_PATH: /NEXT-Migration/
+          VITE_SUPABASE_URL: https://kizbiqanovexsuuidfdj.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_4zQI78MkkCeMGIMZZfKWQg_FRW3eyOn
 
       - name: Prepare GitHub Pages artifact
         run: |
