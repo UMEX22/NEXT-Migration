@@ -24,6 +24,15 @@ export function getCachedNextAdmin(): NextAdmin | null {
   if (!session) return null;
   return { id: session.user.id, role: "owner", displayName: ADMIN_NAME, email: session.user.email ?? "" };
 }
+async function refreshSession(session: SupabaseSession): Promise<SupabaseSession> {
+  if (!session.refresh_token) return session;
+  if (session.expires_at && session.expires_at * 1000 > Date.now() + 60_000) return session;
+  const refreshed = await supabaseRequest("/auth/v1/token?grant_type=refresh_token", {
+    method: "POST", body: JSON.stringify({ refresh_token: session.refresh_token }),
+  }) as SupabaseSession;
+  localStorage.setItem(SESSION_KEY, JSON.stringify(refreshed));
+  return refreshed;
+}
 async function supabaseRequest(path: string, init: RequestInit = {}, token?: string) {
   const { url, key } = config();
   const headers = new Headers(init.headers);
@@ -59,9 +68,10 @@ export async function signInNextAdmin(email: string, password: string): Promise<
   return { id: admin.user_id, role: admin.role, displayName: ADMIN_NAME, email: session.user.email ?? email };
 }
 export async function getCurrentNextAdmin(): Promise<NextAdmin | null> {
-  const session = readSession();
+  let session = readSession();
   if (!session) return null;
   try {
+    session = await refreshSession(session);
     const user = await supabaseRequest("/auth/v1/user", { method: "GET" }, session.access_token);
     const rows = await supabaseRequest(
       `/rest/v1/next_admins?user_id=eq.${encodeURIComponent(user.id)}&select=user_id,role`,
