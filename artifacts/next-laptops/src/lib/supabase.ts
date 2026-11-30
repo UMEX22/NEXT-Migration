@@ -199,7 +199,7 @@ export function updateNextAdminProduct(id: number, payload: Record<string, unkno
 export async function getNextPublicProduct(slug: string): Promise<NextAdminProduct | null> {
   const { url, key } = config();
   const response = await fetch(`${url}/rest/v1/next_products?slug=eq.${encodeURIComponent(slug)}&available=eq.true&select=*&limit=1`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
+    headers: { apikey: key },
   });
   if (!response.ok) throw new Error("تعذر الاتصال بقاعدة بيانات المنتجات.");
   const rows = await response.json() as Array<Record<string, any>>;
@@ -221,7 +221,7 @@ export async function getNextPublicProduct(slug: string): Promise<NextAdminProdu
 export async function getNextPublicProducts(options: { inStock?: boolean } = {}): Promise<NextAdminProduct[]> {
   const { url, key } = config();
   const response = await fetch(url + "/rest/v1/next_products?available=eq.true&select=*&order=id.desc", {
-    headers: { apikey: key, Authorization: "Bearer " + key },
+    headers: { apikey: key },
   });
   if (!response.ok) throw new Error("تعذر تحميل قائمة المنتجات من قاعدة البيانات.");
   const rows = await response.json() as Array<Record<string, any>>;
