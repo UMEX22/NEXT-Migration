@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
-import { useListNextProducts } from '@/hooks/use-api';
+import { useQuery } from '@tanstack/react-query';
+import { getNextPublicProducts } from '@/lib/supabase';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,12 +20,15 @@ export default function Products() {
     () => new URLSearchParams(window.location.search).get('category') || 'all',
   );
   
-  const { data: products, isLoading } = useListNextProducts({
-    q: search || undefined,
-    category: category !== 'all' ? category : undefined,
+  const { data: allProducts, isLoading, isError } = useQuery({
+    queryKey: ['next-public-products'],
+    queryFn: () => getNextPublicProducts(),
   });
-
-  const categories = ['all', ...Array.from(new Set(products?.map(p => p.category) || []))].filter(Boolean);
+  const products = (allProducts ?? []).filter((product) =>
+    (!search || [product.name, product.sku].some((value) => value.toLowerCase().includes(search.toLowerCase()))) &&
+    (category === 'all' || product.category === category)
+  );
+  const categories = ['all', ...Array.from(new Set((allProducts ?? []).map(p => p.category) || []))].filter(Boolean);
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -62,6 +66,7 @@ export default function Products() {
         </div>
       </div>
 
+      {isError ? <p className="mb-5 text-center text-destructive">تعذر تحميل المنتجات حالياً. حاول تحديث الصفحة.</p> : null}
       {!isLoading && (
         <p className="mb-5 text-sm text-muted-foreground" aria-live="polite">
           {products?.length ?? 0} {products?.length === 1 ? 'جهاز' : 'أجهزة'}
