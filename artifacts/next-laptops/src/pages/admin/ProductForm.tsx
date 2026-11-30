@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams, useLocation } from 'wouter';
 import { useForm, useFieldArray } from 'react-hook-form';
+import { useQuery } from '@tanstack/react-query';
+import { getNextAdminProducts } from '@/lib/supabase';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Plus, Trash2, ArrowRight, Save, Image as ImageIcon, Loader2, Badge } from 'lucide-react';
 import {
   getListNextAdminProductsQueryKey,
-  useListNextAdminProducts,
   useCreateProduct,
   useUpdateProduct,
   useSignNextImageUpload,
@@ -340,12 +341,11 @@ export default function AdminProductForm() {
     isFetching: isFetchingProducts,
     isError: hasProductLoadError,
     refetch: retryLoadProducts,
-  } = useListNextAdminProducts({
-    query: {
-      enabled: isEdit,
-      refetchOnMount: 'always',
-      queryKey: getListNextAdminProductsQueryKey(),
-    },
+  } = useQuery({
+    queryKey: ['next-admin-products-supabase'],
+    queryFn: getNextAdminProducts,
+    enabled: isEdit,
+    refetchOnMount: 'always',
   });
   const product = products?.find((candidate) => candidate.id === Number(id));
   const isLoadingProduct = isEdit && (isLoadingProducts || isFetchingProducts);
