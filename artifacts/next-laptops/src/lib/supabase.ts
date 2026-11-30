@@ -149,3 +149,26 @@ export async function getNextPublicProduct(slug: string): Promise<NextAdminProdu
     optionGroups: row.option_groups ?? [], variants: row.variants ?? [],
   };
 }
+
+
+export async function getNextPublicProducts(options: { inStock?: boolean } = {}): Promise<NextAdminProduct[]> {
+  const { url, key } = config();
+  const response = await fetch(url + "/rest/v1/next_products?available=eq.true&select=*&order=id.desc", {
+    headers: { apikey: key, Authorization: "Bearer " + key },
+  });
+  if (!response.ok) throw new Error("تعذر تحميل قائمة المنتجات من قاعدة البيانات.");
+  const rows = await response.json() as Array<Record<string, any>>;
+  const products = rows.map((row) => ({
+    id: Number(row.id), name: row.name ?? "", slug: row.slug ?? "", sku: row.sku ?? "",
+    description: row.description ?? "", category: row.category ?? "", cpu: row.cpu ?? "",
+    ram: row.ram ?? "", ramType: row.ram_type ?? "", ramTypeOther: row.ram_type_other ?? "",
+    storage: row.storage ?? "", storageType: row.storage_type ?? "",
+    storageTypeOther: row.storage_type_other ?? "", gpu: row.gpu ?? "", display: row.display ?? "",
+    price: Number(row.price ?? 0), stock: Number(row.stock ?? 0), available: Boolean(row.available),
+    images: Array.isArray(row.images) ? row.images : [], specs: row.specs ?? {},
+    optionGroups: row.option_groups ?? [], variants: row.variants ?? [],
+  }));
+  return options.inStock ? products.filter((product) =>
+    product.stock > 0 || product.variants.some((variant) => variant.enabled && variant.stock > 0)
+  ) : products;
+}
