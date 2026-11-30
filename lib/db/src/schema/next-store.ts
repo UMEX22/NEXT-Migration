@@ -1,4 +1,4 @@
-import { boolean, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 export type NextChoice = { id: string; label: string; priceDelta: number; stock: number; enabled: boolean; sortOrder: number };
 export type NextGroup = { id: string; label: string; enabled: boolean; sortOrder: number; choices: NextChoice[] };
@@ -83,7 +83,7 @@ export const nextSettings = pgTable("next_settings", {
 });
 
 export const nextAdmins = pgTable("next_admins", {
-  clerkUserId: text("clerk_user_id").primaryKey(),
+  userId: uuid("user_id").primaryKey(),
   role: text("role").notNull().default("owner"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
