@@ -41,7 +41,7 @@ function AdminAuthShell({ children, entry = false }: { children: React.ReactNode
     return () => { active = false; };
   }, []);
   if (isLoading) return <div className="flex min-h-[100dvh] items-center justify-center bg-background"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-label="جارٍ التحقق من الجلسة"></div></div>;
-  if (!admin) return entry ? <AdminLogin /> : <Redirect to="/admin" />;
+  if (!admin) return entry ? <AdminLogin onSuccess={(signedInAdmin) => setAdmin(signedInAdmin)} /> : <Redirect to="/admin" />;
   if (!['owner', 'admin'].includes(admin.role) && location !== '/admin/orders' && !location.startsWith('/admin/orders/')) return <Redirect to="/admin/orders" />;
   return <AdminLayout admin={admin}>{children}</AdminLayout>;
 }
