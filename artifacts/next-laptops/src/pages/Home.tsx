@@ -14,11 +14,13 @@ import {
 import { Link } from 'wouter';
 import { LaptopCard } from '@/components/LaptopCard';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useGetNextSettings, useListNextProducts } from '@/hooks/use-api';
+import { useGetNextSettings } from '@/hooks/use-api';
+import { useQuery } from '@tanstack/react-query';
+import { getNextPublicProducts } from '@/lib/supabase';
 import { BRAND_CONTACT, buildWhatsAppUrl } from '@/lib/brand-contact';
 
 export default function Home() {
-  const { data: products, isLoading, isError } = useListNextProducts({ inStock: true });
+  const { data: products, isLoading, isError } = useQuery({ queryKey: ['next-public-products', 'in-stock'], queryFn: () => getNextPublicProducts({ inStock: true }) });
   const { data: settings } = useGetNextSettings();
   const phone = settings?.phone || BRAND_CONTACT.phonePrimary;
   const phoneSecondary = settings?.phoneSecondary || BRAND_CONTACT.phoneSecondary;
