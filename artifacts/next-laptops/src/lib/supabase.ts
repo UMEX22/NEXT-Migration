@@ -127,3 +127,25 @@ export async function getNextAdminProducts(): Promise<NextAdminProduct[]> {
     optionGroups: row.option_groups ?? [], variants: row.variants ?? [],
   }));
 }
+
+
+export async function getNextPublicProduct(slug: string): Promise<NextAdminProduct | null> {
+  const { url, key } = config();
+  const response = await fetch(`${url.replace(/\\/+$/, "")}/rest/v1/next_products?slug=eq.${encodeURIComponent(slug)}&available=eq.true&select=*&limit=1`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!response.ok) throw new Error("تعذر الاتصال بقاعدة بيانات المنتجات.");
+  const rows = await response.json() as Array<Record<string, any>>;
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    id: Number(row.id), name: row.name ?? "", slug: row.slug ?? "", sku: row.sku ?? "",
+    description: row.description ?? "", category: row.category ?? "", cpu: row.cpu ?? "",
+    ram: row.ram ?? "", ramType: row.ram_type ?? "", ramTypeOther: row.ram_type_other ?? "",
+    storage: row.storage ?? "", storageType: row.storage_type ?? "",
+    storageTypeOther: row.storage_type_other ?? "", gpu: row.gpu ?? "", display: row.display ?? "",
+    price: Number(row.price ?? 0), stock: Number(row.stock ?? 0), available: Boolean(row.available),
+    images: Array.isArray(row.images) ? row.images : [], specs: row.specs ?? {},
+    optionGroups: row.option_groups ?? [], variants: row.variants ?? [],
+  };
+}
