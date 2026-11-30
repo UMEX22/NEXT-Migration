@@ -95,3 +95,35 @@ export async function signOutNextAdmin() {
     await supabaseRequest("/auth/v1/logout", { method: "POST" }, session.access_token).catch(() => undefined);
   }
 }
+
+
+export type NextAdminProduct = {
+  id: number; name: string; slug: string; sku: string; description: string; category: string;
+  cpu: string; ram: string; ramType: string; ramTypeOther: string; storage: string;
+  storageType: string; storageTypeOther: string; gpu: string; display: string;
+  price: number; stock: number; available: boolean; images: string[];
+  specs: Record<string, string>;
+  optionGroups: Array<{ id: string; label: string; enabled: boolean; sortOrder: number; choices: Array<{ id: string; label: string; priceDelta: number; stock: number; enabled: boolean; sortOrder: number }> }>;
+  variants: Array<{ ram: string; storage: string; stock: number; enabled: boolean }>;
+};
+
+export async function getNextAdminProducts(): Promise<NextAdminProduct[]> {
+  let session = readSession();
+  if (!session) throw new Error("سجّل الدخول إلى الإدارة أولاً.");
+  session = await refreshSession(session);
+  const rows = await supabaseRequest(
+    "/rest/v1/next_products?select=*&order=id.desc",
+    { method: "GET" },
+    session.access_token,
+  ) as Array<Record<string, any>>;
+  return rows.map((row) => ({
+    id: Number(row.id), name: row.name ?? "", slug: row.slug ?? "", sku: row.sku ?? "",
+    description: row.description ?? "", category: row.category ?? "", cpu: row.cpu ?? "",
+    ram: row.ram ?? "", ramType: row.ram_type ?? "", ramTypeOther: row.ram_type_other ?? "",
+    storage: row.storage ?? "", storageType: row.storage_type ?? "",
+    storageTypeOther: row.storage_type_other ?? "", gpu: row.gpu ?? "", display: row.display ?? "",
+    price: Number(row.price ?? 0), stock: Number(row.stock ?? 0), available: Boolean(row.available),
+    images: Array.isArray(row.images) ? row.images : [], specs: row.specs ?? {},
+    optionGroups: row.option_groups ?? [], variants: row.variants ?? [],
+  }));
+}
