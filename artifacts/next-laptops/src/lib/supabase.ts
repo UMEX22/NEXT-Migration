@@ -1,0 +1,87 @@
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const SESSION_KEY = "next-supabase-session";
+const ADMIN_NAME = "طارق جلال";
+
+type SupabaseSession = { access_token: string; refresh_token?: string; expires_at?: number; user: { id: string; email?: string } };
+export type NextAdmin = { id: string; role: string; displayName: string; email: string };
+
+function config() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error("إعدادات Supabase غير متوفرة في نسخة الموقع المنشورة.");
+  return { url: SUPABASE_URL.replace(/\\/+$/, ""), key: SUPABASE_KEY };
+}
+function readSession(): SupabaseSession | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const session = JSON.parse(raw) as SupabaseSession;
+    if (!session.access_token || !session.user?.id) return null;
+    return session;
+  } catch { return null; }
+}
+export function getCachedNextAdmin(): NextAdmin | null {
+  const session = readSession();
+  if (!session) return null;
+  return { id: session.user.id, role: "owner", displayName: ADMIN_NAME, email: session.user.email ?? "" };
+}
+async function supabaseRequest(path: string, init: RequestInit = {}, token?: string) {
+  const { url, key } = config();
+  const headers = new Headers(init.headers);
+  headers.set("apikey", key);
+  headers.set("Content-Type", "application/json");
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(`${url}${path}`, { ...init, headers });
+  const body = await response.text();
+  let data: any = null;
+  try { data = body ? JSON.parse(body) : null; } catch { data = body; }
+  if (!response.ok) {
+    const error = new Error(data?.msg || data?.message || data?.error_description || data?.error || "تعذر الاتصال بخدمة Supabase.") as Error & { status?: number };
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+export async function signInNextAdmin(email: string, password: string): Promise<NextAdmin> {
+  const session = await supabaseRequest("/auth/v1/token?grant_type=password", {
+    method: "POST", body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+  }) as SupabaseSession;
+  if (!session?.access_token || !session.user?.id) throw new Error("لم يتم إنشاء جلسة دخول صالحة.");
+  const rows = await supabaseRequest(
+    `/rest/v1/next_admins?user_id=eq.${encodeURIComponent(session.user.id)}&select=user_id,role`,
+    { method: "GET" }, session.access_token,
+  ) as Array<{ user_id: string; role: string }>;
+  const admin = rows?.[0];
+  if (!admin || !["owner", "admin", "staff", "sales_staff"].includes(admin.role)) {
+    await supabaseRequest("/auth/v1/logout", { method: "POST" }, session.access_token).catch(() => undefined);
+    throw new Error("هذا الحساب غير مضاف إلى قائمة مستخدمي الإدارة.");
+  }
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  return { id: admin.user_id, role: admin.role, displayName: ADMIN_NAME, email: session.user.email ?? email };
+}
+export async function getCurrentNextAdmin(): Promise<NextAdmin | null> {
+  const session = readSession();
+  if (!session) return null;
+  try {
+    const user = await supabaseRequest("/auth/v1/user", { method: "GET" }, session.access_token);
+    const rows = await supabaseRequest(
+      `/rest/v1/next_admins?user_id=eq.${encodeURIComponent(user.id)}&select=user_id,role`,
+      { method: "GET" }, session.access_token,
+    ) as Array<{ user_id: string; role: string }>;
+    const admin = rows?.[0];
+    if (!admin || !["owner", "admin", "staff", "sales_staff"].includes(admin.role)) {
+      localStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+    return { id: admin.user_id, role: admin.role, displayName: ADMIN_NAME, email: user.email ?? "" };
+  } catch {
+    localStorage.removeItem(SESSION_KEY);
+    return null;
+  }
+}
+export async function signOutNextAdmin() {
+  const session = readSession();
+  localStorage.removeItem(SESSION_KEY);
+  if (session?.access_token) {
+    await supabaseRequest("/auth/v1/logout", { method: "POST" }, session.access_token).catch(() => undefined);
+  }
+}
