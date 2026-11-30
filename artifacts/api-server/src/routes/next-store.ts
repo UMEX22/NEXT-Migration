@@ -268,10 +268,9 @@ router.get("/next/media/:id", async (req, res) => {
   if (!/^[0-9a-f-]{36}$/.test(id)) return void problem(res, 404, "الصورة غير موجودة");
   const image = await nextImage(id);
   if (!image) return void problem(res, 404, "الصورة غير موجودة");
-  res.setHeader("Content-Type", image.contentType);
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "public, max-age=86400");
-  image.file.createReadStream().on("error", (error) => req.log.error({ err: error }, "NEXT image stream failed")).pipe(res);
+  res.redirect(302, image.url);
 });
 router.post("/next/quote", async (req, res) => {
   const parsed = QuoteNextCartBody.safeParse(req.body);
@@ -405,7 +404,7 @@ router.get("/next/admin/me", (_req, res) => {
 router.post("/next/admin/images/sign", async (req, res) => {
   const parsed = SignNextImageUploadBody.safeParse(req.body);
   if (!parsed.success) return void problem(res, 400, "الملف يجب أن يكون PNG أو JPEG أو WebP وبحجم لا يتجاوز 5 ميغابايت");
-  res.json(await signNextImage());
+  res.json(await signNextImage(parsed.data.contentType));
 });
 router.get("/next/admin/products", async (_req, res) => res.json((await db.select().from(nextProducts).orderBy(desc(nextProducts.id))).map(productResponse)));
 router.post("/next/admin/products", async (req, res) => {
