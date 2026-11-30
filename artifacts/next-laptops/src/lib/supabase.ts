@@ -131,7 +131,7 @@ export async function getNextAdminProducts(): Promise<NextAdminProduct[]> {
 
 export async function getNextPublicProduct(slug: string): Promise<NextAdminProduct | null> {
   const { url, key } = config();
-  const response = await fetch(`${url.replace(/\\/+$/, "")}/rest/v1/next_products?slug=eq.${encodeURIComponent(slug)}&available=eq.true&select=*&limit=1`, {
+  const response = await fetch(`${url}/rest/v1/next_products?slug=eq.${encodeURIComponent(slug)}&available=eq.true&select=*&limit=1`, {
     headers: { apikey: key, Authorization: `Bearer ${key}` },
   });
   if (!response.ok) throw new Error("تعذر الاتصال بقاعدة بيانات المنتجات.");
