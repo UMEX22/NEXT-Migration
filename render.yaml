@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: next-migration
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: migration/github-clean
+    buildCommand: corepack enable && corepack prepare pnpm@12.23.0 --activate && pnpm install --frozen-lockfile && PORT=10000 BASE_PATH=/ pnpm --filter @workspace/next-laptops build && pnpm --filter @workspace/api-server build && pnpm --filter @workspace/db push
+    startCommand: pnpm --filter @workspace/api-server start
+    healthCheckPath: /api/healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: SUPABASE_STORAGE_BUCKET
+        value: next-products
+      - key: DATABASE_URL
+        sync: false
+      - key: NEXT_ADMIN_USERNAME
+        sync: false
+      - key: NEXT_ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
