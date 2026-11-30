@@ -8,7 +8,7 @@ export type NextAdmin = { id: string; role: string; displayName: string; email: 
 
 function config() {
   if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error("إعدادات Supabase غير متوفرة في نسخة الموقع المنشورة.");
-  return { url: SUPABASE_URL.replace(/\\/+$/, ""), key: SUPABASE_KEY };
+  return { url: SUPABASE_URL.replace(/\/+$/, ""), key: SUPABASE_KEY };
 }
 function readSession(): SupabaseSession | null {
   try {
