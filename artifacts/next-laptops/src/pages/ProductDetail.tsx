@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';\nimport { useQuery } from '@tanstack/react-query';
 import { useParams, Link } from 'wouter';
 import { ShoppingCart, Check, AlertCircle, Image as ImageIcon } from 'lucide-react';
-import { useGetNextProduct } from '@/hooks/use-api';
+import { getNextPublicProduct } from '@/lib/supabase';
 import { useCart } from '@/store/cartStore';
 import { Button } from '@/components/ui/button';
 import { ProductOptionTile } from '@/components/ProductOptionTile';
@@ -14,7 +14,7 @@ import NotFound from './not-found';
 
 export default function ProductDetail() {
   const { slug } = useParams();
-  const { data: product, isLoading, isError } = useGetNextProduct(slug!);
+  const { data: product, isLoading, isError } = useQuery({\n    queryKey: ['next-public-product', slug],\n    queryFn: () => getNextPublicProduct(slug!),\n    enabled: Boolean(slug),\n  });
   const { addItem } = useCart();
   
   const [activeImage, setActiveImage] = useState(0);
