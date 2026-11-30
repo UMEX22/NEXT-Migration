@@ -129,6 +129,73 @@ export async function getNextAdminProducts(): Promise<NextAdminProduct[]> {
 }
 
 
+function mapNextProductRow(row: Record<string, any>): NextAdminProduct {
+  return {
+    id: Number(row.id), name: row.name ?? "", slug: row.slug ?? "", sku: row.sku ?? "",
+    description: row.description ?? "", category: row.category ?? "", cpu: row.cpu ?? "",
+    ram: row.ram ?? "", ramType: row.ram_type ?? "", ramTypeOther: row.ram_type_other ?? "",
+    storage: row.storage ?? "", storageType: row.storage_type ?? "",
+    storageTypeOther: row.storage_type_other ?? "", gpu: row.gpu ?? "", display: row.display ?? "",
+    price: Number(row.price ?? 0), stock: Number(row.stock ?? 0), available: Boolean(row.available),
+    images: Array.isArray(row.images) ? row.images : [], specs: row.specs ?? {},
+    optionGroups: row.option_groups ?? [], variants: row.variants ?? [],
+  };
+}
+
+function toNextProductDatabasePayload(payload: Record<string, unknown>) {
+  const mapped: Record<string, unknown> = {};
+  const columns: Record<string, string> = {
+    ramType: "ram_type",
+    ramTypeOther: "ram_type_other",
+    storageType: "storage_type",
+    storageTypeOther: "storage_type_other",
+    optionGroups: "option_groups",
+  };
+  for (const [key, value] of Object.entries(payload)) mapped[columns[key] ?? key] = value;
+  return mapped;
+}
+
+async function saveNextAdminProduct(
+  method: "POST" | "PATCH",
+  payload: Record<string, unknown>,
+  id?: number,
+): Promise<NextAdminProduct> {
+  let session = readSession();
+  if (!session) throw new Error("انتهت جلسة الإدارة. سجّل الدخول مرة أخرى.");
+  session = await refreshSession(session);
+  const adminRows = await supabaseRequest(
+    `/rest/v1/next_admins?user_id=eq.${encodeURIComponent(session.user.id)}&select=role`,
+    { method: "GET" },
+    session.access_token,
+  ) as Array<{ role: string }>;
+  if (!adminRows[0] || !["owner", "admin"].includes(adminRows[0].role)) {
+    throw new Error("ليس لديك صلاحية إضافة المنتجات أو تعديلها.");
+  }
+  const endpoint = method === "POST"
+    ? "/rest/v1/next_products"
+    : `/rest/v1/next_products?id=eq.${encodeURIComponent(String(id))}`;
+  const rows = await supabaseRequest(endpoint, {
+    method,
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify(toNextProductDatabasePayload(payload)),
+  }, session.access_token) as Array<Record<string, any>>;
+  if (!Array.isArray(rows) || rows.length !== 1) {
+    throw new Error(method === "POST"
+      ? "لم تُرجع قاعدة البيانات المنتج الجديد. تحقق من صلاحيات الإضافة."
+      : "لم يتم تعديل المنتج. ربما لم يعد موجودًا أو لا تملك صلاحية تعديله.");
+  }
+  return mapNextProductRow(rows[0]);
+}
+
+export function createNextAdminProduct(payload: Record<string, unknown>) {
+  return saveNextAdminProduct("POST", payload);
+}
+
+export function updateNextAdminProduct(id: number, payload: Record<string, unknown>) {
+  return saveNextAdminProduct("PATCH", payload, id);
+}
+
+
 export async function getNextPublicProduct(slug: string): Promise<NextAdminProduct | null> {
   const { url, key } = config();
   const response = await fetch(`${url}/rest/v1/next_products?slug=eq.${encodeURIComponent(slug)}&available=eq.true&select=*&limit=1`, {
