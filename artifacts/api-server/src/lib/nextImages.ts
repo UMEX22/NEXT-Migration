@@ -1,50 +1,41 @@
 import { randomUUID } from "node:crypto";
-import { Storage } from "@google-cloud/storage";
 
-const sidecar = "http://127.0.0.1:1106";
-const storage = new Storage({
-  credentials: {
-    audience: "replit",
-    subject_token_type: "access_token",
-    token_url: `${sidecar}/token`,
-    type: "external_account",
-    credential_source: {
-      url: `${sidecar}/credential`,
-      format: { type: "json", subject_token_field_name: "access_token" },
-    },
-    universe_domain: "googleapis.com",
-  },
-  projectId: "",
-});
-function destination(id: string) {
-  const privateDir = process.env.PRIVATE_OBJECT_DIR;
-  if (!privateDir) throw new Error("NEXT image storage is not configured");
-  const [bucket, ...prefix] = privateDir.replace(/^\/+/, "").split("/");
-  if (!bucket) throw new Error("Invalid object storage path");
-  return { bucket, name: [...prefix, "next-products", id].filter(Boolean).join("/") };
+const allowedContentTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+function storageConfig() {
+  const baseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const bucket = process.env.SUPABASE_STORAGE_BUCKET || "next-products";
+  if (!baseUrl || !serviceKey) throw new Error("NEXT image storage is not configured");
+  return { baseUrl, serviceKey, bucket };
 }
-export async function signNextImage() {
+
+export async function signNextImage(contentType: string) {
+  if (!allowedContentTypes.has(contentType)) throw new Error("Unsupported image content type");
+  const { baseUrl, serviceKey, bucket } = storageConfig();
   const id = randomUUID();
-  const { bucket, name } = destination(id);
-  const response = await fetch(`${sidecar}/object-storage/signed-object-url`, {
+  const objectPath = `next-products/${id}`;
+  const endpoint = `${baseUrl}/storage/v1/object/upload/sign/${encodeURIComponent(bucket)}/${objectPath}`;
+  const response = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      bucket_name: bucket, object_name: name, method: "PUT",
-      expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
-    }),
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
     signal: AbortSignal.timeout(30000),
   });
-  if (!response.ok) throw new Error("Could not create image upload URL");
-  const body = await response.json() as { signed_url: string };
-  return { uploadUrl: body.signed_url, imageUrl: `/api/next/media/${id}` };
+  if (!response.ok) throw new Error("Could not create Supabase signed upload URL");
+  const body = await response.json() as { token?: string };
+  if (!body.token) throw new Error("Supabase did not return an upload token");
+  const uploadUrl = `${baseUrl}/storage/v1/object/upload/sign/${encodeURIComponent(bucket)}/${objectPath}?token=${encodeURIComponent(body.token)}`;
+  const imageUrl = `${baseUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}/${objectPath}`;
+  return { uploadUrl, imageUrl };
 }
+
 export async function nextImage(id: string) {
-  const { bucket, name } = destination(id);
-  const file = storage.bucket(bucket).file(name);
-  const [exists] = await file.exists();
-  if (!exists) return null;
-  const [meta] = await file.getMetadata();
-  if (!["image/jpeg", "image/png", "image/webp"].includes(String(meta.contentType)) || Number(meta.size) > 5_000_000) return null;
-  return { file, contentType: String(meta.contentType) };
+  const { baseUrl, bucket } = storageConfig();
+  const url = `${baseUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}/next-products/${id}`;
+  const response = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(15000) });
+  if (!response.ok) return null;
+  const contentType = response.headers.get("content-type") || "";
+  const size = Number(response.headers.get("content-length") || 0);
+  if (!allowedContentTypes.has(contentType) || (size > 0 && size > 5_000_000)) return null;
+  return { url, contentType };
 }
