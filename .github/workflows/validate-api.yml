@@ -27,6 +27,8 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Build workspace library declarations
+        run: pnpm run typecheck:libs
       - name: Type-check API server
         run: pnpm --filter @workspace/api-server typecheck
       - name: Build API server
