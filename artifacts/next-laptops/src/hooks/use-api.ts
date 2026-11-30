@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { 
   useListNextProducts, 
@@ -10,8 +11,6 @@ import {
   useListNextAdminOrders,
   useGetNextAdminOrder,
   useListNextAdminProducts,
-  useCreateNextProduct,
-  useUpdateNextProduct,
   useUpdateNextOrderStatus,
   useGetNextAdminMe,
   useListNextCustomers,
@@ -31,6 +30,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { queryClient } from '@/lib/queryClient';
 import { getAdminMutationErrorMessage } from '@/lib/admin-form-validation';
+import { createNextAdminProduct, updateNextAdminProduct } from '@/lib/supabase';
 
 export {
   useListNextProducts,
@@ -79,29 +79,29 @@ export function usePlaceOrder() {
 export function useCreateProduct() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  
-  return useCreateNextProduct({
-    mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getListNextAdminProductsQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getListNextProductsQueryKey() });
-        toast({
-          title: "تم الإضافة",
-          description: "تم إضافة المنتج بنجاح",
-          className: "fixed left-4 right-auto top-4 w-[calc(100vw-2rem)] sm:bottom-auto sm:right-auto sm:top-4 sm:w-[400px]",
-        });
-        setLocation('/admin/products');
-      },
-      onError: (error) => {
-        toast({
-          title: "تعذر حفظ المنتج",
-          description: getAdminMutationErrorMessage(
-            error,
-            "تعذر حفظ المنتج. تحقق من الحقول المطلوبة وحاول مرة أخرى.",
-          ),
-          variant: "destructive"
-        });
-      }
+
+  return useMutation({
+    mutationFn: ({ data }: { data: Record<string, unknown> }) => createNextAdminProduct(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['next-admin-products-supabase'] });
+      queryClient.invalidateQueries({ queryKey: getListNextAdminProductsQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getListNextProductsQueryKey() });
+      toast({
+        title: "تمت الإضافة",
+        description: "تم إضافة المنتج بنجاح",
+        className: "fixed left-4 right-auto top-4 w-[calc(100vw-2rem)] sm:bottom-auto sm:right-auto sm:top-4 sm:w-[400px]",
+      });
+      setLocation('/admin/products');
+    },
+    onError: (error) => {
+      toast({
+        title: "تعذر حفظ المنتج",
+        description: getAdminMutationErrorMessage(
+          error,
+          "تعذر حفظ المنتج. تحقق من الحقول المطلوبة وحاول مرة أخرى.",
+        ),
+        variant: "destructive"
+      });
     }
   });
 }
@@ -109,29 +109,29 @@ export function useCreateProduct() {
 export function useUpdateProduct() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  
-  return useUpdateNextProduct({
-    mutation: {
-      onSuccess: (data, variables) => {
-        queryClient.invalidateQueries({ queryKey: getListNextAdminProductsQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getListNextProductsQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getGetNextProductQueryKey(data.slug) });
-        toast({
-          title: "تم التحديث",
-          description: "تم تحديث المنتج بنجاح",
-        });
-        setLocation('/admin/products');
-      },
-      onError: (error) => {
-        toast({
-          title: "تعذر حفظ المنتج",
-          description: getAdminMutationErrorMessage(
-            error,
-            "تعذر حفظ المنتج. تحقق من الحقول المطلوبة وحاول مرة أخرى.",
-          ),
-          variant: "destructive"
-        });
-      }
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Record<string, unknown> }) => updateNextAdminProduct(id, data),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['next-admin-products-supabase'] });
+      queryClient.invalidateQueries({ queryKey: getListNextAdminProductsQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getListNextProductsQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getGetNextProductQueryKey(data.slug) });
+      toast({
+        title: "تم التحديث",
+        description: "تم تحديث المنتج بنجاح",
+      });
+      setLocation('/admin/products');
+    },
+    onError: (error) => {
+      toast({
+        title: "تعذر حفظ المنتج",
+        description: getAdminMutationErrorMessage(
+          error,
+          "تعذر حفظ المنتج. تحقق من الحقول المدخلة وحاول مرة أخرى.",
+        ),
+        variant: "destructive"
+      });
     }
   });
 }
