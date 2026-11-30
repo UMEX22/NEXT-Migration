@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Switch, Route, Router as WouterRouter, Redirect } from 'wouter';
+import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from 'wouter';
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { CartProvider } from "@/store/cartStore";
@@ -32,6 +32,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function AdminAuthShell({ children, entry = false }: { children: React.ReactNode; entry?: boolean }) {
   const [admin, setAdmin] = useState<NextAdmin | null>(null);
+  const [location] = useLocation();
   const [isLoading, setIsLoading] = useState(true);
   useEffect(() => {
     let active = true;
@@ -41,6 +42,7 @@ function AdminAuthShell({ children, entry = false }: { children: React.ReactNode
   }, []);
   if (isLoading) return <div className="flex min-h-[100dvh] items-center justify-center bg-background"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-label="جارٍ التحقق من الجلسة"></div></div>;
   if (!admin) return entry ? <AdminLogin /> : <Redirect to="/admin" />;
+  if (!['owner', 'admin'].includes(admin.role) && location !== '/admin/orders' && !location.startsWith('/admin/orders/')) return <Redirect to="/admin/orders" />;
   return <AdminLayout admin={admin}>{children}</AdminLayout>;
 }
 function AdminProtect({ children, entry = false }: { children: React.ReactNode; entry?: boolean }) {
