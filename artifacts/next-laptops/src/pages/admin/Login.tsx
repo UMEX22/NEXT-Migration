@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link } from 'wouter';
 import { LockKeyhole } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { NextLogo } from '@/components/NextLogo';
-import { signInNextAdmin } from '@/lib/supabase';
+import { signInNextAdmin, type NextAdmin } from '@/lib/supabase';
 
 function loginErrorMessage(error: unknown) {
   const status = (error as { status?: number } | null)?.status;
@@ -15,8 +15,7 @@ function loginErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'تعذر تسجيل الدخول الآن. تحقق من الاتصال وحاول مرة أخرى.';
 }
 
-export default function AdminLogin() {
-  const [, setLocation] = useLocation();
+export default function AdminLogin({ onSuccess }: { onSuccess: (admin: NextAdmin) => void }) {
   const [email, setEmail] = useState('umexgg@gmail.com');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,8 +28,8 @@ export default function AdminLogin() {
     const submittedPassword = password;
     setPassword('');
     try {
-      await signInNextAdmin(email, submittedPassword);
-      setLocation('/admin');
+      const admin = await signInNextAdmin(email, submittedPassword);
+      onSuccess(admin);
     } catch (error) {
       setLoginError(loginErrorMessage(error));
     } finally {
